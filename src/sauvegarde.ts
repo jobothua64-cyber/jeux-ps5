@@ -5,7 +5,8 @@ export const CLE_EXPORT = 'ta-liste-ps5:dernier-export';
 export const CLE_DEBUT = 'ta-liste-ps5:premier-lancement';
 export const CLE_TROPHEES = 'ta-liste-ps5:trophees-vus';
 
-const STATUTS: Statut[] = ['veux', 'aie', 'fini', 'non'];
+const STATUTS: Statut[] = ['veux', 'non', 'plustard', 'aie', 'encours', 'fini', 'abandon', 'rejouer', 'vendre', 'prete'];
+export const CLE_JOURNAL = 'ta-liste-ps5:journal';
 
 export interface Stockage {
   getItem(k: string): string | null;
@@ -25,12 +26,26 @@ function lireJSON<T>(s: Stockage, k: string): T | null {
 export function nettoyer(brut: unknown): MesChoix {
   const r: MesChoix = {};
   if (!brut || typeof brut !== 'object') return r;
+  const nombre = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null);
+  const date = (x: unknown) => (typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : null);
   for (const [id, c] of Object.entries(brut as Record<string, unknown>)) {
     if (!c || typeof c !== 'object') continue;
-    const { statut, prix } = c as Choix;
-    const st = STATUTS.includes(statut as Statut) ? (statut as Statut) : '';
-    const p = typeof prix === 'number' && Number.isFinite(prix) && prix >= 0 ? prix : null;
-    if (st || p != null) r[id] = { statut: st || null, prix: p };
+    const o = c as Choix;
+    const st = STATUTS.includes(o.statut as Statut) ? (o.statut as Statut) : '';
+    const v: Choix = { statut: st || null, prix: nombre(o.prix) };
+    if ([1, 2, 3].includes(o.prio as number)) v.prio = o.prio;
+    if (nombre(o.cible) != null) v.cible = nombre(o.cible);
+    if (typeof o.perso === 'number' && o.perso >= 1 && o.perso <= 10) v.perso = Math.round(o.perso);
+    if (typeof o.note === 'string' && o.note.trim()) v.note = o.note.slice(0, 500);
+    if (o.support === 'physique' || o.support === 'numerique') v.support = o.support;
+    if (Array.isArray(o.tags)) { const t = o.tags.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 40)).slice(0, 10); if (t.length) v.tags = t; }
+    for (const k of ['debut', 'fin', 'maj'] as const) if (date(o[k])) v[k] = date(o[k]);
+    if (Array.isArray(o.prixVus)) {
+      const h = o.prixVus.filter((x) => Array.isArray(x) && date(x[0]) && nombre(x[1]) != null).slice(-20) as [string, number][];
+      if (h.length) v.prixVus = h;
+    }
+    const utile = st || v.prix != null || Object.keys(v).length > 2;
+    if (utile) r[id] = v;
   }
   return r;
 }
@@ -101,4 +116,18 @@ export function trophesVus(s: Stockage): string[] | null {
 
 export function noterTrophees(s: Stockage, ids: string[]) {
   s.setItem(CLE_TROPHEES, JSON.stringify(ids));
+}
+
+/* ---------- Journal des actions (activité récente) ---------- */
+
+export interface Evenement { d: string; n: string; de: string; a: string }
+
+export function lireJournal(s: Stockage): Evenement[] {
+  return lireJSON<Evenement[]>(s, CLE_JOURNAL) ?? [];
+}
+
+export function ajouterJournal(s: Stockage, e: Evenement) {
+  const j = lireJournal(s);
+  j.unshift(e);
+  s.setItem(CLE_JOURNAL, JSON.stringify(j.slice(0, 200)));
 }

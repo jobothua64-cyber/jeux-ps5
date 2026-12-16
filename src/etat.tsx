@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import brut from '../data/jeux-ps5-donnees.json';
-import type { Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
-import { gid, profil, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { chargerChoix, enregistrerChoix, noterTrophees, trophesVus } from './sauvegarde';
+import type { Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
+import { gid, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import { ajouterJournal, chargerChoix, enregistrerChoix, noterTrophees, trophesVus } from './sauvegarde';
 
-export const donnees = brut as unknown as Donnees;
+/** Tes données, telles que dans le fichier (373 jeux). */
+export const donneesBase = brut as unknown as Donnees;
 
 export interface ActionToast { label: string; faire: () => void }
 interface Toast { id: number; titre: string; texte: string; action?: ActionToast }
@@ -14,15 +15,18 @@ interface Etat {
   choix: MesChoix;
   definirStatut: (j: Jeu, s: Statut) => void;
   definirPrix: (j: Jeu, p: number | null) => void;
+  modifierChoix: (j: Jeu, p: Partial<Choix>) => void;
   remplacerChoix: (c: MesChoix) => void;
   profil: Profil;
   trophees: Trophee[];
   xp: number;
   rawg: DonneesRawg | null;
+  catalogue: Catalogue | null;
   infoRawg: (j: Jeu) => InfoRawg | undefined;
   toasts: Toast[];
   notifier: (titre: string, texte: string, action?: ActionToast) => void;
   fermerToast: (id: number) => void;
+  journalVersion: number;
 }
 
 const C = createContext<Etat | null>(null);
@@ -42,26 +46,33 @@ function useMaintenant(periode = 30000) {
   return m;
 }
 
+const nomStatut = (s: Statut | '' | null | undefined) => (s ? STATUTS[s as Exclude<Statut, ''>]?.label ?? s : 'Sans statut');
+
 export function FournisseurEtat({ children }: { children: ReactNode }) {
-  const premier = useRef<boolean>(false);
-  const [choix, setChoix] = useState<MesChoix>(() => {
-    const r = chargerChoix(localStorage, donnees.mesChoix);
-    premier.current = r.premierLancement;
-    return r.choix;
-  });
+  const [choix, setChoix] = useState<MesChoix>(() => chargerChoix(localStorage, donneesBase.mesChoix).choix);
   const maintenant = useMaintenant();
   const [rawg, setRawg] = useState<DonneesRawg | null>(null);
+  const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [journalVersion, setJV] = useState(0);
   const idToast = useRef(0);
 
   useEffect(() => {
     let fini = false;
-    fetch(`${import.meta.env.BASE_URL}rawg.json`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (!fini && j) setRawg(j as DonneesRawg); })
-      .catch(() => {});
+    const charger = <T,>(f: string, ok: (j: T) => void) =>
+      fetch(`${import.meta.env.BASE_URL}${f}`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!fini && j) ok(j as T); }).catch(() => {});
+    charger<DonneesRawg>('rawg.json', setRawg);
+    charger<Catalogue>('catalogue.json', setCatalogue);
     return () => { fini = true; };
   }, []);
+
+  // Tes 373 jeux + les découvertes RAWG (jamais de doublon de nom).
+  const donnees = useMemo<Donnees>(() => {
+    if (!catalogue?.jeux?.length) return donneesBase;
+    const ids = new Set(donneesBase.jeux.map((j) => gid(j.n)));
+    const ajout = catalogue.jeux.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
+    return { ...donneesBase, jeux: [...donneesBase.jeux, ...ajout] };
+  }, [catalogue]);
 
   const maj = useCallback((f: (c: MesChoix) => MesChoix) => {
     setChoix((avant) => {
@@ -71,21 +82,45 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const definirStatut = useCallback((j: Jeu, s: Statut) => maj((c) => {
+  const nettoie = (c: Choix) => {
+    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length;
+    return garde ? c : null;
+  };
+
+  const definirStatut = useCallback((j: Jeu, s: Statut) => {
     const id = gid(j.n);
-    const prix = c[id]?.prix ?? null;
-    const n = { ...c };
-    if (!s && prix == null) delete n[id];
-    else n[id] = { statut: s || null, prix };
-    return n;
-  }), [maj]);
+    const now = new Date().toISOString();
+    maj((c) => {
+      const avant = c[id] ?? {};
+      const v: Choix = { ...avant, statut: s || null, maj: now };
+      if (s === 'encours' && !v.debut) v.debut = now;
+      if (s === 'fini') v.fin = now;
+      const n = { ...c };
+      const ok = nettoie(v);
+      if (ok) n[id] = ok; else delete n[id];
+      return n;
+    });
+    ajouterJournal(localStorage, { d: now, n: j.n, de: nomStatut(choix[id]?.statut), a: nomStatut(s) });
+    setJV((v) => v + 1);
+  }, [maj, choix]);
 
   const definirPrix = useCallback((j: Jeu, p: number | null) => maj((c) => {
     const id = gid(j.n);
-    const statut = c[id]?.statut ?? null;
+    const avant = c[id] ?? {};
+    const v: Choix = { ...avant, prix: p, maj: new Date().toISOString() };
+    if (p != null && avant.prix !== p) v.prixVus = [...(avant.prixVus ?? []), [new Date().toISOString(), p] as [string, number]].slice(-20);
     const n = { ...c };
-    if (!statut && p == null) delete n[id];
-    else n[id] = { statut, prix: p };
+    const ok = nettoie(v);
+    if (ok) n[id] = ok; else delete n[id];
+    return n;
+  }), [maj]);
+
+  const modifierChoix = useCallback((j: Jeu, p: Partial<Choix>) => maj((c) => {
+    const id = gid(j.n);
+    const v: Choix = { statut: null, prix: null, ...c[id], ...p };
+    const n = { ...c };
+    const ok = nettoie(v);
+    if (ok) n[id] = ok; else delete n[id];
     return n;
   }), [maj]);
 
@@ -93,18 +128,17 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const notifier = useCallback((titre: string, texte: string, action?: ActionToast) => {
     const id = ++idToast.current;
-    // une seule notification d'annulation à la fois
     setToasts((t) => [...t.filter((x) => !(action && x.action)), { id, titre, texte, action }].slice(-3));
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), action ? 5000 : 4500);
   }, []);
   const fermerToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  const ctx = useMemo<Contexte>(() => ({ donnees, choix, maintenant }), [choix, maintenant]);
+  const ctx = useMemo<Contexte>(() => ({ donnees, choix, maintenant }), [donnees, choix, maintenant]);
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
   const x = useMemo(() => xp(ctx), [ctx]);
 
-  // Notifications de trophées
+  // Notifications de trophées (un seul message groupé au tout premier lancement)
   useEffect(() => {
     const debloques = tr.filter((t) => t.debloque).map((t) => t.id);
     const vus = trophesVus(localStorage);
@@ -116,8 +150,11 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     noterTrophees(localStorage, Array.from(new Set([...(vus ?? []), ...debloques])));
   }, [tr, notifier]);
 
-  const infoRawg = useCallback((j: Jeu) => rawg?.jeux[gid(j.n)], [rawg]);
+  const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { ctx, choix, definirStatut, definirPrix, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, infoRawg, toasts, notifier, fermerToast };
+  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
+
+/** Conservé pour les écrans qui lisent les libellés de base. */
+export const donnees = donneesBase;

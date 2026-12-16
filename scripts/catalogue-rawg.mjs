@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+// Catalogue « Découvertes » : tous les jeux PS4/PS5 notés au moins 5/10 sur RAWG.
+// Règle (décision du 16/12/2026) : note presse Metacritic ≥ 50, OU note des joueurs RAWG ≥ 2,5/5
+// avec au moins 20 votes (pour écarter les jeux notés par 2 ou 3 personnes).
+// Node 20, sans dépendance. Lancé par GitHub Actions avec RAWG_KEY.
+// Sans clé ou si RAWG ne répond pas : on garde le dernier catalogue (cache), le site se publie quand même.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
+const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
+const F_CACHE = join(RACINE, 'data/catalogue-cache.json');
+const F_SORTIE = join(RACINE, 'public/catalogue.json');
+const F_RAWG = join(RACINE, 'public/rawg.json');
+
+const CLE = (process.env.RAWG_KEY || '').trim();
+const BASE = (process.env.RAWG_BASE || 'https://api.rawg.io/api').replace(/\/$/, '');
+const MAX_PAGES = Number(process.env.CATALOGUE_MAX_PAGES || 110); // 40 jeux par page
+const PAUSE_MS = Number(process.env.RAWG_PAUSE_MS ?? 250);
+const RAFRAICHIR_JOURS = 7;
+export const VOTES_MIN = 20;
+
+const lire = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
+const masquer = (t) => (CLE ? String(t).split(CLE).join('***') : String(t));
+const log = (...a) => console.log(...a.map(masquer));
+const dort = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function gid(n) {
+  return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/* ---------- Règles de conversion RAWG → format de l'appli ---------- */
+
+export function garder(r) {
+  const mc = r.metacritic ?? 0;
+  const votes = r.ratings_count ?? 0;
+  return mc >= 50 || ((r.rating ?? 0) >= 2.5 && votes >= VOTES_MIN);
+}
+
+/** Niveau déduit de la note : Metacritic d'abord, sinon note des joueurs ramenée sur 100. */
+export function niveauAuto(r) {
+  const note = r.metacritic ?? (r.rating && (r.ratings_count ?? 0) >= VOTES_MIN ? r.rating * 20 : null);
+  if (note == null) return -1;
+  if (note >= 85) return 3;
+  if (note >= 75) return 2;
+  if (note >= 65) return 1;
+  if (note >= 50) return 0;
+  return -2;
+}
+
+const slugs = (l) => new Set((l ?? []).map((x) => x.slug));
+
+export function genreAuto(r) {
+  const g = slugs(r.genres), t = slugs(r.tags);
+  if (t.has('horror') || t.has('survival-horror') || t.has('psychological-horror')) return 'horreur';
+  if (t.has('post-apocalyptic') || t.has('survival')) return 'postapo';
+  if (g.has('shooter') || t.has('fps') || t.has('first-person-shooter')) return 'tir';
+  if (t.has('sci-fi') || t.has('space') || t.has('science-fiction')) return 'sf';
+  if (g.has('role-playing-games-rpg') || t.has('open-world')) return 'rpg';
+  if (g.has('racing') || g.has('sports') || g.has('fighting')) return 'course';
+  if (g.has('massively-multiplayer') || (t.has('online-co-op') && !t.has('singleplayer'))) return 'coop';
+  if (g.has('indie')) return 'inde';
+  return 'aventure';
+}
+
+export function modesAuto(r) {
+  const t = slugs(r.tags);
+  let m = '';
+  if (t.has('singleplayer') || !t.size) m += 's';
+  if (t.has('local-co-op') || t.has('split-screen') || t.has('local-multiplayer')) m += 'l';
+  if (t.has('online-co-op') || t.has('co-op') || t.has('cooperative')) m += 'c';
+  if (t.has('multiplayer') || t.has('online-multiplayer') || t.has('pvp') || t.has('online-pvp')) m += 'e';
+  if (!t.has('singleplayer') && (t.has('massively-multiplayer') || slugs(r.genres).has('massively-multiplayer'))) m += 'o';
+  return m || 's';
+}
+
+export function drapeauxAuto(r) {
+  const t = slugs(r.tags);
+  let k = '';
+  if (t.has('zombies') || t.has('zombie')) k += 'z';
+  if (t.has('fantasy') || t.has('medieval') || t.has('dark-fantasy')) k += 'f';
+  if (t.has('mythology') || t.has('greek-mythology') || t.has('norse-mythology')) k += 'm';
+  if (t.has('free-to-play')) k += 'F';
+  return k || undefined;
+}
+
+export function plateformeAuto(r, ids) {
+  const p = new Set((r.platforms ?? []).map((x) => x.platform?.id));
+  const a4 = p.has(ids.ps4), a5 = p.has(ids.ps5);
+  return a4 && a5 ? 'PS4/PS5' : a5 ? 'PS5' : 'PS4';
+}
+
+export function convertir(r, ids) {
+  const annee = r.released ? Number(r.released.slice(0, 4)) : null;
+  return {
+    n: r.name,
+    y: annee ?? 0,
+    p: plateformeAuto(r, ids),
+    g: genreAuto(r),
+    m: modesAuto(r),
+    t: niveauAuto(r),
+    k: drapeauxAuto(r),
+    d: '',
+    src: 'rawg',
+    rawg: {
+      slug: r.slug,
+      image: r.background_image ?? null,
+      captures: (r.short_screenshots ?? []).map((s) => s.image).filter((u) => u && u !== r.background_image).slice(0, 4),
+      metacritic: r.metacritic ?? null,
+      released: r.released ?? null,
+      note: r.rating && (r.ratings_count ?? 0) >= VOTES_MIN ? r.rating : null,
+      votes: r.ratings_count ?? 0,
+      duree: r.playtime || null,
+      age: r.esrb_rating?.name ?? null,
+      genres: (r.genres ?? []).map((g) => g.name).slice(0, 3),
+    },
+  };
+}
+
+/* ---------- Appels ---------- */
+
+let requetes = 0;
+async function appel(chemin, params) {
+  const u = new URL(BASE + chemin);
+  u.searchParams.set('key', CLE);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
+  for (let essai = 0; essai < 4; essai++) {
+    requetes++;
+    try {
+      const rep = await fetch(u, { headers: { 'User-Agent': 'ta-liste-ps5 (site perso)' }, signal: AbortSignal.timeout(25000) });
+      if (rep.status === 429 || rep.status >= 500) { await dort(2000 * 2 ** essai); continue; }
+      if (rep.status === 404) return null;
+      if (!rep.ok) throw new Error(`RAWG répond ${rep.status}`);
+      if (PAUSE_MS) await dort(PAUSE_MS);
+      return rep.json();
+    } catch (e) {
+      if (essai === 3) throw new Error(masquer(e?.message || e));
+      await dort(1000 * 2 ** essai);
+    }
+  }
+  throw new Error('RAWG ne répond pas');
+}
+
+async function parcourir(params, pagesMax, garde) {
+  const r = [];
+  for (let page = 1; page <= pagesMax; page++) {
+    const j = await appel('/games', { ...params, page_size: 40, page });
+    for (const x of j?.results ?? []) if (garde(x)) r.push(x);
+    if (!j?.next) break;
+  }
+  return r;
+}
+
+async function principal() {
+  const donnees = lire(F_DONNEES, { jeux: [] });
+  const cache = lire(F_CACHE, {}) || {};
+  const maintenant = new Date();
+  const recent = cache.le && maintenant - new Date(cache.le) < RAFRAICHIR_JOURS * 86400000;
+  let message = '';
+
+  if (!CLE) message = 'Pas de clé RAWG : catalogue repris du cache.';
+  else if (recent && cache.jeux?.length && !process.env.CATALOGUE_FORCER) message = 'Catalogue de moins de 7 jours : repris du cache.';
+  else {
+    try {
+      // identifiants PS4/PS5 vérifiés sur /platforms
+      const ids = {};
+      for (let page = 1; page < 6 && !(ids.ps4 && ids.ps5); page++) {
+        const p = await appel('/platforms', { page_size: 50, page });
+        for (const x of p?.results ?? []) {
+          if (x.slug === 'playstation4') ids.ps4 = x.id;
+          if (x.slug === 'playstation5') ids.ps5 = x.id;
+        }
+        if (!p?.next) break;
+      }
+      if (!ids.ps4 || !ids.ps5) throw new Error('identifiants PS4/PS5 introuvables');
+      const plateformes = `${ids.ps4},${ids.ps5}`;
+      const vus = new Map();
+      const ajoute = (l) => { for (const x of l) if (x.slug && !vus.has(x.slug)) vus.set(x.slug, x); };
+      // 1. presse ≥ 50
+      ajoute(await parcourir({ platforms: plateformes, metacritic: '50,100', ordering: '-metacritic' }, Math.ceil(MAX_PAGES * 0.55), garder));
+      // 2. joueurs ≥ 2,5/5 avec assez de votes : les plus suivis d'abord
+      ajoute(await parcourir({ platforms: plateformes, ordering: '-added' }, Math.floor(MAX_PAGES * 0.45), garder));
+      // 3. sorties à venir sur PS5 (pour le calendrier), sans filtre de note
+      const futur = new Date(maintenant.getTime() + 400 * 86400000).toISOString().slice(0, 10);
+      const aVenir = await parcourir({ platforms: String(ids.ps5), dates: `${maintenant.toISOString().slice(0, 10)},${futur}`, ordering: '-added' }, 2, () => true);
+      cache.jeux = [...vus.values()].map((x) => convertir(x, ids));
+      cache.aVenir = aVenir.map((x) => ({ n: x.name, date: x.released, slug: x.slug, image: x.background_image ?? null, suivis: x.added ?? 0 }));
+      cache.le = maintenant.toISOString();
+      message = `${cache.jeux.length} jeux récupérés sur RAWG (${requetes} requêtes).`;
+    } catch (e) {
+      message = `RAWG indisponible (${masquer(e.message)}) : catalogue repris du cache.`;
+    }
+  }
+  log(message);
+
+  // On retire les jeux déjà dans ta liste (même nom ou même fiche RAWG).
+  const rawg = lire(F_RAWG, { jeux: {} });
+  const miens = new Set(donnees.jeux.map((j) => gid(j.n)));
+  const slugsMiens = new Set(Object.values(rawg.jeux ?? {}).map((x) => x.slug));
+  const ids = new Set();
+  const jeux = (cache.jeux ?? []).filter((j) => {
+    const id = gid(j.n);
+    if (!id || miens.has(id) || slugsMiens.has(j.rawg.slug) || ids.has(id)) return false;
+    ids.add(id);
+    return true;
+  });
+  writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
+  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes', jeux, aVenir: cache.aVenir ?? [] }) + '\n');
+  log(`Catalogue publié : ${jeux.length} jeux (hors tes ${donnees.jeux.length}).`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  principal().catch((e) => { console.log('Catalogue arrêté :', masquer(e?.message || e)); });
+}
