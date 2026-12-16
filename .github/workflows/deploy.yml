@@ -1,0 +1,66 @@
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restaurer le cache RAWG
+        uses: actions/cache/restore@v4
+        with:
+          path: data/rawg-cache.json
+          key: rawg-cache-${{ github.run_id }}
+          restore-keys: rawg-cache-
+
+      - name: Jaquettes et captures RAWG
+        run: node scripts/enrichir-rawg.mjs
+        env:
+          RAWG_KEY: ${{ secrets.RAWG_KEY }}
+
+      - name: Sauvegarder le cache RAWG
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/rawg-cache.json
+          key: rawg-cache-${{ github.run_id }}
+
+      - name: Tests
+        run: npm test
+
+      - name: Construire
+        run: npm run build
+        # Le chemin de base /<nom-du-dépôt>/ est calculé depuis GITHUB_REPOSITORY dans vite.config.ts
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deploiement
+        uses: actions/deploy-pages@v4

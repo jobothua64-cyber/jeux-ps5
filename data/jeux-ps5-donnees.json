@@ -1,0 +1,5004 @@
+{
+  "_lisezmoi": "Données de la page « Ta liste PS5 » exportées le 16/12/2026. Format décrit dans PROMPT-CLAUDE-CODE_v1_2026-12-16.md, section 2.",
+  "genres": {
+    "postapo": "Post-apo et survie",
+    "sf": "SF et espace",
+    "tir": "Tir",
+    "aventure": "Aventure et action",
+    "rpg": "RPG et mondes ouverts",
+    "coop": "Coop et multi",
+    "horreur": "Horreur",
+    "course": "Course, sport et combat",
+    "inde": "Indé très beaux"
+  },
+  "niveaux": {
+    "0": "Moyen",
+    "1": "Bon",
+    "2": "Très bon",
+    "3": "Incontournable",
+    "-1": "Avis pas contrôlés",
+    "-2": "Mauvais"
+  },
+  "jeux": [
+    {
+      "n": "STALKER 2: Heart of Chornobyl",
+      "y": 2024,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "La Zone de Tchernobyl en monde ouvert : anomalies, mutants, bunkers, armes à modifier. Sur PS5 depuis nov. 2025, mise à jour 2.0 et extension Cost of Hope en août 2026."
+    },
+    {
+      "n": "Metro Exodus",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "s": "p",
+      "d": "Russie post-nucléaire à bord d'un train, grandes zones ouvertes, armes bricolées à l'établi, mutants."
+    },
+    {
+      "n": "Fallout 4",
+      "y": 2015,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "s": "r",
+      "d": "Boston dévasté, colonies à construire, armes et armures à modifier. Mise à jour PS5 gratuite."
+    },
+    {
+      "n": "Fallout 76",
+      "y": 2018,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "co",
+      "t": 1,
+      "d": "Fallout en ligne avec quêtes et personnages, bien meilleur qu'à sa sortie. Camp à construire."
+    },
+    {
+      "n": "Atomfall",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "d": "Angleterre 1962, zone en quarantaine après Windscale : enquête libre, fouille, fabrication."
+    },
+    {
+      "n": "Chernobylite Complete Edition",
+      "y": 2022,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Tchernobyl reconstitué au scanner 3D, base à aménager, équipe à gérer, fabrication. Solo hors ligne."
+    },
+    {
+      "n": "Pacific Drive",
+      "y": 2024,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Zone interdite au nord-ouest des États-Unis : ta voiture est ta base, à bricoler entre deux expéditions de fouille."
+    },
+    {
+      "n": "Mad Max",
+      "y": 2015,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Désert post-apo, voiture de guerre à améliorer pièce par pièce, camps à libérer."
+    },
+    {
+      "n": "Rage 2",
+      "y": 2019,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "d": "Monde ouvert post-apo très coloré, tir nerveux signé id Software, pouvoirs à débloquer."
+    },
+    {
+      "n": "Biomutant",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 0,
+      "s": "p",
+      "d": "Post-apo avec un héros animal, fabrication d'armes très poussée, mais quêtes répétitives."
+    },
+    {
+      "n": "Far Cry New Dawn",
+      "y": 2019,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "d": "Suite post-apo de Far Cry 5 : base à améliorer, armes faites de récup, coop à 2."
+    },
+    {
+      "n": "Horizon Zero Dawn Remastered",
+      "y": 2024,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "Robots-dinosaures dans une nature splendide, fabrication et pièges, très grand monde ouvert."
+    },
+    {
+      "n": "Horizon Forbidden West",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "s": "r",
+      "d": "La suite, encore plus belle : côte Ouest engloutie, plongée, machines volantes."
+    },
+    {
+      "n": "The Last of Us Part I",
+      "y": 2022,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "k": "z",
+      "d": "Traversée des États-Unis infestés, fouille de chaque pièce, fabrication de fortune. Histoire culte."
+    },
+    {
+      "n": "The Last of Us Part II Remastered",
+      "y": 2024,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "k": "z",
+      "d": "Seattle en ruines, plus ouvert et plus brutal, mode survie No Return inclus."
+    },
+    {
+      "n": "Days Gone",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "s": "r",
+      "k": "z",
+      "d": "Motard dans l'Oregon, hordes de centaines d'infectés, moto à améliorer."
+    },
+    {
+      "n": "Dying Light 2 Stay Human",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 2,
+      "s": "r",
+      "k": "z",
+      "d": "Parkour dans une ville infestée, armes bricolées, coop à 4."
+    },
+    {
+      "n": "Dying Light: The Beast",
+      "y": 2025,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 2,
+      "k": "z",
+      "d": "Kyle Crane revient dans une vallée ouverte, coop à 4. Offert avec Dying Light 2 Ultimate."
+    },
+    {
+      "n": "Death Stranding Director's Cut",
+      "y": 2021,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Livreur dans une Amérique dévastée : routes à construire, équipement à gérer, ambiance unique."
+    },
+    {
+      "n": "Death Stranding 2: On the Beach",
+      "y": 2025,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "d": "L'Australie, plus d'action et d'armes que le premier, l'un des plus beaux jeux PS5."
+    },
+    {
+      "n": "The Division 2",
+      "y": 2019,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "sc",
+      "t": 2,
+      "s": "p",
+      "k": "w",
+      "d": "Washington après une pandémie : loot d'armes et d'équipement, zones sombres, coop à 4."
+    },
+    {
+      "n": "Tom Clancy's The Division",
+      "y": 2016,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "k": "w",
+      "d": "New York sous la neige après l'épidémie, loot et coop à 4."
+    },
+    {
+      "n": "Subnautica",
+      "y": 2018,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 3,
+      "d": "Crash sur une planète océan : bases sous-marines, sous-marins, fabrication, créatures géantes."
+    },
+    {
+      "n": "Subnautica: Below Zero",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Suite sur une planète glacée, plus courte mais plus scénarisée."
+    },
+    {
+      "n": "Grounded",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 2,
+      "d": "Survie à la taille d'une fourmi dans un jardin : base, armes en insecte, araignées géantes. Coop à 4."
+    },
+    {
+      "n": "The Alters",
+      "y": 2025,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "k": "x",
+      "d": "Seul sur une planète mortelle, tu crées des versions de toi-même pour faire tourner ta base mobile."
+    },
+    {
+      "n": "Palworld",
+      "y": 2024,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "d": "Survie et fabrication avec des créatures à capturer qui travaillent pour toi. Toujours en accès anticipé."
+    },
+    {
+      "n": "Enshrouded",
+      "y": 2026,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "k": "f",
+      "d": "Survie et construction en coop dans un monde fantasy noyé dans la brume. Version finale sur PS5 depuis le 15 oct. 2026."
+    },
+    {
+      "n": "The Forest",
+      "y": 2018,
+      "p": "PS4",
+      "g": "horreur",
+      "m": "sc",
+      "t": 1,
+      "d": "Seul survivant d'un crash sur une île de cannibales : cabane, pièges, grottes, coop."
+    },
+    {
+      "n": "Wasteland 3",
+      "y": 2020,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "sc",
+      "t": 2,
+      "d": "Colorado post-apo gelé, combats tactiques au tour par tour, choix lourds. Coop à 2."
+    },
+    {
+      "n": "Terminator: Resistance Enhanced",
+      "y": 2021,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Los Angeles 2028 en guerre contre les machines : fouille, fabrication, crochetage. Fidèle aux films."
+    },
+    {
+      "n": "STALKER: Legends of the Zone Trilogy",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Les trois STALKER d'origine remis à niveau. Graphismes datés, ambiance intacte. Pour après STALKER 2."
+    },
+    {
+      "n": "Mutant Year Zero: Road to Eden",
+      "y": 2018,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Tactique au tour par tour avec un canard et un sanglier mutants, infiltration en temps réel."
+    },
+    {
+      "n": "Rust Console Edition",
+      "y": 2021,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "o",
+      "t": 1,
+      "d": "Survie en ligne contre d'autres joueurs : base, raids, fabrication. Impitoyable."
+    },
+    {
+      "n": "Amnesia: The Bunker",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Seul dans un bunker de 1916 avec une créature : lampe à dynamo, pièges, fouille. Offert avec PS Plus jusqu'au 4 janv."
+    },
+    {
+      "n": "No Man's Sky",
+      "y": 2016,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "sc",
+      "t": 2,
+      "s": "p",
+      "d": "Galaxie infinie : planètes, bases, vaisseaux, frégates, tout se fabrique. Mises à jour gratuites depuis 2016."
+    },
+    {
+      "n": "Starfield",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Mille planètes, vaisseau à construire, factions. Sur PS5 depuis le 7 avr. 2026, avec des bugs à la sortie."
+    },
+    {
+      "n": "The Outer Worlds 2",
+      "y": 2025,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "s": "p",
+      "d": "RPG SF plein d'humour, colonies spatiales, armes et compétences à combiner. Solo hors ligne."
+    },
+    {
+      "n": "The Outer Worlds: Spacer's Choice Edition",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Le premier, remis à neuf avec ses extensions. Plus petit que Fallout, très drôle."
+    },
+    {
+      "n": "Mass Effect Legendary Edition",
+      "y": 2021,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 3,
+      "k": "x",
+      "d": "La trilogie culte : équipage, choix qui comptent sur 3 jeux, galaxie à explorer. Dans PS Plus Extra depuis le 15 déc."
+    },
+    {
+      "n": "Star Wars Jedi: Fallen Order",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Jedi en fuite, planètes à explorer, sabre et pouvoirs à améliorer."
+    },
+    {
+      "n": "Star Wars Jedi: Survivor",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "La suite, plus ouverte : grandes zones, sabre personnalisable, beaucoup de secrets."
+    },
+    {
+      "n": "Star Wars Outlaws",
+      "y": 2024,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Monde ouvert Star Wars côté contrebande, speeder et vaisseau, factions de la pègre."
+    },
+    {
+      "n": "Ratchet & Clank: Rift Apart",
+      "y": 2021,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 3,
+      "d": "Vitrine technique de la PS5, armes délirantes à améliorer, sauts entre dimensions."
+    },
+    {
+      "n": "Returnal",
+      "y": 2021,
+      "p": "PS5",
+      "g": "sf",
+      "m": "sc",
+      "t": 2,
+      "d": "Planète hostile qui change à chaque mort, tir intense, coop à 2. Difficile."
+    },
+    {
+      "n": "Saros",
+      "y": 2026,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "Par les créateurs de Returnal : planète sous éclipse, tir spectaculaire, progrès gardés entre les parties. Noté 4,54/5."
+    },
+    {
+      "n": "Pragmata",
+      "y": 2026,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 3,
+      "d": "Astronaute et fillette androïde sur une base lunaire : tir et piratage mélangés. Noté 4,78/5. En 1080p sur PS5 standard."
+    },
+    {
+      "n": "Prey",
+      "y": 2017,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Station spatiale envahie par des aliens qui imitent les objets : recyclage, fabrication, pouvoirs, liberté totale."
+    },
+    {
+      "n": "Outer Wilds",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 3,
+      "d": "Système solaire miniature à explorer en boucles de 22 minutes. Une énigme géante, inoubliable."
+    },
+    {
+      "n": "Everspace 2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Combat spatial avec loot façon Diablo : vaisseaux et pièces à collecter, systèmes à explorer."
+    },
+    {
+      "n": "Star Wars: Squadrons",
+      "y": 2020,
+      "p": "PS4",
+      "g": "sf",
+      "m": "se",
+      "t": 1,
+      "d": "Aux commandes d'un X-Wing ou d'un TIE : campagne courte et combats en ligne à 5 contre 5."
+    },
+    {
+      "n": "Marvel's Guardians of the Galaxy",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Aventure drôle et très belle avec toute l'équipe, dialogues excellents."
+    },
+    {
+      "n": "Astroneer",
+      "y": 2019,
+      "p": "PS4",
+      "g": "sf",
+      "m": "sc",
+      "t": 1,
+      "k": "x",
+      "d": "Bac à sable spatial : creuser, construire des bases, voyager entre planètes. Coop à 4. Dans PS Plus Extra."
+    },
+    {
+      "n": "Hardspace: Shipbreaker",
+      "y": 2022,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Démonter des vaisseaux pièce par pièce en apesanteur pour payer ta dette. Étrangement prenant."
+    },
+    {
+      "n": "Deliver Us Mars",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Mission de survie sur Mars, énigmes et escalade, très belle mise en scène."
+    },
+    {
+      "n": "Deus Ex: Mankind Divided",
+      "y": 2016,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Cyberpunk à Prague : implants à débloquer, infiltration ou combat. Très proche de Cyberpunk 2077."
+    },
+    {
+      "n": "Ghostrunner",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Tour cyberpunk à gravir au sabre, mort en un coup, ultra nerveux."
+    },
+    {
+      "n": "Ghostrunner 2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "s": "p",
+      "d": "Ninja cyberpunk, parkour et katana. Ajoute la moto et des zones plus ouvertes."
+    },
+    {
+      "n": "Atomic Heart",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "d": "URSS rétro-futuriste envahie par ses robots, armes à améliorer, décors superbes."
+    },
+    {
+      "n": "Avatar: Frontiers of Pandora",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "sc",
+      "t": 1,
+      "s": "p",
+      "d": "Pandora splendide en monde ouvert, fabrication avec la faune et la flore, coop à 2."
+    },
+    {
+      "n": "Aliens: Dark Descent",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Escouade de marines à diriger, stress et blessures qui restent, base à développer."
+    },
+    {
+      "n": "Doom (2016)",
+      "y": 2016,
+      "p": "PS4",
+      "g": "tir",
+      "m": "s",
+      "t": 3,
+      "d": "Le retour de Doom : arènes, démons, rythme effréné, armes à améliorer."
+    },
+    {
+      "n": "Doom Eternal",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "s",
+      "t": 3,
+      "d": "Encore plus rapide, plus beau, plus dur. L'un des meilleurs FPS solo de sa génération."
+    },
+    {
+      "n": "Doom: The Dark Ages",
+      "y": 2025,
+      "p": "PS5",
+      "g": "tir",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Préquelle médiévale-fantastique avec bouclier-tronçonneuse et dragon. Plus lourd, plus posé."
+    },
+    {
+      "n": "Wolfenstein II: The New Colossus",
+      "y": 2017,
+      "p": "PS4",
+      "g": "tir",
+      "m": "s",
+      "t": 2,
+      "s": "p",
+      "d": "Amérique occupée par les nazis, une arme dans chaque main, mise en scène folle."
+    },
+    {
+      "n": "BioShock: The Collection",
+      "y": 2016,
+      "p": "PS4",
+      "g": "tir",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "Les trois BioShock remis à neuf : Rapture sous la mer et Columbia dans les nuages. Pouvoirs et armes à améliorer."
+    },
+    {
+      "n": "Titanfall 2",
+      "y": 2016,
+      "p": "PS4",
+      "g": "tir",
+      "m": "se",
+      "t": 3,
+      "d": "Campagne courte mais parmi les meilleures du FPS : un pilote et son robot géant."
+    },
+    {
+      "n": "Battlefield 6",
+      "y": 2025,
+      "p": "PS5",
+      "g": "tir",
+      "m": "se",
+      "t": 2,
+      "s": "p",
+      "d": "Guerre moderne à grande échelle, destruction, véhicules. Campagne solo et multi."
+    },
+    {
+      "n": "Battlefield 1",
+      "y": 2016,
+      "p": "PS4",
+      "g": "tir",
+      "m": "se",
+      "t": 2,
+      "d": "Première Guerre mondiale, ambiance saisissante, toujours joué en ligne."
+    },
+    {
+      "n": "Call of Duty: Black Ops 7",
+      "y": 2025,
+      "p": "PS5",
+      "g": "tir",
+      "m": "sce",
+      "t": 1,
+      "s": "p",
+      "d": "Campagne jouable en coop, multi et Zombies. Prends un seul CoD : celui-ci ou Modern Warfare 4."
+    },
+    {
+      "n": "Call of Duty: Modern Warfare 4",
+      "y": 2026,
+      "p": "PS5",
+      "g": "tir",
+      "m": "sce",
+      "t": -1,
+      "d": "Sorti le 23 oct. 2026, se passe en Corée. Le mode DMZ, de l'extraction, fait son retour."
+    },
+    {
+      "n": "Crysis Remastered Trilogy",
+      "y": 2021,
+      "p": "PS4",
+      "g": "tir",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "d": "Les trois Crysis remis à neuf : nanocombinaison, jungle, puis New York envahi par des aliens."
+    },
+    {
+      "n": "Halo: Campaign Evolved",
+      "y": 2026,
+      "p": "PS5",
+      "g": "tir",
+      "m": "slc",
+      "t": -1,
+      "s": "p",
+      "d": "Remake de la campagne du premier Halo, sorti le 28 juil. 2026. Coop à 2 sur le canapé, 4 en ligne. Prix officiel 59,99 €."
+    },
+    {
+      "n": "Gears of War: Reloaded",
+      "y": 2025,
+      "p": "PS5",
+      "g": "tir",
+      "m": "slc",
+      "t": 2,
+      "d": "Le premier Gears remis à neuf : tir à couvert, fusil-tronçonneuse, campagne en coop à 2."
+    },
+    {
+      "n": "Far Cry 5",
+      "y": 2018,
+      "p": "PS4",
+      "g": "tir",
+      "m": "sc",
+      "t": 2,
+      "d": "Montana tenu par une secte, toute la campagne jouable en coop à 2."
+    },
+    {
+      "n": "Sniper Elite 5",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "sc",
+      "t": 2,
+      "d": "France 1944, grandes cartes ouvertes, caméra au ralenti sur chaque balle, campagne en coop à 2."
+    },
+    {
+      "n": "Sniper Elite: Resistance",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "sc",
+      "t": 1,
+      "d": "Même formule en France occupée, nouvelle campagne jouable en coop."
+    },
+    {
+      "n": "RoboCop: Rogue City",
+      "y": 2023,
+      "p": "PS5",
+      "g": "tir",
+      "m": "s",
+      "t": 1,
+      "d": "Fidèle au film, tir lourd et satisfaisant, petits quartiers ouverts de Detroit."
+    },
+    {
+      "n": "Trepang2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "tir",
+      "m": "s",
+      "t": 1,
+      "d": "FPS ultra nerveux avec ralenti et invisibilité, façon F.E.A.R."
+    },
+    {
+      "n": "Hunt: Showdown 1896",
+      "y": 2024,
+      "p": "PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 2,
+      "d": "Chasse aux monstres en équipe dans les Rocheuses de 1896, armes d'époque, tension énorme."
+    },
+    {
+      "n": "Insurgency: Sandstorm",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "co",
+      "t": 1,
+      "d": "Tir réaliste et tendu, en coop contre l'ordinateur ou en multi."
+    },
+    {
+      "n": "Hell Let Loose",
+      "y": 2021,
+      "p": "PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "d": "Seconde Guerre mondiale réaliste en grandes batailles, chars et artillerie, il faut jouer en équipe."
+    },
+    {
+      "n": "Rainbow Six Siege X",
+      "y": 2015,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 2,
+      "k": "F",
+      "d": "Assauts tactiques à 5 contre 5, murs destructibles. Accès gratuit depuis Siege X en 2025."
+    },
+    {
+      "n": "The Finals",
+      "y": 2023,
+      "p": "PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "k": "F",
+      "d": "Jeu télé de tir où tout le décor se détruit. Gratuit."
+    },
+    {
+      "n": "Marvel Rivals",
+      "y": 2024,
+      "p": "PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 2,
+      "k": "F",
+      "d": "Héros Marvel en 6 contre 6, décors destructibles. Gratuit."
+    },
+    {
+      "n": "Ready or Not",
+      "y": 2025,
+      "p": "PS5",
+      "g": "tir",
+      "m": "sc",
+      "t": 2,
+      "s": "p",
+      "d": "Interventions du SWAT très réalistes, en solo avec des coéquipiers IA ou en coop en ligne."
+    },
+    {
+      "n": "Warhammer 40,000: Space Marine 2",
+      "y": 2024,
+      "p": "PS5",
+      "g": "tir",
+      "m": "sco",
+      "t": 2,
+      "s": "p",
+      "d": "Des hordes d'aliens Tyranides, campagne en coop à 3, opérations et combats entre joueurs."
+    },
+    {
+      "n": "Metal Gear Solid V: The Phantom Pain",
+      "y": 2015,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Infiltration en monde ouvert, base à développer, soldats à recruter, armes et gadgets à fabriquer."
+    },
+    {
+      "n": "Metal Gear Solid Delta: Snake Eater",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Remake de MGS3 : jungle soviétique en 1964, camouflage, survie, très beau."
+    },
+    {
+      "n": "Hitman: World of Assassination",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Les trois Hitman réunis : grands niveaux bac à sable, mille façons d'atteindre ta cible."
+    },
+    {
+      "n": "007 First Light",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Les débuts de James Bond par les créateurs de Hitman : infiltration, gadgets, poursuites. Noté 4,6/5."
+    },
+    {
+      "n": "Indiana Jones et le Cercle ancien",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "k": "m",
+      "d": "Du Vatican à Gizeh : énigmes, bagarres, grandes zones à fouiller. Très beau."
+    },
+    {
+      "n": "God of War",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "k": "m",
+      "d": "Kratos et son fils dans la mythologie nordique : hache, armures à forger, monde semi-ouvert."
+    },
+    {
+      "n": "God of War Ragnarök",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "k": "m",
+      "d": "La suite à travers les neuf royaumes, combats encore meilleurs. Extension Valhalla gratuite."
+    },
+    {
+      "n": "Ghost of Yōtei",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "Japon 1603, nouvelle héroïne, monde ouvert splendide autour du mont Yōtei."
+    },
+    {
+      "n": "Marvel's Spider-Man Remastered",
+      "y": 2018,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "New York à toute vitesse, combats fluides, costumes et gadgets à débloquer."
+    },
+    {
+      "n": "Marvel's Spider-Man: Miles Morales",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Plus court, New York sous la neige, pouvoirs électriques."
+    },
+    {
+      "n": "Marvel's Spider-Man 2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "Peter et Miles, ville deux fois plus grande, ailes de toile, Venom."
+    },
+    {
+      "n": "Marvel's Wolverine",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Sorti le 15 sept. 2026 : combats brutaux, mais avis partagés et aventure très linéaire. Attends une promo."
+    },
+    {
+      "n": "Stellar Blade",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Terre envahie par des monstres, combats techniques, villes en ruines superbes."
+    },
+    {
+      "n": "Astro Bot",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "k": "x",
+      "d": "Le meilleur jeu de plateforme de la PS5, élu jeu de l'année 2024. Dans PS Plus Extra depuis le 15 déc."
+    },
+    {
+      "n": "Control: Ultimate Edition",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Bâtiment fédéral hanté qui change de forme, pouvoirs de télékinésie, arme qui se transforme."
+    },
+    {
+      "n": "Rise of the Tomb Raider",
+      "y": 2015,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Sibérie, tombeaux cachés, fabrication et amélioration d'armes."
+    },
+    {
+      "n": "Shadow of the Tomb Raider",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "Jungle maya et inca, grands villages à explorer, tombeaux superbes."
+    },
+    {
+      "n": "A Plague Tale: Requiem",
+      "y": 2022,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "France 1349, peste et marées de rats, histoire forte, décors magnifiques."
+    },
+    {
+      "n": "Senua's Saga: Hellblade II",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "k": "m",
+      "d": "Islande viking, l'un des jeux les plus beaux jamais faits. Court et très narratif."
+    },
+    {
+      "n": "Hellblade: Senua's Sacrifice",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "Voyage mental dans l'enfer nordique, à jouer au casque."
+    },
+    {
+      "n": "Assassin's Creed Mirage",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Retour aux sources à Bagdad, plus court et centré sur l'infiltration."
+    },
+    {
+      "n": "Immortals Fenyx Rising",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "k": "m",
+      "d": "Mythologie grecque façon dessin animé, île ouverte, énigmes et dieux à sauver."
+    },
+    {
+      "n": "Black Myth: Wukong",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "Mythologie chinoise, boss spectaculaires, magnifique mais exigeant."
+    },
+    {
+      "n": "Ōkami HD",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "k": "m",
+      "d": "Tu es la déesse du soleil en loup blanc, le monde est une peinture japonaise. Un classique remis à neuf."
+    },
+    {
+      "n": "Ghostwire: Tokyo",
+      "y": 2022,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "k": "m",
+      "d": "Tokyo vidé de ses habitants, esprits du folklore japonais, combats à mains nues magiques."
+    },
+    {
+      "n": "Sifu",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Kung-fu où tu vieillis à chaque mort. Combats d'une précision folle."
+    },
+    {
+      "n": "Lies of P",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Pinocchio version sombre à la Belle Époque, armes à démonter et recombiner. Difficile."
+    },
+    {
+      "n": "Phantom Blade Zero",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Action kung-fu ultra stylée, combats somptueux. Environ 90/100 dans la presse. Sorti le 29 oct. 2026."
+    },
+    {
+      "n": "Ninja Gaiden 4",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Tokyo futuriste, combats sanglants très rapides. Noté 4,57/5."
+    },
+    {
+      "n": "Ninja Gaiden 2 Black",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Le classique refait avec des graphismes actuels, toujours aussi dur."
+    },
+    {
+      "n": "Batman: Arkham Knight",
+      "y": 2015,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Gotham ouverte, Batmobile, gadgets à améliorer. Toujours superbe."
+    },
+    {
+      "n": "Mafia: Definitive Edition",
+      "y": 2020,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Remake du premier Mafia, années 30, histoire de gangsters très soignée."
+    },
+    {
+      "n": "Mafia: The Old Country",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Sicile vers 1900, linéaire mais magnifique, ambiance de film."
+    },
+    {
+      "n": "Red Dead Redemption",
+      "y": 2010,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Exception de 2010 : le premier RDR, à faire si tu as aimé le 2. L'histoire de John Marston."
+    },
+    {
+      "n": "Red Dead Redemption 2",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "s": "r",
+      "d": "Ta référence western : ouest américain vivant, chasse, camp, détails fous."
+    },
+    {
+      "n": "Detroit: Become Human",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Androïdes à Detroit, tes choix changent tout. Film interactif très beau."
+    },
+    {
+      "n": "Yakuza 0",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Tokyo et Osaka en 1988, bagarres, mini-jeux, histoire de mafia. Le meilleur point d'entrée."
+    },
+    {
+      "n": "Dead Island 2",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "sc",
+      "t": 1,
+      "k": "z",
+      "d": "Los Angeles infestée, armes de mêlée à modifier, gore et défoulant. Coop à 3."
+    },
+    {
+      "n": "Assassin's Creed Odyssey",
+      "y": 2018,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "Grèce antique immense, combats navals, créatures mythologiques, loot d'équipement."
+    },
+    {
+      "n": "Assassin's Creed Shadows",
+      "y": 2025,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "d": "Japon féodal, deux héros (ninja et samouraï), saisons qui changent le monde."
+    },
+    {
+      "n": "Hogwarts Legacy",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Poudlard et ses environs en monde ouvert, sorts, équipement, salle sur demande."
+    },
+    {
+      "n": "Clair Obscur: Expedition 33",
+      "y": 2025,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "k": "f",
+      "d": "RPG français au tour par tour avec esquives en temps réel. L'un des jeux les mieux notés de 2025."
+    },
+    {
+      "n": "Final Fantasy VII Rebirth",
+      "y": 2024,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "d": "Grandes régions ouvertes, combats action et stratégie, énorme durée de vie."
+    },
+    {
+      "n": "Final Fantasy VII Remake Intergrade",
+      "y": 2021,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "d": "Midgar refait de fond en comble. À faire avant Rebirth."
+    },
+    {
+      "n": "Persona 5 Royal",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "d": "Lycéens voleurs de cœurs à Tokyo, style incroyable, 100 heures. Hors de ton style habituel."
+    },
+    {
+      "n": "Like a Dragon: Infinite Wealth",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "d": "Hawaï et le Japon, RPG drôle et émouvant, plein d'activités."
+    },
+    {
+      "n": "Rise of the Ronin",
+      "y": 2024,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "sc",
+      "t": 1,
+      "d": "Japon des années 1860 en monde ouvert, armes et équipement à looter, coop à 3."
+    },
+    {
+      "n": "Watch Dogs: Legion",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 1,
+      "d": "Londres dans le futur, tu recrutes n'importe quel passant. Tu as déjà Watch Dogs 2."
+    },
+    {
+      "n": "Just Cause 3",
+      "y": 2015,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 1,
+      "d": "Île méditerranéenne ouverte, wingsuit et explosions. Mieux noté que le 4."
+    },
+    {
+      "n": "Just Cause 4",
+      "y": 2018,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 0,
+      "s": "p",
+      "d": "Destruction et grappin sur une île ouverte. Défoulant, mais le moins bon de la série."
+    },
+    {
+      "n": "Kingdom Come: Deliverance II",
+      "y": 2025,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "k": "f",
+      "d": "Bohême 1403 ultra réaliste, chevaliers et épées. Excellent, mais 100 % médiéval."
+    },
+    {
+      "n": "Elden Ring",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "sc",
+      "t": 3,
+      "k": "f",
+      "d": "Monde ouvert fantasy très difficile, exploration totalement libre."
+    },
+    {
+      "n": "The Witcher 3: Wild Hunt",
+      "y": 2015,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "k": "f",
+      "d": "Chasseur de monstres, contrats, choix. Version PS5 gratuite. Fantasy médiévale."
+    },
+    {
+      "n": "Crimson Desert",
+      "y": 2026,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 1,
+      "k": "f",
+      "d": "Monde ouvert médiéval-fantastique immense, mais lourd à faire tourner sur PS5 standard."
+    },
+    {
+      "n": "The Blood of Dawnwalker",
+      "y": 2026,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Europe médiévale, héros mi-humain mi-vampire. Noté 4,55/5. Sorti le 3 sept. 2026."
+    },
+    {
+      "n": "Diablo IV",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "slc",
+      "t": 2,
+      "k": "f",
+      "d": "Loot à l'infini en vue de dessus, coop à 4. Fantasy sombre."
+    },
+    {
+      "n": "Helldivers 2",
+      "y": 2024,
+      "p": "PS5",
+      "g": "coop",
+      "m": "co",
+      "t": 3,
+      "s": "p",
+      "k": "n",
+      "d": "Coop à 4 contre insectes et robots, frappes orbitales, tirs amis hilarants. Pas besoin de PS Plus."
+    },
+    {
+      "n": "Deep Rock Galactic",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 2,
+      "s": "p",
+      "d": "Nains mineurs dans des grottes destructibles pleines d'insectes, coop à 4, classes et armes à améliorer."
+    },
+    {
+      "n": "Remnant 2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 2,
+      "s": "p",
+      "d": "Tir exigeant à 3, mondes générés différemment à chaque partie, équipements très variés."
+    },
+    {
+      "n": "Remnant: From the Ashes",
+      "y": 2019,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "d": "Le premier : Terre post-apo envahie par la Racine, coop à 3."
+    },
+    {
+      "n": "ARC Raiders",
+      "y": 2025,
+      "p": "PS5",
+      "g": "coop",
+      "m": "o",
+      "t": 2,
+      "d": "Fouille d'une Terre envahie par des machines, repars avec ton butin, atelier de fabrication. Noté 4,09/5."
+    },
+    {
+      "n": "Marathon",
+      "y": 2026,
+      "p": "PS5",
+      "g": "coop",
+      "m": "o",
+      "t": -1,
+      "d": "Jeu d'extraction SF de Bungie, environ 39 $. Uniquement en ligne."
+    },
+    {
+      "n": "Borderlands 3",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "slc",
+      "t": 2,
+      "d": "Des milliards d'armes générées, humour déjanté, coop à 4 dont écran partagé."
+    },
+    {
+      "n": "Borderlands 4",
+      "y": 2025,
+      "p": "PS5",
+      "g": "coop",
+      "m": "slc",
+      "t": 2,
+      "s": "p",
+      "d": "Planète ouverte sans chargements, grappin, loot énorme, coop à 4."
+    },
+    {
+      "n": "Tiny Tina's Wonderlands",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "slc",
+      "t": 1,
+      "s": "p",
+      "k": "f",
+      "d": "Borderlands version jeu de rôle fantasy, loot et sorts, coop à 4."
+    },
+    {
+      "n": "Outriders",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "d": "Tir et pouvoirs SF à 3, armes et armures à modifier, beaucoup de loot."
+    },
+    {
+      "n": "Earth Defense Force 6",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "slc",
+      "t": 1,
+      "d": "Insectes géants et aliens par milliers, des centaines d'armes à ramasser. Kitsch mais génial à plusieurs."
+    },
+    {
+      "n": "Aliens: Fireteam Elite",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "d": "Coop à 3 contre des vagues de xénomorphes, classes et armes à personnaliser."
+    },
+    {
+      "n": "Warhammer 40,000: Darktide",
+      "y": 2024,
+      "p": "PS5",
+      "g": "coop",
+      "m": "o",
+      "t": 1,
+      "d": "Coop à 4 contre des hordes dans une cité gigantesque, armes et classes à améliorer."
+    },
+    {
+      "n": "Sea of Thieves",
+      "y": 2018,
+      "p": "PS5",
+      "g": "coop",
+      "m": "o",
+      "t": 2,
+      "d": "Pirates en équipage, navire à manœuvrer ensemble, trésors et combats navals."
+    },
+    {
+      "n": "Monster Hunter: World",
+      "y": 2018,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sc",
+      "t": 3,
+      "d": "Chasse de monstres géants : chaque arme et armure se fabrique avec leurs restes. Coop à 4."
+    },
+    {
+      "n": "Monster Hunter Wilds",
+      "y": 2025,
+      "p": "PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 2,
+      "d": "La suite en monde ouvert, tempêtes et migrations. Gourmand pour la PS5 standard."
+    },
+    {
+      "n": "Ghost Recon Wildlands",
+      "y": 2017,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "d": "Bolivie immense, coop à 4, véhicules et approche libre. Mieux que Breakpoint que tu as déjà."
+    },
+    {
+      "n": "Back 4 Blood",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "k": "z",
+      "d": "Hordes d'infectés à 4, cartes pour personnaliser chaque partie."
+    },
+    {
+      "n": "World War Z: Aftermath",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "k": "z",
+      "d": "Vagues de centaines de zombies à 4, classes à faire progresser."
+    },
+    {
+      "n": "Split Fiction",
+      "y": 2025,
+      "p": "PS5",
+      "g": "coop",
+      "m": "lc",
+      "t": 3,
+      "s": "p",
+      "d": "Coop à 2 des créateurs d'It Takes Two, entre SF et fantasy. Un seul exemplaire suffit grâce au Friend's Pass."
+    },
+    {
+      "n": "Overcooked! All You Can Eat",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "lc",
+      "t": 2,
+      "d": "Cuisine chaotique à 4, idéal en soirée sur le canapé."
+    },
+    {
+      "n": "LEGO Star Wars: The Skywalker Saga",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sl",
+      "t": 2,
+      "d": "Les 9 films en LEGO, planètes ouvertes, coop à 2 sur le canapé."
+    },
+    {
+      "n": "LEGO Marvel Super Heroes 2",
+      "y": 2017,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sl",
+      "t": 1,
+      "d": "Grande ville ouverte Marvel, plein de héros, coop à 2 sur le canapé."
+    },
+    {
+      "n": "LEGO Horizon Adventures",
+      "y": 2024,
+      "p": "PS5",
+      "g": "coop",
+      "m": "sl",
+      "t": 1,
+      "s": "p",
+      "d": "Horizon en version LEGO, léger et drôle, coop à 2."
+    },
+    {
+      "n": "LEGO Batman: Legacy of the Dark Knight",
+      "y": 2026,
+      "p": "PS5",
+      "g": "coop",
+      "m": "sl",
+      "t": -1,
+      "s": "p",
+      "d": "Gotham en LEGO, nouveau jeu des créateurs des LEGO Star Wars."
+    },
+    {
+      "n": "LEGO Party",
+      "y": 2025,
+      "p": "PS5",
+      "g": "coop",
+      "m": "le",
+      "t": -1,
+      "k": "x",
+      "d": "Jeu de fête LEGO à plusieurs. Arrive dans PS Plus Extra le 22 déc."
+    },
+    {
+      "n": "Gran Turismo 7",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 3,
+      "s": "p",
+      "k": "w",
+      "d": "La référence de la simulation auto, plus de 400 voitures, superbe sur PS5."
+    },
+    {
+      "n": "Forza Horizon 5",
+      "y": 2021,
+      "p": "PS5",
+      "g": "course",
+      "m": "se",
+      "t": 3,
+      "d": "Le Mexique en monde ouvert, des centaines de voitures, festival permanent. Sur PS5 depuis 2025."
+    },
+    {
+      "n": "The Crew Motorfest",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "k": "w",
+      "d": "Hawaï en monde ouvert : voitures, motos, bateaux, avions."
+    },
+    {
+      "n": "Need for Speed Unbound",
+      "y": 2022,
+      "p": "PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Courses de rue avec effets façon dessin animé, tuning poussé."
+    },
+    {
+      "n": "Need for Speed Heat",
+      "y": 2019,
+      "p": "PS4",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Miami version néon : le jour pour gagner, la nuit contre la police, tuning."
+    },
+    {
+      "n": "Wreckfest",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "se",
+      "t": 2,
+      "d": "Stock-car et carambolages ultra réalistes. Défoulant."
+    },
+    {
+      "n": "Burnout Paradise Remastered",
+      "y": 2018,
+      "p": "PS4",
+      "g": "course",
+      "m": "se",
+      "t": 2,
+      "d": "Ville ouverte et crashs spectaculaires. Ancien mais toujours génial."
+    },
+    {
+      "n": "EA Sports WRC",
+      "y": 2023,
+      "p": "PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Rallye exigeant, voiture à concevoir, spéciales magnifiques."
+    },
+    {
+      "n": "Dirt 5",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Rallye arcade très coloré, écran partagé à 4."
+    },
+    {
+      "n": "F1 25",
+      "y": 2025,
+      "p": "PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "La saison officielle, mode carrière et histoire Braking Point."
+    },
+    {
+      "n": "Ride 5",
+      "y": 2023,
+      "p": "PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Simulation moto avec des centaines de modèles."
+    },
+    {
+      "n": "Riders Republic",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "se",
+      "t": 2,
+      "d": "Parcs nationaux américains en monde ouvert : VTT, ski, snowboard, wingsuit."
+    },
+    {
+      "n": "Tony Hawk's Pro Skater 1+2",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Le skate arcade culte refait de zéro."
+    },
+    {
+      "n": "Tony Hawk's Pro Skater 3+4",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Offert avec PS Plus Essential jusqu'au 4 janv. 2027 : récupère-le."
+    },
+    {
+      "n": "Wipeout Omega Collection",
+      "y": 2017,
+      "p": "PS4",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Courses futuristes antigravité, ultra rapides et belles."
+    },
+    {
+      "n": "Hot Wheels Unleashed 2: Turbocharged",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Petites voitures sur circuits géants dans la maison, éditeur de pistes."
+    },
+    {
+      "n": "Sonic Racing: CrossWorlds",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Kart très rapide avec des portails entre les mondes. Le meilleur kart sur PS5."
+    },
+    {
+      "n": "LEGO 2K Drive",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Monde ouvert de course LEGO, véhicules à construire brique par brique."
+    },
+    {
+      "n": "Descenders",
+      "y": 2020,
+      "p": "PS4",
+      "g": "course",
+      "m": "s",
+      "t": 1,
+      "d": "VTT de descente sur des pistes générées à l'infini, très grisant."
+    },
+    {
+      "n": "Top Spin 2K25",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Le retour du tennis réaliste, carrière et légendes."
+    },
+    {
+      "n": "Street Fighter 6",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 3,
+      "d": "Le meilleur jeu de combat actuel, avec un mode solo en monde ouvert."
+    },
+    {
+      "n": "Tekken 8",
+      "y": 2024,
+      "p": "PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "s": "p",
+      "d": "Combat 3D très beau, plus agressif que Tekken 7 que tu as déjà."
+    },
+    {
+      "n": "Mortal Kombat 1",
+      "y": 2023,
+      "p": "PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Combat ultra gore, histoire racontée comme un film."
+    },
+    {
+      "n": "UFC 5",
+      "y": 2023,
+      "p": "PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "MMA réaliste, blessures visibles, mode carrière."
+    },
+    {
+      "n": "Rematch",
+      "y": 2025,
+      "p": "PS5",
+      "g": "course",
+      "m": "o",
+      "t": 1,
+      "d": "Foot en ligne en petites équipes, chacun contrôle un joueur. Par le studio de Sifu."
+    },
+    {
+      "n": "Hollow Knight",
+      "y": 2018,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Royaume d'insectes souterrain, immense, dessiné à la main. Exigeant."
+    },
+    {
+      "n": "Hollow Knight: Silksong",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "s": "p",
+      "d": "La suite tant attendue, plus rapide et plus dure."
+    },
+    {
+      "n": "Gris",
+      "y": 2019,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Aquarelle animée, émotion pure, court et sans combat."
+    },
+    {
+      "n": "Neva",
+      "y": 2024,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Des créateurs de Gris : une jeune femme et un louveteau, beauté à couper le souffle."
+    },
+    {
+      "n": "Journey",
+      "y": 2015,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Traversée d'un désert en 2 heures, rencontres muettes avec d'autres joueurs. Culte."
+    },
+    {
+      "n": "Inside",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Plateforme sombre et dérangeante, mise en scène parfaite."
+    },
+    {
+      "n": "Little Nightmares II",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Conte cauchemardesque, ambiance incroyable."
+    },
+    {
+      "n": "Little Nightmares III",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "sc",
+      "t": 1,
+      "d": "Le troisième, jouable à 2 en coop en ligne."
+    },
+    {
+      "n": "Cuphead",
+      "y": 2020,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sl",
+      "t": 2,
+      "d": "Style dessin animé des années 30, boss très durs, coop sur le canapé."
+    },
+    {
+      "n": "Dead Cells",
+      "y": 2018,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Action française où chaque partie change, combats parfaits, armes à débloquer."
+    },
+    {
+      "n": "Hades",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "k": "m",
+      "d": "Le fils d'Hadès s'évade des Enfers, aidé par les dieux grecs. Chaque tentative est différente."
+    },
+    {
+      "n": "Prince of Persia: The Lost Crown",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "Mythologie perse en 2D, combats précis, grande carte à explorer."
+    },
+    {
+      "n": "Celeste",
+      "y": 2018,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Ascension d'une montagne, plateforme précise et histoire touchante."
+    },
+    {
+      "n": "Tunic",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Petit renard dans un monde mystérieux, secrets partout."
+    },
+    {
+      "n": "Nine Sols",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "k": "m",
+      "d": "SF mêlée de mythes asiatiques, combats de parade exigeants, dessin superbe."
+    },
+    {
+      "n": "Shinobi: Art of Vengeance",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Retour du ninja de Sega en 2D dessinée à la main, superbe."
+    },
+    {
+      "n": "Death's Door",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Corbeau faucheur d'âmes, action vue de dessus, plein d'humour."
+    },
+    {
+      "n": "Hi-Fi Rush",
+      "y": 2024,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 3,
+      "d": "Combats en rythme sur la musique, style dessin animé."
+    },
+    {
+      "n": "Cocoon",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Énigmes de mondes cachés dans d'autres mondes, court et brillant."
+    },
+    {
+      "n": "Dredge",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Pêcheur dans un archipel inquiétant, bateau à améliorer, créatures étranges."
+    },
+    {
+      "n": "Animal Well",
+      "y": 2024,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Petit puits rempli de secrets, très dense."
+    },
+    {
+      "n": "Stray",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Tu es un chat dans une ville cyberpunk peuplée de robots. Court et adorable."
+    },
+    {
+      "n": "Kena: Bridge of Spirits",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Aventure aux allures de film d'animation, petites créatures à collectionner."
+    },
+    {
+      "n": "Tchia",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Archipel inspiré de la Nouvelle-Calédonie, tu peux prendre le contrôle de n'importe quel animal."
+    },
+    {
+      "n": "Jusant",
+      "y": 2023,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Escalade d'une tour immense au milieu d'un désert, calme et beau."
+    },
+    {
+      "n": "Planet of Lana",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Une fille et sa créature face à des robots envahisseurs, décors peints."
+    },
+    {
+      "n": "What Remains of Edith Finch",
+      "y": 2017,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Une maison de famille et ses histoires étranges, 2 heures mémorables."
+    },
+    {
+      "n": "Firewatch",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Garde forestier dans le Wyoming, histoire au talkie-walkie."
+    },
+    {
+      "n": "The Pathless",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "k": "m",
+      "d": "Archère qui glisse à travers une île ouverte avec son aigle."
+    },
+    {
+      "n": "Sea of Stars",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "RPG rétro au tour par tour, pixel art magnifique."
+    },
+    {
+      "n": "Unravel Two",
+      "y": 2018,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sl",
+      "t": 1,
+      "d": "Plateforme à 2 sur le canapé, décors naturels superbes."
+    },
+    {
+      "n": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
+      "y": 2022,
+      "p": "PS4",
+      "g": "inde",
+      "m": "slc",
+      "t": 2,
+      "d": "Baston rétro jusqu'à 6 joueurs, pixel art magnifique."
+    },
+    {
+      "n": "Marvel Cosmic Invasion",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "sl",
+      "t": -1,
+      "k": "x",
+      "d": "Baston rétro Marvel en pixel art. Arrive dans PS Plus Extra le 22 déc."
+    },
+    {
+      "n": "Lonely Mountains: Downhill",
+      "y": 2020,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "VTT de descente en montagne, style épuré et reposant."
+    },
+    {
+      "n": "Resident Evil 4",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 3,
+      "d": "Remake culte : village espagnol inquiétant, armes à améliorer chez le marchand."
+    },
+    {
+      "n": "Resident Evil 2",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 3,
+      "k": "z",
+      "d": "Commissariat de Raccoon City, survie et munitions rares."
+    },
+    {
+      "n": "Resident Evil Village",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Village d'Europe de l'Est, château et créatures, plus d'action."
+    },
+    {
+      "n": "Resident Evil 7",
+      "y": 2017,
+      "p": "PS4",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Maison de Louisiane en vue subjective, vraie peur."
+    },
+    {
+      "n": "Dead Space",
+      "y": 2023,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 3,
+      "d": "Remake du classique : vaisseau minier infesté, membres à découper, armes à améliorer à l'établi."
+    },
+    {
+      "n": "Silent Hill 2",
+      "y": 2024,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Remake du chef-d'œuvre : brouillard, malaise, histoire marquante."
+    },
+    {
+      "n": "Alan Wake 2",
+      "y": 2023,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 3,
+      "d": "Enquête surnaturelle à deux héros, mise en scène incroyable."
+    },
+    {
+      "n": "Alien: Isolation",
+      "y": 2014,
+      "p": "PS4",
+      "g": "horreur",
+      "m": "s",
+      "t": 3,
+      "d": "Exception de 2014 : seule face à un Alien qu'on ne peut pas tuer. Le meilleur jeu Alien."
+    },
+    {
+      "n": "The Callisto Protocol",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 1,
+      "d": "Prison sur une lune de Jupiter, très beau, combats au corps à corps."
+    },
+    {
+      "n": "The Evil Within 2",
+      "y": 2017,
+      "p": "PS4",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Petite ville ouverte dans un monde-rêve, fabrication de munitions."
+    },
+    {
+      "n": "SOMA",
+      "y": 2015,
+      "p": "PS4",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Base sous-marine, robots et questions sur l'identité. Horreur intelligente."
+    },
+    {
+      "n": "Still Wakes the Deep",
+      "y": 2024,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 1,
+      "d": "Plateforme pétrolière écossaise en 1975, une chose monte des profondeurs."
+    },
+    {
+      "n": "Observer: System Redux",
+      "y": 2020,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 1,
+      "d": "Inspecteur cyberpunk qui pirate les cerveaux dans un immeuble glauque."
+    },
+    {
+      "n": "Until Dawn",
+      "y": 2024,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 1,
+      "d": "Remake du film d'horreur interactif : 8 jeunes, un chalet, tout le monde peut mourir."
+    },
+    {
+      "n": "Exodus",
+      "y": 2027,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": -1,
+      "s": "p",
+      "d": "Précommande, sortie le 7 avr. 2027 : SF par d'anciens de BioWare (Mass Effect), voyages qui font vieillir le monde. Démo jouable disponible."
+    },
+    {
+      "n": "MindsEye",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": -2,
+      "s": "p",
+      "d": "Action-aventure à Redrock, noté 2,58/5 et démoli pour ses bugs. Le seul vrai mauvais jeu de ton panier."
+    },
+    {
+      "n": "The Escapists + The Escapists 2 (pack)",
+      "y": 2017,
+      "p": "PS4",
+      "g": "inde",
+      "m": "slc",
+      "t": 1,
+      "s": "p",
+      "d": "Évasion de prison en pixel art. Tu as déjà The Escapists 2 : le pack n'ajoute que le premier, de 2015."
+    },
+    {
+      "n": "Castlevania: Belmont's Curse",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "s": "p",
+      "k": "f",
+      "d": "Paris en flammes en 1499, Rose Belmont et son fouet, action 2D très belle par les créateurs de Dead Cells. Excellents tests. Sorti le 15 oct. 2026."
+    },
+    {
+      "n": "Beast of Reincarnation",
+      "y": 2026,
+      "p": "PS5",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "d": "Japon post-apocalyptique envahi par la nature, une héroïne et son chien géant contre des créatures mutantes, combats exigeants. Par Game Freak, sorti le 4 août 2026."
+    },
+    {
+      "n": "Resonance: A Plague Tale Legacy",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "s": "p",
+      "k": "m",
+      "d": "Préquelle de A Plague Tale : Sophia sur l'île du Minotaure en 1334, mythes grecs et plus d'action. Bon jeu solide. Sorti le 27 août 2026."
+    },
+    {
+      "n": "Screamer",
+      "y": 2026,
+      "p": "PS5",
+      "g": "course",
+      "m": "sle",
+      "t": -1,
+      "s": "p",
+      "d": "Course arcade style anime par Milestone, chaque voiture a son pouvoir, écran partagé à 4. Noté 3,8/5 par les joueurs. Sorti le 26 mars 2026."
+    },
+    {
+      "n": "Control Resonant",
+      "y": 2026,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "La suite de Control dans un Manhattan déformé, zones ouvertes et pouvoirs. Mieux noté que le premier, mais des chutes de fluidité sur PS5. Sorti le 24 sept. 2026."
+    },
+    {
+      "n": "Assassin's Creed Black Flag Resynced",
+      "y": 2026,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": -1,
+      "d": "Black Flag refait à neuf : pirate dans les Caraïbes, combats navals, repaire à améliorer, nouvelles missions. Sorti le 9 juil. 2026."
+    },
+    {
+      "n": "Resident Evil Requiem",
+      "y": 2026,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "k": "z",
+      "d": "Deux héros : Grace pour la survie, Leon pour l'action, en vue 1re ou 3e personne. Noté 4,88/5 par plus de 100 000 joueurs. Sorti le 27 févr. 2026."
+    },
+    {
+      "n": "Silent Hill f",
+      "y": 2025,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Japon des années 1960, une ville avalée par le brouillard et des fleurs mortelles, combats au corps à corps."
+    },
+    {
+      "n": "Armored Core VI: Fires of Rubicon",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "se",
+      "t": 2,
+      "d": "Robots de combat à assembler pièce par pièce, missions nerveuses, boss énormes. Difficile."
+    },
+    {
+      "n": "NieR: Automata",
+      "y": 2017,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "d": "Androïdes contre machines sur une Terre abandonnée, action rapide, histoire culte à plusieurs fins."
+    },
+    {
+      "n": "Deathloop",
+      "y": 2021,
+      "p": "PS5",
+      "g": "tir",
+      "m": "se",
+      "t": 2,
+      "d": "Île bloquée dans une boucle temporelle : élimine 8 cibles en une journée, pouvoirs et armes à garder."
+    },
+    {
+      "n": "Dishonored 2",
+      "y": 2016,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Assassin aux pouvoirs surnaturels dans une ville steampunk, mille façons de passer chaque niveau."
+    },
+    {
+      "n": "Chorus",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Combat spatial en chasseur, monde ouvert dans l'espace, pouvoirs et améliorations."
+    },
+    {
+      "n": "Mass Effect: Andromeda",
+      "y": 2017,
+      "p": "PS4",
+      "g": "sf",
+      "m": "sc",
+      "t": 1,
+      "d": "Nouvelle galaxie à coloniser, véhicule d'exploration, armes à fabriquer. Moins bon que la trilogie."
+    },
+    {
+      "n": "Rainbow Six Extraction",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "k": "w",
+      "d": "Coop à 3 contre un parasite extraterrestre, agents à faire progresser."
+    },
+    {
+      "n": "Call of Duty: Black Ops 6",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "sce",
+      "t": 2,
+      "d": "Campagne d'espionnage dans les années 90 très réussie, multi nerveux, mode Zombies."
+    },
+    {
+      "n": "Battlefield V",
+      "y": 2018,
+      "p": "PS4",
+      "g": "tir",
+      "m": "se",
+      "t": 1,
+      "d": "Seconde Guerre mondiale, destruction, récits de guerre en solo et grandes batailles en ligne."
+    },
+    {
+      "n": "Sniper Ghost Warrior Contracts 2",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "s",
+      "t": 1,
+      "d": "Tireur d'élite au Moyen-Orient, grandes cartes ouvertes, tirs à plus d'un kilomètre."
+    },
+    {
+      "n": "Risk of Rain 2",
+      "y": 2020,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sc",
+      "t": 2,
+      "d": "Tir en 3D sur des planètes hostiles, des dizaines d'objets à cumuler, coop à 4."
+    },
+    {
+      "n": "Overwatch 2",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "k": "F",
+      "d": "Héros en 5 contre 5 avec pouvoirs. Gratuit."
+    },
+    {
+      "n": "Dying Light",
+      "y": 2015,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 2,
+      "k": "z",
+      "d": "Le premier : parkour à Harran, nuits terrifiantes, armes bricolées, coop à 4."
+    },
+    {
+      "n": "The Long Dark",
+      "y": 2017,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Survie pure dans le Grand Nord canadien après une catastrophe : froid, faim, loups, fabrication."
+    },
+    {
+      "n": "Green Hell",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "d": "Survie en pleine Amazonie : maladies, faim, abri à construire, coop à 4."
+    },
+    {
+      "n": "SnowRunner",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sc",
+      "t": 2,
+      "d": "Camions tout-terrain dans la boue et la neige, cartes immenses, véhicules à améliorer, coop à 4."
+    },
+    {
+      "n": "Far Cry Primal",
+      "y": 2016,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 1,
+      "d": "Préhistoire : tribu à développer, animaux à apprivoiser, armes en pierre à fabriquer."
+    },
+    {
+      "n": "Batman: Return to Arkham",
+      "y": 2016,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Arkham Asylum et Arkham City remis à neuf, les deux Batman d'avant Arkham Knight."
+    },
+    {
+      "n": "L.A. Noire",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Inspecteur à Los Angeles en 1947, interrogatoires et enquêtes, par Rockstar."
+    },
+    {
+      "n": "Lost Judgment",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Détective à Yokohama, bagarres et enquêtes, par les créateurs de Yakuza."
+    },
+    {
+      "n": "Alan Wake Remastered",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "horreur",
+      "m": "s",
+      "t": 2,
+      "d": "Écrivain piégé dans une ville de montagne, combats à la lampe-torche. À faire avant Alan Wake 2."
+    },
+    {
+      "n": "A Plague Tale: Innocence",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Le premier : Amicia et son petit frère face à l'Inquisition et aux rats, en 1348."
+    },
+    {
+      "n": "Ratchet & Clank (2016)",
+      "y": 2016,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Remake du premier, armes délirantes à améliorer, très beau pour un jeu PS4."
+    },
+    {
+      "n": "Crash Bandicoot 4: It's About Time",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Plateforme exigeante et très colorée, le meilleur Crash."
+    },
+    {
+      "n": "Crash Team Racing Nitro-Fueled",
+      "y": 2019,
+      "p": "PS4",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Kart culte refait, plein de circuits et de persos, écran partagé à 4."
+    },
+    {
+      "n": "Sackboy: A Big Adventure",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "slc",
+      "t": 2,
+      "d": "Plateforme en coop à 4, niveaux musicaux géniaux."
+    },
+    {
+      "n": "Need for Speed Hot Pursuit Remastered",
+      "y": 2020,
+      "p": "PS4",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Courses-poursuites entre police et pilotes, en supercars."
+    },
+    {
+      "n": "Assetto Corsa Competizione",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Simulation de courses GT très pointue, idéale au volant."
+    },
+    {
+      "n": "Dragon Ball: Sparking! Zero",
+      "y": 2024,
+      "p": "PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Combats Dragon Ball en 3D avec un énorme casting de persos, spectaculaire."
+    },
+    {
+      "n": "Dragon Ball FighterZ",
+      "y": 2018,
+      "p": "PS4",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Combat en 2D superbe façon dessin animé, simple à prendre en main."
+    },
+    {
+      "n": "Injustice 2",
+      "y": 2017,
+      "p": "PS4",
+      "g": "course",
+      "m": "sle",
+      "t": 2,
+      "d": "Combat avec les héros DC, équipement à looter pour chaque perso. Injustice 3 arrive en 2027."
+    },
+    {
+      "n": "Sekiro: Shadows Die Twice",
+      "y": 2019,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 3,
+      "d": "Shinobi dans un Japon en guerre, combats au sabre fondés sur la parade. Très dur mais génial."
+    },
+    {
+      "n": "Shadow of the Colossus",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Seize colosses géants à escalader et abattre dans une terre vide et magnifique."
+    },
+    {
+      "n": "Bloodborne",
+      "y": 2015,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "sc",
+      "t": 3,
+      "k": "f",
+      "d": "Ville gothique infestée de bêtes, combats agressifs. Chef-d'œuvre, mais fantasy sombre et très dur."
+    },
+    {
+      "n": "Final Fantasy XVI",
+      "y": 2023,
+      "p": "PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "Action spectaculaire, combats de titans, fantasy médiévale sombre."
+    },
+    {
+      "n": "The Elder Scrolls V: Skyrim",
+      "y": 2016,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 3,
+      "k": "f",
+      "d": "Monde ouvert fantasy immense, dragons, liberté totale."
+    },
+    {
+      "n": "Phasmophobia",
+      "y": 2024,
+      "p": "PS5",
+      "g": "horreur",
+      "m": "sc",
+      "t": 1,
+      "d": "Chasse aux fantômes en équipe jusqu'à 4, avec du vrai matériel de détection."
+    },
+    {
+      "n": "Enter the Gungeon",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sl",
+      "t": 2,
+      "d": "Donjon de balles en pixel art, des centaines d'armes délirantes, coop sur le canapé."
+    },
+    {
+      "n": "Sonic Frontiers",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Sonic en monde ouvert sur des îles mystérieuses."
+    },
+    {
+      "n": "Borderlands: The Handsome Collection",
+      "y": 2015,
+      "p": "PS4",
+      "g": "coop",
+      "m": "slc",
+      "t": 2,
+      "d": "Borderlands 2 et The Pre-Sequel : des tonnes d'armes, coop à 4 dont écran partagé."
+    },
+    {
+      "n": "Wuchang: Fallen Feathers",
+      "y": 2025,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "k": "f",
+      "d": "Combats exigeants dans la Chine de la fin des Ming, ambiance sombre, armes variées."
+    },
+    {
+      "n": "Far Cry 4",
+      "y": 2014,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "sc",
+      "t": 2,
+      "d": "Exception de 2014 : l'Himalaya en monde ouvert, avant-postes, chasse et fabrication, coop à 2 pour explorer."
+    },
+    {
+      "n": "inFAMOUS Second Son",
+      "y": 2014,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Exception de 2014 : Seattle en monde ouvert, pouvoirs de fumée et de néon, toujours très beau."
+    },
+    {
+      "n": "Sleeping Dogs: Definitive Edition",
+      "y": 2014,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Exception de 2014 : flic infiltré dans les triades de Hong Kong, bagarres, courses et fusillades."
+    },
+    {
+      "n": "Assassin's Creed Syndicate",
+      "y": 2015,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 1,
+      "d": "Londres victorienne, deux jumeaux assassins, grappin et courses de calèches."
+    },
+    {
+      "n": "Tomb Raider: Definitive Survivor Trilogy",
+      "y": 2013,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Les trois Tomb Raider modernes (2013, Rise, Shadow) dans un seul pack. Tu en voulais deux : celui-ci les contient avec le premier."
+    },
+    {
+      "n": "Sherlock Holmes Chapter One",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Le jeune Sherlock sur une île méditerranéenne ouverte, enquêtes à reconstituer soi-même."
+    },
+    {
+      "n": "Yakuza: Like a Dragon",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "d": "Le premier Like a Dragon : Ichiban à Yokohama, combats au tour par tour délirants. À faire avant Infinite Wealth."
+    },
+    {
+      "n": "Judgment",
+      "y": 2019,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Détective à Kamurocho, enquêtes et bagarres. Le premier, avant Lost Judgment."
+    },
+    {
+      "n": "Like a Dragon: Pirate Yakuza in Hawaii",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Majima devient pirate : combats navals, abordages et bagarres, très fun."
+    },
+    {
+      "n": "Like a Dragon: Ishin!",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Japon des samouraïs en 1860, sabre et pistolet, histoire de vengeance."
+    },
+    {
+      "n": "Like a Dragon Gaiden: The Man Who Erased His Name",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Kiryu en agent secret, gadgets d'espion, plus court que les autres."
+    },
+    {
+      "n": "Mafia II: Definitive Edition",
+      "y": 2020,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Empire Bay dans les années 40 et 50, ascension d'un petit truand."
+    },
+    {
+      "n": "Mafia III: Definitive Edition",
+      "y": 2020,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "La Nouvelle-Orléans en 1968, vengeance contre la mafia, monde ouvert."
+    },
+    {
+      "n": "Heavy Rain",
+      "y": 2016,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Thriller interactif des créateurs de Detroit : un tueur à l'origami, tes choix décident qui survit."
+    },
+    {
+      "n": "Beyond: Two Souls",
+      "y": 2015,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Jodie, liée à une entité invisible, quinze ans de sa vie en film interactif."
+    },
+    {
+      "n": "As Dusk Falls",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "sl",
+      "t": 1,
+      "d": "Drame interactif sur 30 ans autour d'un braquage, jouable à plusieurs en votant."
+    },
+    {
+      "n": "Trek to Yomi",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Samouraï en noir et blanc façon film de Kurosawa, combats au sabre."
+    },
+    {
+      "n": "Gravity Rush 2",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Héroïne qui contrôle la gravité dans une ville flottante, style manga."
+    },
+    {
+      "n": "Sable",
+      "y": 2021,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Exploration d'un désert sur une moto planante, style bande dessinée, sans combat."
+    },
+    {
+      "n": "Abzû",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Plongée contemplative au milieu de bancs de poissons, par le directeur artistique de Journey."
+    },
+    {
+      "n": "A Short Hike",
+      "y": 2019,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Petite randonnée jusqu'au sommet d'une île, détente pure, 2 à 3 heures."
+    },
+    {
+      "n": "Alba: A Wildlife Adventure",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Sauver la faune d'une île méditerranéenne en la photographiant."
+    },
+    {
+      "n": "Season: A Letter to the Future",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Voyage à vélo pour garder la trace d'un monde avant qu'il disparaisse, magnifique."
+    },
+    {
+      "n": "Tinykin",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Minuscule héros dans une maison géante, petites créatures à collectionner."
+    },
+    {
+      "n": "RiME",
+      "y": 2017,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Enfant naufragé sur une île mystérieuse, énigmes et paysages lumineux."
+    },
+    {
+      "n": "Unravel",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Le premier : petit bonhomme de laine dans des décors nordiques photoréalistes."
+    },
+    {
+      "n": "Spiritfarer",
+      "y": 2020,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sl",
+      "t": 2,
+      "d": "Bateau à aménager pour accompagner des esprits, gestion douce et émouvante."
+    },
+    {
+      "n": "Chicory: A Colorful Tale",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "sl",
+      "t": 2,
+      "d": "Tu repeins un monde en noir et blanc avec un pinceau géant."
+    },
+    {
+      "n": "TOEM",
+      "y": 2021,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Aventure photo en noir et blanc, petites énigmes tranquilles."
+    },
+    {
+      "n": "Hyper Light Drifter",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Action en pixel art superbe, monde mystérieux sans dialogue. Exigeant."
+    },
+    {
+      "n": "Stardew Valley",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sc",
+      "t": 3,
+      "d": "Ferme à remettre sur pied, pêche, mine, village à découvrir, coop jusqu'à 4. Des centaines d'heures."
+    },
+    {
+      "n": "Terraria",
+      "y": 2014,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sc",
+      "t": 2,
+      "d": "Exception de 2014 : creuser, construire, fabriquer, affronter des boss, en 2D. Énorme durée de vie."
+    },
+    {
+      "n": "Don't Starve Together",
+      "y": 2016,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "sc",
+      "t": 1,
+      "d": "Survie dans un monde étrange au style dessiné, fabrication et saisons, coop."
+    },
+    {
+      "n": "Slime Rancher",
+      "y": 2018,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Ferme de petites créatures sur une planète lointaine, aspirateur et exploration."
+    },
+    {
+      "n": "SteamWorld Dig 2",
+      "y": 2017,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Creuser toujours plus profond, outils à améliorer, trésors et secrets."
+    },
+    {
+      "n": "Untitled Goose Game",
+      "y": 2020,
+      "p": "PS4",
+      "g": "inde",
+      "m": "sl",
+      "t": 1,
+      "d": "Tu es une oie et tu sèmes la pagaille dans un village anglais. Très drôle."
+    },
+    {
+      "n": "Superliminal",
+      "y": 2020,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Énigmes de perspective : un objet devient géant selon comment tu le regardes."
+    },
+    {
+      "n": "The Witness",
+      "y": 2016,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Île déserte couverte de centaines d'énigmes, magnifique et très cérébral."
+    },
+    {
+      "n": "Return of the Obra Dinn",
+      "y": 2019,
+      "p": "PS4",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Navire fantôme : retrouve qui est mort et comment, enquête géniale."
+    },
+    {
+      "n": "Unpacking",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 1,
+      "d": "Déballer des cartons et deviner une vie entière, reposant."
+    },
+    {
+      "n": "Blue Prince",
+      "y": 2025,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Manoir dont les pièces changent chaque jour, énigme géante très bien notée."
+    },
+    {
+      "n": "Sword of the Sea",
+      "y": 2025,
+      "p": "PS5",
+      "g": "inde",
+      "m": "s",
+      "t": 2,
+      "d": "Glisse sur le sable et les vagues dans un monde englouti, par les créateurs d'Abzû et The Pathless."
+    },
+    {
+      "n": "Disco Elysium: The Final Cut",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "d": "Inspecteur amnésique dans une ville portuaire, enquête où chaque dialogue compte. Énormément de texte."
+    },
+    {
+      "n": "The Invincible",
+      "y": 2023,
+      "p": "PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Astronaute sur une planète inconnue, SF rétrofuturiste des années 60, enquête et exploration."
+    },
+    {
+      "n": "Observation",
+      "y": 2019,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Tu es l'IA d'une station spatiale en perdition, thriller SF."
+    },
+    {
+      "n": "Deliver Us The Moon",
+      "y": 2020,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Mission sur la Lune pour sauver la Terre. Le premier, avant Deliver Us Mars que tu veux."
+    },
+    {
+      "n": "System Shock",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 2,
+      "d": "Remake du classique : station spatiale contrôlée par une IA folle, fouille et armes à améliorer. Proche de Prey."
+    },
+    {
+      "n": "Metro Redux",
+      "y": 2014,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Exception de 2014 : Metro 2033 et Last Light, les deux premiers Metro dans les tunnels de Moscou."
+    },
+    {
+      "n": "The Ascent",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "sc",
+      "t": 1,
+      "d": "Cité cyberpunk vue de dessus, tir et loot d'implants, coop à 4."
+    },
+    {
+      "n": "Ruiner",
+      "y": 2017,
+      "p": "PS4",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Action cyberpunk très nerveuse vue de dessus, style néon."
+    },
+    {
+      "n": "Call of Duty: Infinite Warfare",
+      "y": 2016,
+      "p": "PS4",
+      "g": "tir",
+      "m": "sce",
+      "t": 1,
+      "d": "Campagne de SF dans l'espace avec combats de vaisseaux, souvent sous-estimée."
+    },
+    {
+      "n": "Dishonored: Death of the Outsider",
+      "y": 2017,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Suite courte de Dishonored 2, assassinats et pouvoirs."
+    },
+    {
+      "n": "This War of Mine: Complete Edition",
+      "y": 2016,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Civils dans une ville assiégée : fouille la nuit, survie le jour. Dur et marquant."
+    },
+    {
+      "n": "Frostpunk: Console Edition",
+      "y": 2019,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 2,
+      "d": "Ville à faire survivre autour d'un générateur dans un hiver éternel, choix déchirants."
+    },
+    {
+      "n": "Surviving the Aftermath",
+      "y": 2021,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "Colonie post-apo à bâtir et défendre, fouille des ruines alentour."
+    },
+    {
+      "n": "ATOM RPG",
+      "y": 2021,
+      "p": "PS4",
+      "g": "postapo",
+      "m": "s",
+      "t": 1,
+      "d": "RPG post-nucléaire soviétique à la Fallout 1 et 2, très libre, graphismes modestes."
+    },
+    {
+      "n": "Minecraft Dungeons",
+      "y": 2020,
+      "p": "PS4",
+      "g": "coop",
+      "m": "slc",
+      "t": 1,
+      "d": "Donjons façon Minecraft, loot d'armes et d'enchantements, coop à 4."
+    },
+    {
+      "n": "PAYDAY 2: Crimewave Edition",
+      "y": 2015,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sc",
+      "t": 1,
+      "d": "Braquages en coop à 4 : préparation, discrétion ou fusillade, énormément de contenu."
+    },
+    {
+      "n": "Starship Troopers: Extermination",
+      "y": 2024,
+      "p": "PS5",
+      "g": "coop",
+      "m": "o",
+      "t": 1,
+      "d": "Grosses équipes contre des hordes d'insectes géants, bases à construire. Proche de Helldivers 2."
+    },
+    {
+      "n": "Monster Hunter Rise",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "coop",
+      "m": "sc",
+      "t": 2,
+      "d": "Chasse de monstres plus nerveuse avec un grappin, décor de Japon féodal. Coop à 4."
+    },
+    {
+      "n": "Biped",
+      "y": 2020,
+      "p": "PS4",
+      "g": "coop",
+      "m": "slc",
+      "t": 1,
+      "d": "Deux petits robots à faire marcher ensemble, coop à 2."
+    },
+    {
+      "n": "Moving Out",
+      "y": 2020,
+      "p": "PS4",
+      "g": "coop",
+      "m": "sl",
+      "t": 1,
+      "d": "Déménageurs chaotiques jusqu'à 4 sur le canapé, dans l'esprit d'Overcooked."
+    },
+    {
+      "n": "Human: Fall Flat",
+      "y": 2017,
+      "p": "PS4",
+      "g": "coop",
+      "m": "slc",
+      "t": 1,
+      "d": "Personnage tout mou dans des énigmes physiques, fou rire en coop."
+    },
+    {
+      "n": "Rising Storm 2: Vietnam",
+      "y": 2019,
+      "p": "PS4",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "d": "Guerre du Vietnam réaliste à 64 joueurs, hélicoptères et jungle."
+    },
+    {
+      "n": "Isonzo",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "d": "Première Guerre mondiale sur le front italien, réaliste, jeu d'équipe."
+    },
+    {
+      "n": "Dirt Rally 2.0",
+      "y": 2019,
+      "p": "PS4",
+      "g": "course",
+      "m": "se",
+      "t": 2,
+      "d": "Rallye en simulation exigeante, spéciales du monde entier. La référence avant EA WRC."
+    },
+    {
+      "n": "WRC Generations",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "se",
+      "t": 1,
+      "d": "Rallye officiel avec voitures hybrides, éditeur de spéciales."
+    },
+    {
+      "n": "Expeditions: A MudRunner Game",
+      "y": 2024,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sc",
+      "t": 1,
+      "d": "Expéditions tout-terrain avec missions scientifiques, par les créateurs de SnowRunner."
+    },
+    {
+      "n": "EA Sports FC 26",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Le foot d'EA de la saison : carrière, Clubs et Ultimate Team."
+    },
+    {
+      "n": "NBA 2K26",
+      "y": 2025,
+      "p": "PS4/PS5",
+      "g": "course",
+      "m": "sle",
+      "t": 1,
+      "d": "Le basket de la saison, mode carrière et La Ville."
+    },
+    {
+      "n": "Valorant",
+      "y": 2024,
+      "p": "PS5",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "k": "F",
+      "d": "Tir tactique à 5 contre 5 avec pouvoirs. Gratuit."
+    },
+    {
+      "n": "PUBG: Battlegrounds",
+      "y": 2018,
+      "p": "PS4",
+      "g": "tir",
+      "m": "o",
+      "t": 1,
+      "k": "F",
+      "d": "Le battle royale réaliste d'origine, 100 joueurs sur une grande île. Gratuit."
+    },
+    {
+      "n": "Teardown",
+      "y": 2024,
+      "p": "PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 2,
+      "d": "Monde entièrement destructible en voxels : prépare tes casses en démolissant tout."
+    },
+    {
+      "n": "PowerWash Simulator",
+      "y": 2023,
+      "p": "PS4/PS5",
+      "g": "inde",
+      "m": "sc",
+      "t": 1,
+      "d": "Nettoyer au Kärcher des maisons, des véhicules, des parcs. Étonnamment reposant."
+    },
+    {
+      "n": "Scarlet Nexus",
+      "y": 2021,
+      "p": "PS4/PS5",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Action SF style anime, télékinésie pour lancer tout le décor."
+    },
+    {
+      "n": "NieR Replicant ver.1.22",
+      "y": 2021,
+      "p": "PS4",
+      "g": "rpg",
+      "m": "s",
+      "t": 2,
+      "k": "f",
+      "d": "L'histoire d'avant NieR: Automata, action et musique superbes, fantasy mélancolique."
+    },
+    {
+      "n": "Spyro Reignited Trilogy",
+      "y": 2018,
+      "p": "PS4",
+      "g": "aventure",
+      "m": "s",
+      "t": 1,
+      "d": "Les trois Spyro refaits, plateforme colorée."
+    },
+    {
+      "n": "Ace Combat 7: Skies Unknown",
+      "y": 2019,
+      "p": "PS4",
+      "g": "sf",
+      "m": "se",
+      "t": 2,
+      "d": "Combats aériens spectaculaires dans des ciels magnifiques, nuages et météo."
+    },
+    {
+      "n": "Project Wingman",
+      "y": 2022,
+      "p": "PS4/PS5",
+      "g": "sf",
+      "m": "s",
+      "t": 1,
+      "d": "Combats aériens arcade très nerveux, missions de mercenaire."
+    }
+  ],
+  "panierAmazon": [
+    {
+      "n": "LEGO City Undercover",
+      "p": 26.99,
+      "v": "r",
+      "w": "Déjà dans ta bibliothèque."
+    },
+    {
+      "n": "The Escapists + The Escapists 2 (pack)",
+      "p": null,
+      "v": "r",
+      "w": "Tu as déjà The Escapists 2."
+    },
+    {
+      "n": "Uncharted: Legacy of Thieves Collection",
+      "p": 16.99,
+      "v": "r",
+      "w": "Déjà dans ta bibliothèque."
+    },
+    {
+      "n": "Uncharted: The Nathan Drake Collection",
+      "p": 8.94,
+      "v": "r",
+      "w": "Déjà dans ta bibliothèque."
+    },
+    {
+      "n": "MindsEye",
+      "p": null,
+      "v": "r",
+      "w": "Noté 2,58/5, démoli par la presse technique. Le seul vrai mauvais jeu du lot."
+    },
+    {
+      "n": "Halo: Campaign Evolved",
+      "p": 71.49,
+      "v": "v",
+      "w": "Prix officiel 59,99 €. Ici plus cher et au-dessus de ton budget."
+    },
+    {
+      "n": "Saros",
+      "p": 70.87,
+      "v": "v",
+      "w": "Import allemand au-dessus de 70 € : vérifie la langue et compare au PS Store."
+    },
+    {
+      "n": "Exodus",
+      "p": 69.99,
+      "v": "v",
+      "w": "Précommande, sortie le 7 avr. 2027. Joue d'abord la démo gratuite."
+    },
+    {
+      "n": "LEGO Batman: Legacy of the Dark Knight",
+      "p": 44.99,
+      "v": "v",
+      "w": "Avis pas contrôlés : regarde un test avant."
+    },
+    {
+      "n": "Warhammer 40,000: Space Marine 2",
+      "p": 31.21,
+      "v": "v",
+      "w": "Expédié par Amazon UK : vérifie la langue et les frais."
+    },
+    {
+      "n": "Atomic Heart",
+      "p": 29.99,
+      "v": "v",
+      "w": "Vendeur tiers : regarde sa note."
+    },
+    {
+      "n": "Wolfenstein II: The New Colossus",
+      "p": 29.99,
+      "v": "v",
+      "w": "Vendeur tiers : regarde sa note."
+    },
+    {
+      "n": "Castlevania: Belmont's Curse",
+      "p": 29.99,
+      "v": "o",
+      "w": "Excellents tests, mais c'est de la fantasy gothique dans le Paris de 1499."
+    },
+    {
+      "n": "BioShock: The Collection",
+      "p": 26.99,
+      "v": "v",
+      "w": "Import anglais : vérifie que le français est inclus. Prix approximatif."
+    },
+    {
+      "n": "Tiny Tina's Wonderlands",
+      "p": 19.86,
+      "v": "v",
+      "w": "Classé « Personal Computers » : vérifie que c'est la version PS4. Et c'est de la fantasy."
+    },
+    {
+      "n": "Rage 2",
+      "p": 12.9,
+      "v": "v",
+      "w": "Classé « Personal Computers » : vérifie que c'est la version PS4."
+    },
+    {
+      "n": "The Division 2",
+      "p": 12.88,
+      "v": "v",
+      "w": "Classé « Personal Computers » : vérifie que c'est la version PS4."
+    },
+    {
+      "n": "Call of Duty: Black Ops 7",
+      "p": 30.87,
+      "v": "o",
+      "w": "Un seul CoD suffit : celui-ci, ou Modern Warfare 4 plus tard en promo."
+    },
+    {
+      "n": "Biomutant",
+      "p": 20.46,
+      "v": "o",
+      "w": "Jeu moyen. Descendu à 9,99 € sur le PS Store l'an dernier."
+    },
+    {
+      "n": "Just Cause 4",
+      "p": 16.28,
+      "v": "o",
+      "w": "Le moins bon de la série. Just Cause 3 est mieux noté."
+    },
+    {
+      "n": "Ghost of Yōtei",
+      "p": 51.94,
+      "v": "g",
+      "w": "Monde ouvert splendide, dans la lignée de Ghost of Tsushima."
+    },
+    {
+      "n": "STALKER 2: Heart of Chornobyl",
+      "p": 50.75,
+      "v": "g",
+      "w": "Le cœur de ton profil : la Zone, mutants, bunkers, loot."
+    },
+    {
+      "n": "Ready or Not",
+      "p": 49.99,
+      "v": "g",
+      "w": "Très bon en coop, mais cher : attends une promo si tu n'es pas pressé."
+    },
+    {
+      "n": "Hollow Knight: Silksong",
+      "p": 34.99,
+      "v": "g",
+      "w": "Indé incontournable."
+    },
+    {
+      "n": "No Man's Sky",
+      "p": 34.99,
+      "v": "g",
+      "w": "Exploration et fabrication sans fin."
+    },
+    {
+      "n": "The Outer Worlds 2",
+      "p": 34.9,
+      "v": "g",
+      "w": "RPG SF solo, mis de côté dans ton panier."
+    },
+    {
+      "n": "The Last of Us Part I",
+      "p": 31.14,
+      "v": "g",
+      "w": "Incontournable. À faire avant le II."
+    },
+    {
+      "n": "Marvel's Spider-Man 2",
+      "p": 31.14,
+      "v": "g",
+      "w": "Incontournable PS5."
+    },
+    {
+      "n": "Gran Turismo 7",
+      "p": 30.97,
+      "v": "g",
+      "w": "La référence course. Connexion internet obligatoire."
+    },
+    {
+      "n": "Ghostrunner 2",
+      "p": 30,
+      "v": "g",
+      "w": "Cyberpunk nerveux, si tu as aimé Cyberpunk 2077."
+    },
+    {
+      "n": "Borderlands 4",
+      "p": 29.5,
+      "v": "g",
+      "w": "Loot énorme, coop à 4."
+    },
+    {
+      "n": "Split Fiction",
+      "p": 28.99,
+      "v": "g",
+      "w": "Coop à 2, un seul exemplaire suffit."
+    },
+    {
+      "n": "Tekken 8",
+      "p": 28.82,
+      "v": "g",
+      "w": "Mis de côté dans ton panier. Bien au-dessus de ton Tekken 7."
+    },
+    {
+      "n": "Remnant 2",
+      "p": 28.22,
+      "v": "g",
+      "w": "Coop exigeant à 3."
+    },
+    {
+      "n": "Atomfall",
+      "p": 27.02,
+      "v": "g",
+      "w": "Zone en quarantaine à fouiller, ton style."
+    },
+    {
+      "n": "The Last of Us Part II Remastered",
+      "p": 25.94,
+      "v": "g",
+      "w": "Incontournable."
+    },
+    {
+      "n": "Helldivers 2",
+      "p": 24.99,
+      "v": "g",
+      "w": "Le meilleur coop du moment, sans PS Plus."
+    },
+    {
+      "n": "Metro Exodus",
+      "p": 24.99,
+      "v": "g",
+      "w": "Post-apo, mutants, établi : pile ton style."
+    },
+    {
+      "n": "Battlefield 6",
+      "p": 23.1,
+      "v": "g",
+      "w": "Multi à grande échelle."
+    },
+    {
+      "n": "Avatar: Frontiers of Pandora",
+      "p": 19.99,
+      "v": "g",
+      "w": "Très beau, fabrication, bon prix."
+    },
+    {
+      "n": "Crysis Remastered Trilogy",
+      "p": 19.73,
+      "v": "g",
+      "w": "Trois jeux pour moins de 20 €."
+    },
+    {
+      "n": "Horizon Zero Dawn Remastered",
+      "p": 18.74,
+      "v": "g",
+      "w": "Incontournable, prix très bas."
+    },
+    {
+      "n": "Deep Rock Galactic",
+      "p": 15.19,
+      "v": "g",
+      "w": "Coop à 4 génial pour 15 €."
+    },
+    {
+      "n": "LEGO Horizon Adventures",
+      "p": 9.87,
+      "v": "g",
+      "w": "Petit prix, sympa à deux."
+    },
+    {
+      "n": "Beast of Reincarnation",
+      "p": 49.99,
+      "v": "v",
+      "w": "Bon jeu post-apo avec des mutants, ton style. Mais vendu par un vendeur tiers (sogamely) : regarde sa note."
+    },
+    {
+      "n": "Screamer",
+      "p": 21.49,
+      "v": "v",
+      "w": "Tests de la presse pas contrôlés, noté 3,8/5 par les joueurs. Course arcade en écran partagé."
+    },
+    {
+      "n": "Resonance: A Plague Tale Legacy",
+      "p": null,
+      "v": "g",
+      "w": "Bon jeu d'aventure, mythes grecs. Prix pas lisible sur ta capture."
+    }
+  ],
+  "sorties2027": [
+    [
+      "19 janv. 2027",
+      "Titan Quest II",
+      "Action vue de dessus dans la mythologie grecque, sur PS5.",
+      ""
+    ],
+    [
+      "26 janv. 2027",
+      "Forza Horizon 6",
+      "Course en monde ouvert.",
+      ""
+    ],
+    [
+      "28 janv. 2027",
+      "Until Dawn 2",
+      "Horreur interactive.",
+      ""
+    ],
+    [
+      "4 févr. 2027",
+      "Metro 2039",
+      "Post-apo, solo, hors ligne. Le plus proche de tes goûts.",
+      "me"
+    ],
+    [
+      "12 févr. 2027",
+      "Tomb Raider: Legacy of Atlantis",
+      "Aventure autour du mythe de l'Atlantide.",
+      ""
+    ],
+    [
+      "23 févr. 2027",
+      "Fable",
+      "RPG fantasy, sur PS5.",
+      ""
+    ],
+    [
+      "7 avr. 2027",
+      "Exodus",
+      "SF, dans ton panier. Démo jouable avec une mission complète.",
+      "me"
+    ],
+    [
+      "Avril 2027",
+      "Final Fantasy VII Revelation",
+      "Fin de la trilogie FF7.",
+      ""
+    ],
+    [
+      "29 avr. 2027",
+      "Lords of the Fallen II",
+      "Fantasy sombre et difficile.",
+      ""
+    ],
+    [
+      "20 mai 2027",
+      "God of War Laufey",
+      "Mythologie nordique.",
+      ""
+    ],
+    [
+      "27 mai 2027",
+      "Shooter coop de Turtle Rock",
+      "Des créateurs de Back 4 Blood.",
+      ""
+    ],
+    [
+      "Printemps 2027",
+      "Injustice 3",
+      "Combat avec les héros DC.",
+      ""
+    ],
+    [
+      "2027",
+      "BioShock: Memento Mori",
+      "Annoncé aux Game Awards 2026, sans date.",
+      ""
+    ],
+    [
+      "2027",
+      "Turok: Origins",
+      "Annoncé aux Game Awards 2026, sans date.",
+      ""
+    ],
+    [
+      "2027",
+      "Marvel 1943",
+      "Aventure Marvel, sans date.",
+      ""
+    ],
+    [
+      "Sans date",
+      "Armored Core: Prisoner's Vigil",
+      "Annoncé aux Game Awards 2026.",
+      ""
+    ],
+    [
+      "Sans date",
+      "Fallout 3 et New Vegas Remastered",
+      "Annoncés en juil. 2026, consoles pas confirmées.",
+      "me"
+    ],
+    [
+      "Sans date",
+      "Chernobylite 2",
+      "En accès anticipé sur PC, PS5 annoncée sans date.",
+      ""
+    ],
+    [
+      "Pas sur PS5",
+      "Subnautica 2",
+      "Pas annoncé sur PS5 pour l'instant.",
+      ""
+    ],
+    [
+      "Pas sur console",
+      "Light No Fire",
+      "Aucune console confirmée.",
+      ""
+    ]
+  ],
+  "bibliotheque": [
+    "Cyberpunk 2077",
+    "GTA V",
+    "GTA VI",
+    "Ghost of Tsushima",
+    "Uncharted 4 et The Lost Legacy (Legacy of Thieves)",
+    "Uncharted: Nathan Drake Collection",
+    "Marvel's Spider-Man",
+    "Spider-Man: Miles Morales",
+    "God of War",
+    "God of War Ragnarök",
+    "Assassin's Creed Origins (disque)",
+    "Assassin's Creed Odyssey",
+    "Assassin's Creed Valhalla (disque)",
+    "Assassin's Creed Shadows (disque PS5, encore sous blister)",
+    "Far Cry 6",
+    "Watch Dogs 2",
+    "It Takes Two",
+    "A Way Out",
+    "Ghost Recon Breakpoint",
+    "Rainbow Six Siege",
+    "Star Wars Battlefront II",
+    "Destiny 2",
+    "Warframe",
+    "Once Human",
+    "The Finals",
+    "Marathon",
+    "CoD Modern Warfare 2019 (disque)",
+    "CoD Modern Warfare II (disque)",
+    "CoD Black Ops 3",
+    "CoD Black Ops 4",
+    "CoD Cold War",
+    "CoD WWII",
+    "Tekken 7",
+    "UFC 5",
+    "GT Sport (disque)",
+    "Asphalt Legends",
+    "LEGO City Undercover (disque)",
+    "LEGO Harry Potter Collection",
+    "The Escapists 2",
+    "Minecraft",
+    "Fortnite",
+    "Apex Legends",
+    "Rocket League",
+    "Rogue Company",
+    "Roller Champions",
+    "Brawlhalla",
+    "Paladins",
+    "Fall Guys",
+    "Rumbleverse",
+    "FIFA 18 à 23",
+    "EA FC 24",
+    "NBA 2K21",
+    "NBA 2K23 (disque)",
+    "Inazuma Eleven: Victory Road",
+    "Share Factory"
+  ],
+  "dejaAMoi": [
+    "Assassin's Creed Shadows",
+    "Assassin's Creed Odyssey",
+    "Marvel's Spider-Man Remastered",
+    "Marvel's Spider-Man: Miles Morales",
+    "Rainbow Six Siege X",
+    "UFC 5",
+    "The Finals",
+    "Marathon",
+    "God of War",
+    "God of War Ragnarök"
+  ],
+  "soldesPSStore": {
+    "finLe": "2026-12-22T00:59:00Z",
+    "prix": {
+      "STALKER 2: Heart of Chornobyl": [
+        35.99,
+        "édition standard"
+      ],
+      "Borderlands 4": [
+        32.99,
+        "édition Deluxe"
+      ],
+      "The Outer Worlds 2": [
+        39.99,
+        "édition Premium"
+      ],
+      "Atomfall": [
+        29.99,
+        "édition standard"
+      ],
+      "Avatar: Frontiers of Pandora": [
+        19.99,
+        "édition D'entre les Cendres"
+      ],
+      "Rage 2": [
+        13.99,
+        "édition Deluxe"
+      ],
+      "Just Cause 4": [
+        5.99,
+        "édition Reloaded"
+      ],
+      "Helldivers 2": [
+        44.99,
+        "édition Super Citizen"
+      ],
+      "Battlefield 6": [
+        60.49,
+        "édition Jeu de l'année"
+      ],
+      "Marvel's Spider-Man 2": [
+        49.49,
+        "édition Deluxe"
+      ],
+      "Death Stranding 2: On the Beach": [
+        59.39,
+        "édition Deluxe"
+      ],
+      "Far Cry 5": [
+        14.99,
+        "pack Far Cry 5 + New Dawn"
+      ],
+      "Far Cry New Dawn": [
+        14.99,
+        "pack Far Cry 5 + New Dawn"
+      ],
+      "Forza Horizon 5": [
+        35.99,
+        "édition Deluxe"
+      ],
+      "Indiana Jones et le Cercle ancien": [
+        54.99,
+        "édition Premium"
+      ],
+      "Lies of P": [
+        58.49,
+        "pack Overture"
+      ],
+      "Mortal Kombat 1": [
+        17.49,
+        "Definitive Edition"
+      ],
+      "Ninja Gaiden 4": [
+        44.99,
+        "édition Deluxe"
+      ],
+      "Red Dead Redemption": [
+        34.99,
+        "pack RDR + RDR2"
+      ],
+      "Red Dead Redemption 2": [
+        19.99,
+        "édition Ultime"
+      ],
+      "Ratchet & Clank: Rift Apart": [
+        49.49,
+        "édition Deluxe"
+      ],
+      "Returnal": [
+        49.49,
+        "édition spéciale"
+      ],
+      "Rise of the Ronin": [
+        59.39,
+        "édition spéciale"
+      ],
+      "Sea of Thieves": [
+        17.49,
+        "édition Deluxe 2026"
+      ],
+      "Starfield": [
+        34.99,
+        "édition Premium"
+      ],
+      "Until Dawn": [
+        39.89,
+        "édition standard"
+      ],
+      "Fallout 4": [
+        9.99,
+        "édition Game of the Year"
+      ],
+      "Fallout 76": [
+        7.99,
+        "édition standard"
+      ],
+      "The Alters": [
+        27.49,
+        "édition Deluxe"
+      ],
+      "Pacific Drive": [
+        17.99,
+        "édition Whispers"
+      ],
+      "Star Wars Jedi: Survivor": [
+        24.99,
+        "édition Deluxe"
+      ],
+      "Star Wars Jedi: Fallen Order": [
+        11.99,
+        "édition Deluxe"
+      ],
+      "Star Wars Outlaws": [
+        19.99,
+        "édition Deluxe"
+      ],
+      "Deus Ex: Mankind Divided": [
+        6.74,
+        "édition Deluxe"
+      ],
+      "Ghostrunner": [
+        19.99,
+        "édition complète"
+      ],
+      "Titanfall 2": [
+        4.99,
+        "édition standard"
+      ],
+      "Battlefield 1": [
+        7.99,
+        "édition Révolution"
+      ],
+      "Sniper Elite: Resistance": [
+        67.49,
+        "édition Deluxe"
+      ],
+      "RoboCop: Rogue City": [
+        8.99,
+        "édition Alex Murphy"
+      ],
+      "Assassin's Creed Mirage": [
+        17.99,
+        "édition Deluxe"
+      ],
+      "Mafia: Definitive Edition": [
+        11.99,
+        "Mafia: Trilogy, les 3 jeux"
+      ],
+      "Detroit: Become Human": [
+        14.99,
+        "édition standard"
+      ],
+      "Final Fantasy VII Rebirth": [
+        8.99,
+        "édition standard"
+      ],
+      "Persona 5 Royal": [
+        17.99,
+        "édition standard"
+      ],
+      "Like a Dragon: Infinite Wealth": [
+        21.99,
+        "édition Ultime"
+      ],
+      "Borderlands 3": [
+        7.49,
+        "édition Next Level"
+      ],
+      "LEGO Marvel Super Heroes 2": [
+        5.39,
+        "édition standard"
+      ],
+      "LEGO Star Wars: The Skywalker Saga": [
+        6.99,
+        "édition Deluxe"
+      ],
+      "Need for Speed Heat": [
+        6.99,
+        "édition standard"
+      ],
+      "Need for Speed Unbound": [
+        8.99,
+        "édition Palace"
+      ],
+      "Dredge": [
+        10.79,
+        "édition Deluxe"
+      ],
+      "Dead Space": [
+        8.99,
+        "édition Deluxe"
+      ],
+      "Alien: Isolation": [
+        13.74,
+        "The Collection"
+      ],
+      "Dying Light: The Beast": [
+        39.99,
+        "édition Deluxe"
+      ],
+      "Dying Light 2 Stay Human": [
+        7.99,
+        "édition Digital Extras"
+      ],
+      "Hogwarts Legacy": [
+        8.49,
+        "édition Deluxe PS5"
+      ],
+      "Dead Cells": [
+        19.79,
+        "pack Return to Castlevania"
+      ],
+      "Mass Effect: Andromeda": [
+        7.99,
+        "édition Recrue Deluxe"
+      ],
+      "Dying Light": [
+        2.49,
+        "édition Essentials PS5"
+      ],
+      "Borderlands: The Handsome Collection": [
+        9.99,
+        "édition standard"
+      ],
+      "Tomb Raider: Definitive Survivor Trilogy": [
+        4.99,
+        "les 3 jeux"
+      ],
+      "Mafia II: Definitive Edition": [
+        5.99,
+        "édition standard"
+      ],
+      "Mafia III: Definitive Edition": [
+        5.99,
+        "édition standard"
+      ],
+      "Like a Dragon: Ishin!": [
+        11.99,
+        "édition standard"
+      ],
+      "Like a Dragon Gaiden: The Man Who Erased His Name": [
+        10.99,
+        "édition Deluxe"
+      ],
+      "Like a Dragon: Pirate Yakuza in Hawaii": [
+        18.74,
+        "édition Deluxe"
+      ]
+    }
+  },
+  "alertesDealabs": {
+    "Control: Ultimate Edition": [
+      8.99,
+      "Cdiscount"
+    ],
+    "Stellar Blade": [
+      31.14,
+      "Cdiscount"
+    ],
+    "Mortal Kombat 1": [
+      13.42,
+      "E.Leclerc en magasin, avec 6,72 € sur la carte"
+    ],
+    "Wuchang: Fallen Feathers": [
+      28,
+      "Amazon"
+    ]
+  },
+  "mesChoix": {
+    "007-first-light": {
+      "statut": "non",
+      "prix": null
+    },
+    "alan-wake-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "alien-isolation": {
+      "statut": "non",
+      "prix": null
+    },
+    "aliens-dark-descent": {
+      "statut": "non",
+      "prix": null
+    },
+    "aliens-fireteam-elite": {
+      "statut": "non",
+      "prix": null
+    },
+    "amnesia-the-bunker": {
+      "statut": "non",
+      "prix": null
+    },
+    "animal-well": {
+      "statut": "non",
+      "prix": null
+    },
+    "arc-raiders": {
+      "statut": "non",
+      "prix": null
+    },
+    "assassin-s-creed-mirage": {
+      "statut": "veux",
+      "prix": null
+    },
+    "assassin-s-creed-odyssey": {
+      "statut": "aie",
+      "prix": null
+    },
+    "assassin-s-creed-shadows": {
+      "statut": "aie",
+      "prix": null
+    },
+    "astro-bot": {
+      "statut": "non",
+      "prix": null
+    },
+    "astroneer": {
+      "statut": "veux",
+      "prix": null
+    },
+    "batman-arkham-knight": {
+      "statut": "non",
+      "prix": null
+    },
+    "battlefield-1": {
+      "statut": "non",
+      "prix": null
+    },
+    "black-myth-wukong": {
+      "statut": "veux",
+      "prix": null
+    },
+    "borderlands-3": {
+      "statut": "veux",
+      "prix": null
+    },
+    "burnout-paradise-remastered": {
+      "statut": "non",
+      "prix": null
+    },
+    "call-of-duty-modern-warfare-4": {
+      "statut": "non",
+      "prix": null
+    },
+    "celeste": {
+      "statut": "non",
+      "prix": null
+    },
+    "chernobylite-complete-edition": {
+      "statut": "veux",
+      "prix": null
+    },
+    "cocoon": {
+      "statut": "veux",
+      "prix": null
+    },
+    "control-ultimate-edition": {
+      "statut": "non",
+      "prix": null
+    },
+    "cuphead": {
+      "statut": "veux",
+      "prix": null
+    },
+    "dead-cells": {
+      "statut": "non",
+      "prix": null
+    },
+    "dead-space": {
+      "statut": "non",
+      "prix": null
+    },
+    "death-s-door": {
+      "statut": "non",
+      "prix": null
+    },
+    "death-stranding-2-on-the-beach": {
+      "statut": "veux",
+      "prix": null
+    },
+    "death-stranding-director-s-cut": {
+      "statut": "veux",
+      "prix": null
+    },
+    "deliver-us-mars": {
+      "statut": "veux",
+      "prix": null
+    },
+    "descenders": {
+      "statut": "non",
+      "prix": null
+    },
+    "detroit-become-human": {
+      "statut": "veux",
+      "prix": null
+    },
+    "deus-ex-mankind-divided": {
+      "statut": "veux",
+      "prix": null
+    },
+    "dirt-5": {
+      "statut": "non",
+      "prix": null
+    },
+    "doom-2016": {
+      "statut": "non",
+      "prix": null
+    },
+    "doom-eternal": {
+      "statut": "non",
+      "prix": null
+    },
+    "dredge": {
+      "statut": "non",
+      "prix": null
+    },
+    "ea-sports-wrc": {
+      "statut": "veux",
+      "prix": null
+    },
+    "earth-defense-force-6": {
+      "statut": "non",
+      "prix": null
+    },
+    "everspace-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "f1-25": {
+      "statut": "non",
+      "prix": null
+    },
+    "fallout-76": {
+      "statut": "non",
+      "prix": null
+    },
+    "far-cry-5": {
+      "statut": "veux",
+      "prix": null
+    },
+    "far-cry-new-dawn": {
+      "statut": "non",
+      "prix": null
+    },
+    "final-fantasy-vii-rebirth": {
+      "statut": "non",
+      "prix": null
+    },
+    "final-fantasy-vii-remake-intergrade": {
+      "statut": "non",
+      "prix": null
+    },
+    "firewatch": {
+      "statut": "non",
+      "prix": null
+    },
+    "forza-horizon-5": {
+      "statut": "veux",
+      "prix": null
+    },
+    "gears-of-war-reloaded": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ghost-of-yotei": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ghost-recon-wildlands": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ghostrunner": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ghostwire-tokyo": {
+      "statut": "non",
+      "prix": null
+    },
+    "god-of-war": {
+      "statut": "aie",
+      "prix": null
+    },
+    "god-of-war-ragnarok": {
+      "statut": "aie",
+      "prix": null
+    },
+    "gris": {
+      "statut": "non",
+      "prix": null
+    },
+    "grounded": {
+      "statut": "veux",
+      "prix": null
+    },
+    "hades": {
+      "statut": "non",
+      "prix": null
+    },
+    "hardspace-shipbreaker": {
+      "statut": "non",
+      "prix": null
+    },
+    "hell-let-loose": {
+      "statut": "veux",
+      "prix": null
+    },
+    "hellblade-senua-s-sacrifice": {
+      "statut": "non",
+      "prix": null
+    },
+    "helldivers-2": {
+      "statut": "veux",
+      "prix": null
+    },
+    "hi-fi-rush": {
+      "statut": "non",
+      "prix": null
+    },
+    "hitman-world-of-assassination": {
+      "statut": "non",
+      "prix": null
+    },
+    "hollow-knight": {
+      "statut": "veux",
+      "prix": null
+    },
+    "hot-wheels-unleashed-2-turbocharged": {
+      "statut": "non",
+      "prix": null
+    },
+    "hunt-showdown-1896": {
+      "statut": "non",
+      "prix": null
+    },
+    "immortals-fenyx-rising": {
+      "statut": "veux",
+      "prix": null
+    },
+    "indiana-jones-et-le-cercle-ancien": {
+      "statut": "veux",
+      "prix": null
+    },
+    "inside": {
+      "statut": "non",
+      "prix": null
+    },
+    "insurgency-sandstorm": {
+      "statut": "veux",
+      "prix": null
+    },
+    "journey": {
+      "statut": "veux",
+      "prix": null
+    },
+    "jusant": {
+      "statut": "veux",
+      "prix": null
+    },
+    "just-cause-3": {
+      "statut": "veux",
+      "prix": null
+    },
+    "kena-bridge-of-spirits": {
+      "statut": "non",
+      "prix": null
+    },
+    "lego-2k-drive": {
+      "statut": "non",
+      "prix": null
+    },
+    "lego-marvel-super-heroes-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "lego-party": {
+      "statut": "non",
+      "prix": null
+    },
+    "lego-star-wars-the-skywalker-saga": {
+      "statut": "veux",
+      "prix": null
+    },
+    "lies-of-p": {
+      "statut": "non",
+      "prix": null
+    },
+    "like-a-dragon-infinite-wealth": {
+      "statut": "veux",
+      "prix": null
+    },
+    "little-nightmares-ii": {
+      "statut": "non",
+      "prix": null
+    },
+    "little-nightmares-iii": {
+      "statut": "veux",
+      "prix": null
+    },
+    "lonely-mountains-downhill": {
+      "statut": "non",
+      "prix": null
+    },
+    "mad-max": {
+      "statut": "non",
+      "prix": null
+    },
+    "mafia-definitive-edition": {
+      "statut": "veux",
+      "prix": null
+    },
+    "mafia-the-old-country": {
+      "statut": "non",
+      "prix": null
+    },
+    "marathon": {
+      "statut": "veux",
+      "prix": null
+    },
+    "marvel-cosmic-invasion": {
+      "statut": "non",
+      "prix": null
+    },
+    "marvel-rivals": {
+      "statut": "non",
+      "prix": null
+    },
+    "marvel-s-guardians-of-the-galaxy": {
+      "statut": "non",
+      "prix": null
+    },
+    "marvel-s-spider-man-miles-morales": {
+      "statut": "veux",
+      "prix": null
+    },
+    "marvel-s-spider-man-remastered": {
+      "statut": "aie",
+      "prix": null
+    },
+    "marvel-s-wolverine": {
+      "statut": "non",
+      "prix": null
+    },
+    "mass-effect-legendary-edition": {
+      "statut": "non",
+      "prix": null
+    },
+    "metal-gear-solid-delta-snake-eater": {
+      "statut": "non",
+      "prix": null
+    },
+    "metal-gear-solid-v-the-phantom-pain": {
+      "statut": "veux",
+      "prix": null
+    },
+    "monster-hunter-wilds": {
+      "statut": "non",
+      "prix": null
+    },
+    "monster-hunter-world": {
+      "statut": "veux",
+      "prix": null
+    },
+    "mortal-kombat-1": {
+      "statut": "non",
+      "prix": null
+    },
+    "mutant-year-zero-road-to-eden": {
+      "statut": "non",
+      "prix": null
+    },
+    "need-for-speed-heat": {
+      "statut": "non",
+      "prix": null
+    },
+    "need-for-speed-unbound": {
+      "statut": "non",
+      "prix": null
+    },
+    "neva": {
+      "statut": "veux",
+      "prix": null
+    },
+    "nine-sols": {
+      "statut": "non",
+      "prix": null
+    },
+    "ninja-gaiden-2-black": {
+      "statut": "non",
+      "prix": null
+    },
+    "ninja-gaiden-4": {
+      "statut": "non",
+      "prix": null
+    },
+    "observer-system-redux": {
+      "statut": "non",
+      "prix": null
+    },
+    "okami-hd": {
+      "statut": "non",
+      "prix": null
+    },
+    "outer-wilds": {
+      "statut": "veux",
+      "prix": null
+    },
+    "outriders": {
+      "statut": "veux",
+      "prix": null
+    },
+    "overcooked-all-you-can-eat": {
+      "statut": "veux",
+      "prix": null
+    },
+    "pacific-drive": {
+      "statut": "non",
+      "prix": null
+    },
+    "palworld": {
+      "statut": "non",
+      "prix": null
+    },
+    "persona-5-royal": {
+      "statut": "non",
+      "prix": null
+    },
+    "phantom-blade-zero": {
+      "statut": "veux",
+      "prix": null
+    },
+    "planet-of-lana": {
+      "statut": "non",
+      "prix": null
+    },
+    "pragmata": {
+      "statut": "non",
+      "prix": null
+    },
+    "prey": {
+      "statut": "veux",
+      "prix": null
+    },
+    "prince-of-persia-the-lost-crown": {
+      "statut": "non",
+      "prix": null
+    },
+    "rainbow-six-siege-x": {
+      "statut": "aie",
+      "prix": null
+    },
+    "ratchet-clank-rift-apart": {
+      "statut": "non",
+      "prix": null
+    },
+    "red-dead-redemption": {
+      "statut": "non",
+      "prix": null
+    },
+    "rematch": {
+      "statut": "non",
+      "prix": null
+    },
+    "remnant-from-the-ashes": {
+      "statut": "non",
+      "prix": null
+    },
+    "resident-evil-4": {
+      "statut": "non",
+      "prix": null
+    },
+    "resident-evil-7": {
+      "statut": "non",
+      "prix": null
+    },
+    "resident-evil-village": {
+      "statut": "non",
+      "prix": null
+    },
+    "returnal": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ride-5": {
+      "statut": "non",
+      "prix": null
+    },
+    "riders-republic": {
+      "statut": "non",
+      "prix": null
+    },
+    "rise-of-the-ronin": {
+      "statut": "veux",
+      "prix": null
+    },
+    "rise-of-the-tomb-raider": {
+      "statut": "veux",
+      "prix": null
+    },
+    "robocop-rogue-city": {
+      "statut": "non",
+      "prix": null
+    },
+    "rust-console-edition": {
+      "statut": "non",
+      "prix": null
+    },
+    "saros": {
+      "statut": "veux",
+      "prix": null
+    },
+    "sea-of-thieves": {
+      "statut": "non",
+      "prix": null
+    },
+    "senua-s-saga-hellblade-ii": {
+      "statut": "non",
+      "prix": null
+    },
+    "shadow-of-the-tomb-raider": {
+      "statut": "veux",
+      "prix": null
+    },
+    "shinobi-art-of-vengeance": {
+      "statut": "non",
+      "prix": null
+    },
+    "sifu": {
+      "statut": "non",
+      "prix": null
+    },
+    "silent-hill-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "sniper-elite-5": {
+      "statut": "non",
+      "prix": null
+    },
+    "sniper-elite-resistance": {
+      "statut": "non",
+      "prix": null
+    },
+    "soma": {
+      "statut": "non",
+      "prix": null
+    },
+    "sonic-racing-crossworlds": {
+      "statut": "non",
+      "prix": null
+    },
+    "stalker-legends-of-the-zone-trilogy": {
+      "statut": "non",
+      "prix": null
+    },
+    "star-wars-jedi-fallen-order": {
+      "statut": "non",
+      "prix": null
+    },
+    "star-wars-jedi-survivor": {
+      "statut": "non",
+      "prix": null
+    },
+    "star-wars-outlaws": {
+      "statut": "non",
+      "prix": null
+    },
+    "star-wars-squadrons": {
+      "statut": "non",
+      "prix": null
+    },
+    "starfield": {
+      "statut": "veux",
+      "prix": null
+    },
+    "stellar-blade": {
+      "statut": "veux",
+      "prix": null
+    },
+    "still-wakes-the-deep": {
+      "statut": "non",
+      "prix": null
+    },
+    "stray": {
+      "statut": "veux",
+      "prix": null
+    },
+    "street-fighter-6": {
+      "statut": "non",
+      "prix": null
+    },
+    "subnautica": {
+      "statut": "non",
+      "prix": null
+    },
+    "subnautica-below-zero": {
+      "statut": "non",
+      "prix": null
+    },
+    "tchia": {
+      "statut": "non",
+      "prix": null
+    },
+    "teenage-mutant-ninja-turtles-shredder-s-revenge": {
+      "statut": "non",
+      "prix": null
+    },
+    "terminator-resistance-enhanced": {
+      "statut": "non",
+      "prix": null
+    },
+    "the-alters": {
+      "statut": "veux",
+      "prix": null
+    },
+    "the-callisto-protocol": {
+      "statut": "non",
+      "prix": null
+    },
+    "the-crew-motorfest": {
+      "statut": "non",
+      "prix": null
+    },
+    "the-evil-within-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "the-finals": {
+      "statut": "veux",
+      "prix": null
+    },
+    "the-forest": {
+      "statut": "veux",
+      "prix": null
+    },
+    "the-outer-worlds-spacer-s-choice-edition": {
+      "statut": "veux",
+      "prix": null
+    },
+    "the-pathless": {
+      "statut": "veux",
+      "prix": null
+    },
+    "titanfall-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "tom-clancy-s-the-division": {
+      "statut": "non",
+      "prix": null
+    },
+    "tony-hawk-s-pro-skater-1-2": {
+      "statut": "non",
+      "prix": null
+    },
+    "tony-hawk-s-pro-skater-3-4": {
+      "statut": "non",
+      "prix": null
+    },
+    "top-spin-2k25": {
+      "statut": "non",
+      "prix": null
+    },
+    "trepang2": {
+      "statut": "veux",
+      "prix": null
+    },
+    "tunic": {
+      "statut": "veux",
+      "prix": null
+    },
+    "ufc-5": {
+      "statut": "aie",
+      "prix": null
+    },
+    "unravel-two": {
+      "statut": "veux",
+      "prix": null
+    },
+    "until-dawn": {
+      "statut": "non",
+      "prix": null
+    },
+    "warhammer-40-000-darktide": {
+      "statut": "non",
+      "prix": null
+    },
+    "wasteland-3": {
+      "statut": "non",
+      "prix": null
+    },
+    "watch-dogs-legion": {
+      "statut": "non",
+      "prix": null
+    },
+    "what-remains-of-edith-finch": {
+      "statut": "non",
+      "prix": null
+    },
+    "wipeout-omega-collection": {
+      "statut": "non",
+      "prix": null
+    },
+    "wreckfest": {
+      "statut": "non",
+      "prix": null
+    },
+    "yakuza-0": {
+      "statut": "non",
+      "prix": null
+    }
+  }
+}
