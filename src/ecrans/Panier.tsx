@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useEtat } from '../etat';
-import { Section } from '../composants';
+import { Fiche, Jaquette, Section } from '../composants';
+import type { Jeu } from '../types';
 import { budget, BUDGET_MAX, euros, prixDe, SOURCES_BUDGET, VERDICTS, verdictsPanier, type SourceBudget } from '../logique';
 
 const COULEUR: Record<string, string> = { r: 'jaune', v: 'cyan', o: '', g: 'rose' };
@@ -10,6 +11,8 @@ export function Panier() {
   const lignes = useMemo(() => verdictsPanier(ctx), [ctx]);
   const [somme, setSomme] = useState('100');
   const [source, setSource] = useState<SourceBudget>('veuxPanier');
+  const [fiche, setFiche] = useState<Jeu | null>(null);
+  const [filtre, setFiltre] = useState<'tout' | 'r' | 'garder'>('tout');
   const euro = Math.min(BUDGET_MAX, Math.max(0, parseFloat(somme.replace(',', '.')) || 0));
   const res = useMemo(() => budget(ctx, euro, source), [ctx, euro, source]);
   const total = lignes.reduce((s, l) => s + (l.ligne.p ?? 0), 0);
@@ -21,18 +24,26 @@ export function Panier() {
       <p className="petit" style={{ margin: 0 }}>
         <span className="mono">{lignes.length}</span> lignes, du moins cher au plus cher · <span className="mono">{aRetirer}</span> à retirer · total affiché <span className="mono">{euros(Math.round(total * 100) / 100)}</span>
       </p>
+      <div className="puces" role="group" aria-label="Filtrer le panier">
+        <button className={`btn mini ${filtre === 'tout' ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltre('tout')}>Tout ({lignes.length})</button>
+        <button className={`btn mini ${filtre === 'r' ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltre('r')}>À retirer ({aRetirer})</button>
+        <button className={`btn mini ${filtre === 'garder' ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltre('garder')}>À garder ou vérifier ({lignes.length - aRetirer})</button>
+      </div>
       <section className="panneau" aria-label="Lignes du panier">
         <table className="simple">
           <thead>
             <tr><th>Jeu</th><th style={{ textAlign: 'right' }}>Prix</th></tr>
           </thead>
           <tbody>
-            {lignes.map((l) => {
+            {lignes.filter((l) => filtre === 'tout' || (filtre === 'r' ? l.verdict === 'r' : l.verdict !== 'r')).map((l) => {
               const mieux = l.jeu ? prixDe(ctx, l.jeu).principal : null;
               return (
                 <tr key={l.ligne.n} data-testid="ligne-panier">
                   <td>
-                    <div style={{ fontWeight: 600 }}>{l.ligne.n}</div>
+                    <div className="ligne" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', cursor: l.jeu ? 'pointer' : undefined }} onClick={() => l.jeu && setFiche(l.jeu)}>
+                      <Jaquette jeu={l.jeu} nom={l.ligne.n} className="vignette-panier" titre={false} />
+                      <div style={{ fontWeight: 600 }}>{l.ligne.n}</div>
+                    </div>
                     <div className="ligne" style={{ marginTop: 4 }}>
                       <span className={`pastille ${COULEUR[l.verdict]}`}>{VERDICTS[l.verdict]}</span>
                       {l.change && <span className="petit">(au départ : {VERDICTS[l.ligne.v]})</span>}
@@ -89,6 +100,7 @@ export function Panier() {
           <p className="petit" style={{ margin: 0 }}><span className="mono">{res.jeux.length}</span> jeux choisis parmi <span className="mono">{res.candidats}</span> possibles.</p>
         </div>
       </Section>
+      {fiche && <Fiche jeu={fiche} fermer={() => setFiche(null)} />}
     </div>
   );
 }

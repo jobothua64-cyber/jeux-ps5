@@ -26,7 +26,7 @@ export function Jaquette({ jeu, src, nom, className = '', priorite = false, titr
   const [erreur, setErreur] = useState(false);
   useEffect(() => { setCharge(false); setErreur(false); }, [url]);
   return (
-    <div className={`jaquette ${url && !erreur ? "" : "vide"} ${className}`} style={{ background: fondSecours(libelle) }}>
+    <div className={`jaquette ${url && !erreur ? (charge ? "chargee" : "") : "vide"} ${className}`} style={{ background: fondSecours(libelle) }}>
       {(!url || erreur) && titre && <div className="secours">{libelle}</div>}
       {url && !erreur && (
         <img
@@ -53,6 +53,14 @@ export function CreditRawg() {
 }
 
 /* ---------- Infos de jeu ---------- */
+
+export function Metacritic({ jeu }: { jeu: Jeu }) {
+  const { infoRawg } = useEtat();
+  const m = infoRawg(jeu)?.metacritic;
+  if (!m) return null;
+  const c = m >= 85 ? 'meta-haut' : m >= 70 ? 'meta-moyen' : 'meta-bas';
+  return <span className={`pastille meta ${c}`} title="Note Metacritic, source RAWG">MC {m} <small>RAWG</small></span>;
+}
 
 export function NiveauPastille({ t }: { t: number }) {
   return <span className={`pastille ${t === 3 ? 'niveau-3' : t >= 2 ? 'rose' : ''}`}>{donnees.niveaux[String(t)]}</span>;
@@ -105,28 +113,36 @@ export function AffichePrix({ jeu, compact = false }: { jeu: Jeu; compact?: bool
   );
 }
 
-export const STATUTS_BOUTONS: { s: Statut; label: string }[] = [
-  { s: 'non', label: 'Je prends pas' },
-  { s: 'aie', label: "Je l'ai" },
-  { s: 'fini', label: 'Fini' },
-  { s: 'veux', label: 'Je veux' },
+export const STATUTS_BOUTONS: { s: Statut; label: string; court: string }[] = [
+  { s: 'non', label: 'Je prends pas', court: 'Non' },
+  { s: 'aie', label: "Je l'ai", court: "L'ai" },
+  { s: 'fini', label: 'Fini', court: 'Fini' },
+  { s: 'veux', label: 'Je veux', court: 'Veux' },
 ];
 
-export function BoutonsStatut({ jeu }: { jeu: Jeu }) {
-  const { ctx, definirStatut } = useEtat();
+export const LIBELLE_STATUT: Record<string, string> = { veux: 'Je veux', aie: "Je l'ai", fini: 'Fini', non: 'Écarté', '': 'Sans statut' };
+
+export function BoutonsStatut({ jeu, compact = false }: { jeu: Jeu; compact?: boolean }) {
+  const { ctx, definirStatut, notifier } = useEtat();
   const st = ctx.choix[gid(jeu.n)]?.statut ?? '';
   const possede = ctx.donnees.dejaAMoi.includes(jeu.n);
   const actuel: Statut = possede ? (st === 'fini' ? 'fini' : 'aie') : (st as Statut);
+  const changer = (s: Statut) => {
+    const avant = (st || '') as Statut;
+    definirStatut(jeu, s);
+    vibrer(10);
+    notifier(jeu.n, LIBELLE_STATUT[s], { label: 'Annuler', faire: () => definirStatut(jeu, avant) });
+  };
   return (
-    <div className="statuts" role="group" aria-label={`Statut de ${jeu.n}`}>
+    <div className={`statuts ${compact ? 'compact' : ''}`} role="group" aria-label={`Statut de ${jeu.n}`}>
       {STATUTS_BOUTONS.map((b) => (
         <button
           key={b.s}
-          className={`btn mini ${actuel === b.s ? 'actif' : 'gris'}`}
+          className={`btn mini ${actuel === b.s ? (b.s === 'non' ? 'actif-gris' : b.s === 'veux' ? 'actif' : 'actif-cyan') : 'gris'}`}
           aria-pressed={actuel === b.s}
-          onClick={() => definirStatut(jeu, actuel === b.s ? '' : b.s)}
+          onClick={() => changer(actuel === b.s ? '' : b.s)}
         >
-          {b.label}
+          {compact ? b.court : b.label}
         </button>
       ))}
     </div>
@@ -180,7 +196,8 @@ export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
           <h2 style={{ margin: 0 }}>{jeu.n}</h2>
           <button className="btn mini gris" onClick={fermer} aria-label="Fermer la fiche">Fermer</button>
         </div>
-        <div className="carrousel" style={{ margin: '12px 0' }}>
+        {captures.length > 1 && <p className="petit" style={{ margin: '8px 0 0' }}>{captures.length} images · fais glisser</p>}
+        <div className="carrousel" style={{ margin: '8px 0 12px' }}>
           {captures.length ? (
             captures.map((c, i) => <Jaquette key={c} src={c} nom={`${jeu.n} — capture ${i + 1}`} titre={false} />)
           ) : (
@@ -189,7 +206,7 @@ export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
         </div>
         <div className="pile">
           <LigneInfos jeu={jeu} />
-          <div className="ligne"><NiveauPastille t={jeu.t} /><Pastilles jeu={jeu} /></div>
+          <div className="ligne"><NiveauPastille t={jeu.t} /><Metacritic jeu={jeu} /><Pastilles jeu={jeu} /></div>
           <AffichePrix jeu={jeu} />
           <p style={{ margin: 0 }}>{jeu.d}</p>
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
@@ -204,9 +221,10 @@ export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
             </div>
             {!r && <p className="petit" style={{ margin: '6px 0 0' }}>Pas encore d’infos RAWG pour ce jeu.</p>}
           </div>
-          <div className="grille2">
+          <div className="grille3">
             <a className="btn rose" target="_blank" rel="noopener noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(jeu.n + ' bande annonce')}`}>Vidéo</a>
             <a className="btn cyan" target="_blank" rel="noopener noreferrer" href={`https://store.playstation.com/fr-fr/search/${encodeURIComponent(jeu.n)}`}>PS Store</a>
+            <button className="btn" onClick={() => partager(jeu)}>Partager</button>
           </div>
           <BoutonsStatut jeu={jeu} />
           <ChampPrix jeu={jeu} />
@@ -216,6 +234,13 @@ export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
     </div>,
     document.body,
   );
+}
+
+function partager(jeu: Jeu) {
+  const texte = `${jeu.n} (${jeu.y}) — ${jeu.d}`;
+  const url = `https://store.playstation.com/fr-fr/search/${encodeURIComponent(jeu.n)}`;
+  if (navigator.share) navigator.share({ title: jeu.n, text: texte, url }).catch(() => {});
+  else navigator.clipboard?.writeText(`${texte}\n${url}`).catch(() => {});
 }
 
 /* ---------- Compte à rebours (heure de Paris) ---------- */
@@ -284,7 +309,12 @@ export function Toasts() {
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div key={t.id} className="toast" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} onClick={() => fermerToast(t.id)}>
-            <b>{t.titre}</b> · {t.texte}
+            <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
+              <span><b>{t.titre}</b> · {t.texte}</span>
+              {t.action && (
+                <button className="btn mini rose" onClick={(e) => { e.stopPropagation(); t.action!.faire(); fermerToast(t.id); }}>{t.action.label}</button>
+              )}
+            </div>
           </motion.div>
         ))}
       </AnimatePresence>

@@ -31,6 +31,7 @@ test('navigation entre les 5 onglets', async ({ page }) => {
 
 test('5 swipes puis « Annuler »', async ({ page }) => {
   await page.getByRole('button', { name: 'Lancer le swipe' }).click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   const noms: string[] = [];
   for (let i = 0; i < 5; i++) {
     const carte = page.getByTestId('carte-swipe');
@@ -63,6 +64,26 @@ test('« Remettre en jeu »', async ({ page }) => {
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
   await expect(onglet).toContainText('119');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
+});
+
+test('annuler un changement de statut depuis la notification', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  const onglet = page.getByRole('tab', { name: /Je veux/ });
+  await expect(onglet).toContainText('56');
+  await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Non' }).click();
+  await expect(onglet).toContainText('55');
+  await page.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
+  await expect(onglet).toContainText('56');
+});
+
+test('les réglages de la liste sont gardés', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('tab', { name: /Écartés/ }).click();
+  await page.getByRole('button', { name: 'Grandes cartes' }).click();
+  await page.reload();
+  await nav(page, 'Ma liste');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Vue compacte' })).toBeVisible();
 });
 
 test('recherche globale depuis l’onglet Je veux', async ({ page }) => {

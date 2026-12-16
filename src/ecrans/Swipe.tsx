@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useEtat } from '../etat';
-import { AffichePrix, CreditRawg, Fiche, Jaquette, LigneInfos, NiveauPastille, Pastilles, fondSecours, vibrer } from '../composants';
+import { AffichePrix, CreditRawg, Fiche, Jaquette, LigneInfos, Metacritic, NiveauPastille, Pastilles, fondSecours, vibrer } from '../composants';
 import { gid, niveau, pioche, pourcent, statGenreTexte } from '../logique';
 import type { Choix, Jeu, Statut } from '../types';
 
@@ -18,6 +18,8 @@ export function Swipe() {
   const [combo, setCombo] = useState(0);
   const [bulles, setBulles] = useState<{ id: number; texte: string }[]>([]);
   const [fiche, setFiche] = useState<Jeu | null>(null);
+  const [tuto, setTuto] = useState(() => !localStorage.getItem('ta-liste-ps5:tuto-swipe'));
+  const fermerTuto = () => { localStorage.setItem('ta-liste-ps5:tuto-swipe', '1'); setTuto(false); };
   const occupe = useRef(false);
   const idBulle = useRef(0);
   const choixRef = useRef(choix);
@@ -75,13 +77,13 @@ export function Swipe() {
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (fiche) return;
+      if (fiche || tuto) return;
       if (e.key === 'ArrowRight') decider('veux');
       if (e.key === 'ArrowLeft') decider('non');
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [decider, fiche]);
+  }, [decider, fiche, tuto]);
 
   const image = jeu ? infoRawg(jeu)?.image : null;
   const stat = useMemo(() => (jeu ? statGenreTexte(profil, jeu.g) : ''), [profil, jeu]);
@@ -99,8 +101,22 @@ export function Swipe() {
           {combo >= 3 && <div className="combo">Combo ×{combo}</div>}
         </div>
       </div>
+      <div className="barre cyan progression-pioche" role="progressbar" aria-label="Avancement de la pioche" aria-valuenow={i} aria-valuemin={0} aria-valuemax={deck.length}>
+        <i style={{ width: `${deck.length ? (Math.min(i, deck.length) / deck.length) * 100 : 100}%` }} />
+      </div>
 
       <div className="pile-cartes">
+        {tuto && jeu && (
+          <div className="tuto" role="dialog" aria-label="Comment trier">
+            <h2>Comment trier</h2>
+            <div className="fleches">
+              <div className="panneau"><b style={{ color: '#d0cce4' }}>← Glisse à gauche</b><div className="petit">Je prends pas</div></div>
+              <div className="panneau rose"><b style={{ color: 'var(--rose)' }}>Glisse à droite →</b><div className="petit">Je veux</div></div>
+            </div>
+            <p className="petit" style={{ margin: 0 }}>Touche la carte pour voir la fiche, les captures et la vidéo. « Annuler le dernier » répare une erreur.</p>
+            <button className="btn rose" onClick={fermerTuto}>C’est parti</button>
+          </div>
+        )}
         <AnimatePresence>
           {bulles.map((b) => (
             <motion.div key={b.id} className="xp-flottant" initial={{ opacity: 0, y: 0, x: '-50%' }} animate={{ opacity: 1, y: -70 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
@@ -146,7 +162,7 @@ export function Swipe() {
               <div className="infos">
                 <h3 style={{ margin: 0, fontSize: '1.25rem' }}>{jeu.n}</h3>
                 <LigneInfos jeu={jeu} />
-                <div className="ligne"><NiveauPastille t={jeu.t} /></div>
+                <div className="ligne"><NiveauPastille t={jeu.t} /><Metacritic jeu={jeu} /></div>
                 <AffichePrix jeu={jeu} />
                 <p className="desc" style={{ margin: 0 }}>{jeu.d}</p>
                 <div className="petit" style={{ color: 'var(--cyan)' }}>{stat}</div>

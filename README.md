@@ -47,7 +47,7 @@ Ensuite, tes choix restent sur ton téléphone.
 
 ## 3. Corriger une jaquette mal trouvée
 
-1. Dans l'appli : **Profil → Diagnostic RAWG**. Tu y vois les jeux douteux et ceux non trouvés.
+1. Dans l'appli : **Profil → Diagnostic RAWG**. Tu y vois les jeux douteux et ceux non trouvés. Le plus simple : « Copier la liste pour Claude » et tu me l'envoies.
 2. Sur [rawg.io](https://rawg.io), cherche le bon jeu. Dans l'adresse de sa page,
    `https://rawg.io/games/dead-space-2`, le morceau après `/games/` est son **slug** : `dead-space-2`.
 3. Sur GitHub, modifie `data/rawg-corrections.json` :

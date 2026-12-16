@@ -6,7 +6,8 @@ import { chargerChoix, enregistrerChoix, noterTrophees, trophesVus } from './sau
 
 export const donnees = brut as unknown as Donnees;
 
-interface Toast { id: number; titre: string; texte: string }
+export interface ActionToast { label: string; faire: () => void }
+interface Toast { id: number; titre: string; texte: string; action?: ActionToast }
 
 interface Etat {
   ctx: Contexte;
@@ -20,7 +21,7 @@ interface Etat {
   rawg: DonneesRawg | null;
   infoRawg: (j: Jeu) => InfoRawg | undefined;
   toasts: Toast[];
-  notifier: (titre: string, texte: string) => void;
+  notifier: (titre: string, texte: string, action?: ActionToast) => void;
   fermerToast: (id: number) => void;
 }
 
@@ -90,10 +91,11 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const remplacerChoix = useCallback((c: MesChoix) => maj(() => c), [maj]);
 
-  const notifier = useCallback((titre: string, texte: string) => {
+  const notifier = useCallback((titre: string, texte: string, action?: ActionToast) => {
     const id = ++idToast.current;
-    setToasts((t) => [...t, { id, titre, texte }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4500);
+    // une seule notification d'annulation à la fois
+    setToasts((t) => [...t.filter((x) => !(action && x.action)), { id, titre, texte, action }].slice(-3));
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), action ? 5000 : 4500);
   }, []);
   const fermerToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 

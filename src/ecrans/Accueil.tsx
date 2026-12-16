@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import type { Jeu } from '../types';
 import { useEtat } from '../etat';
-import { AffichePrix, CompteARebours, CreditRawg, Jaquette, Section } from '../composants';
+import { AffichePrix, CompteARebours, CreditRawg, Fiche, Jaquette, Section } from '../composants';
 import { compteurs, niveau, prochainAchat, rang, soldesActives, veuxEnSoldes, verdictsPanier, XP_PAR_NIVEAU, euros } from '../logique';
 import type { Ecran } from '../App';
 import { rappelExport } from '../sauvegarde';
@@ -16,6 +17,9 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
   const veuxSoldes = veuxEnSoldes(ctx);
   const achat = prochainAchat(ctx);
   const rappel = rappelExport(localStorage, ctx.maintenant);
+  const [fiche, setFiche] = useState<Jeu | null>(null);
+  const nbTries = c.veux + c.aie + c.non;
+  const prochain = trophees.filter((t) => !t.debloque && t.id !== 'platine').sort((x, y) => y.actuel / y.cible - x.actuel / x.cible)[0];
 
   return (
     <div className="ecran">
@@ -38,6 +42,13 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
           <i style={{ width: `${(dans / XP_PAR_NIVEAU) * 100}%` }} />
         </div>
         <div className="petit mono" style={{ marginTop: 4 }}>{xp} XP · encore {XP_PAR_NIVEAU - dans} XP pour le niveau {niv + 1}</div>
+        {prochain && (
+          <div className="prochain-trophee">
+            <span className="petit" style={{ flex: 'none' }}>Prochain trophée : <b style={{ color: 'var(--texte)' }}>{prochain.nom}</b></span>
+            <div className="barre cyan" style={{ flex: 1 }}><i style={{ width: `${(prochain.actuel / prochain.cible) * 100}%` }} /></div>
+            <span className="petit mono">{prochain.actuel}/{prochain.cible}</span>
+          </div>
+        )}
       </section>
 
       <div className="grille2">
@@ -48,6 +59,9 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </div>
 
       <button className="btn gros" onClick={() => aller('swipe')}>Lancer le swipe</button>
+      <div className="petit" style={{ textAlign: 'center', marginTop: -6 }}>
+        <span className="mono">{c.trier}</span> jeux t’attendent · <span className="mono">{nbTries}</span> déjà triés sur <span className="mono">{ctx.donnees.jeux.length}</span>
+      </div>
 
       {rappel && (
         <div className="panneau petit" role="note">
@@ -79,7 +93,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
         ) : (
           <div className="pile">
             {achat.map(({ jeu }, i) => (
-              <div key={jeu.n} className="ligne" style={{ flexWrap: 'nowrap', alignItems: 'stretch' }}>
+              <div key={jeu.n} className="ligne cliquable" style={{ flexWrap: 'nowrap', alignItems: 'stretch' }} onClick={() => setFiche(jeu)}>
                 <Jaquette jeu={jeu} className="vignette" titre={false} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600 }}><span className="mono" style={{ color: 'var(--rose)' }}>{i + 1}.</span> {jeu.n}</div>
@@ -104,6 +118,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
         </ul>
       </Section>
       <CreditRawg />
+      {fiche && <Fiche jeu={fiche} fermer={() => setFiche(null)} />}
     </div>
   );
 }

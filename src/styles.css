@@ -209,3 +209,36 @@ table.simple td.n { text-align: right; font-family: var(--mono); }
 .vignette { width: 116px; flex: none; }
 table.simple td.n { white-space: nowrap; vertical-align: top; }
 .carte-jeu .jaquette.vide { aspect-ratio: 5 / 1; }
+
+/* ---------- Améliorations v2 ---------- */
+.grille3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.btn.actif-gris { background: #4a4560; border-color: #8a85a6; color: #fff; }
+.pastille.meta { font-family: var(--mono); gap: 4px; }
+.pastille.meta small { font-size: 0.6rem; opacity: 0.85; }
+.meta-haut { border-color: var(--cyan); color: var(--cyan); background: rgba(25, 240, 255, 0.1); }
+.meta-moyen { border-color: var(--violet); }
+.meta-bas { border-color: #8a85a6; color: #d0cce4; }
+/* lueur qui passe tant que l'image charge */
+.jaquette:not(.vide)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%); background-size: 200% 100%; animation: brille 1.4s linear infinite; pointer-events: none; }
+.jaquette.chargee::after { display: none; }
+@keyframes brille { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.entete-collant { position: sticky; top: 0; z-index: 20; margin: 0 -14px; padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; background: rgba(7, 6, 13, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 157, 0.25); display: flex; flex-direction: column; gap: 8px; }
+.puces { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.puces::-webkit-scrollbar, .onglets-liste::-webkit-scrollbar, .filtres::-webkit-scrollbar { display: none; }
+.puces .btn { flex: none; font-size: 0.8rem; padding: 6px 12px; }
+.ligne-jeu { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px; content-visibility: auto; contain-intrinsic-size: 0 150px; }
+.ligne-jeu .jaquette { aspect-ratio: 3 / 4; width: 100%; cursor: pointer; }
+.ligne-jeu .jaquette.vide { aspect-ratio: 3 / 4; }
+.ligne-jeu .jaquette .secours { font-size: 0.7rem; padding: 6px; }
+.ligne-jeu h3 { font-size: 0.98rem; margin: 0; cursor: pointer; }
+.statuts.compact .btn { padding: 4px 2px; font-size: 0.74rem; min-height: 44px; }
+.haut-de-page { position: fixed; right: 14px; bottom: calc(var(--bas) + 14px); z-index: 30; width: 48px; height: 48px; border-radius: 0; }
+.tuto { position: absolute; inset: 0; z-index: 30; background: rgba(7, 6, 13, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.tuto .fleches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.progression-pioche { height: 4px; margin-top: 6px; }
+.carte-swipe .jaquette { height: 42%; }
+.prochain-trophee { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.cliquable { cursor: pointer; }
+.toast .btn { flex: none; }
+.vignette-panier { width: 64px; flex: none; aspect-ratio: 3 / 4; }
+.vignette-panier.vide { aspect-ratio: 3 / 4; }

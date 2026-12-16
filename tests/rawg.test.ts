@@ -28,3 +28,25 @@ describe('script RAWG', () => {
     expect(reduire('https://media.rawg.io/media/games/a/b.jpg')).toBe('https://media.rawg.io/media/resize/640/-/games/a/b.jpg');
   });
 });
+
+describe('script RAWG, recherche améliorée', () => {
+  it('un bon nom à une autre date bat un mauvais nom à la bonne date', () => {
+    const c = choisir({ n: 'Doom (2016)', y: 2016 }, [
+      { name: 'Doom Slayers Collection', released: '2016-08-01', slug: 'a' },
+      { name: 'DOOM', released: '2016-05-13', slug: 'doom' },
+    ]);
+    expect(c.r.slug).toBe('doom');
+    expect(c.douteux).toBe(false);
+  });
+  it('un jeu pas encore sorti sans date n’est pas douteux', () => {
+    const c = choisir({ n: 'Marvel 1943', y: 2027 }, [{ name: 'Marvel 1943: Rise of Hydra', released: null, slug: 'm' }]);
+    expect(c.douteux).toBe(false);
+  });
+  it('noms de secours', async () => {
+    // @ts-expect-error script Node sans types
+    const { variantes } = await import('../scripts/enrichir-rawg.mjs');
+    expect(variantes('Horizon Zero Dawn Remastered')).toContain('Horizon Zero Dawn');
+    expect(variantes('STALKER 2: Heart of Chornobyl')).toContain('STALKER 2');
+    expect(variantes('Doom (2016)')).toContain('Doom');
+  });
+});

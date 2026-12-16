@@ -1,10 +1,20 @@
 import { useEtat } from '../etat';
-import { CreditRawg, Section } from '../composants';
+import { CreditRawg, Section, useCopier } from '../composants';
 import { gid } from '../logique';
 
 export function Diagnostic({ fermer }: { fermer: () => void }) {
   const { rawg, ctx } = useEtat();
   const r = rawg?.rapport;
+  const { copier, modal } = useCopier();
+  const texte = () => [
+    'Corrige les jaquettes RAWG de mon appli « Ta liste PS5 » (fichier data/rawg-corrections.json).',
+    '',
+    'Douteux (mon nom → trouvé sur RAWG, slug, année) :',
+    ...(r?.douteux ?? []).map((d) => `- ${d.n} → ${d.trouve} (${d.slug}, ${d.annee ?? '?'})`),
+    '',
+    'Non trouvés :',
+    ...(r?.introuvables ?? []).map((n) => `- ${n}`),
+  ].join('\n');
   const avecImage = ctx.donnees.jeux.filter((j) => rawg?.jeux[gid(j.n)]?.image).length;
   return (
     <div className="ecran">
@@ -22,7 +32,10 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
             <span>Jeux non trouvés : <span className="mono">{r?.introuvables.length ?? 0}</span></span>
             {r?.genere && <span className="petit">Mis à jour le {new Date(r.genere).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</span>}
             {r?.message && <span className="petit">{r.message}</span>}
-            <span className="petit">Pour corriger une jaquette : ajoute le jeu dans data/rawg-corrections.json (voir le mode d’emploi).</span>
+            <span className="petit">Pour corriger une jaquette : ajoute le jeu dans data/rawg-corrections.json (voir le mode d’emploi), ou copie la liste et envoie-la à Claude.</span>
+            {r && (r.douteux.length > 0 || r.introuvables.length > 0) && (
+              <button className="btn cyan" onClick={() => copier(texte(), 'Liste copiée : colle-la à Claude.')}>Copier la liste pour Claude</button>
+            )}
           </div>
         )}
       </Section>
@@ -49,6 +62,7 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
         </Section>
       )}
       <CreditRawg />
+      {modal}
     </div>
   );
 }
