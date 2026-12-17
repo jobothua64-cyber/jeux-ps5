@@ -1,4 +1,4 @@
-# Décisions (v3, 17/12/2026)
+# Décisions (v4, 17/12/2026)
 
 | # | Décision | Qui | Effet |
 |---|---|---|---|
@@ -14,3 +14,8 @@
 | 10 | Fil d'actus possible via les flux RSS lus par GitHub (correction de mon « impossible » du 16/12) | Claude, corrigé | Titres et liens seulement, 1 fois par jour |
 | 11 | Achat noté automatiquement au passage à « Je l'ai », avec le prix connu à ce moment | Claude (évident) | Alimente budget du mois et bilan |
 | 12 | Copie automatique quotidienne dans l'appareil, en plus de la sauvegarde fichier | Claude (évident) | Ne protège pas d'un téléphone perdu |
+| 13 | Idées ChatGPT : tout ce qui est faisable et distinct est fait, groupé en 3 écrans (Labo, Explorer, Ma collection) + carnet dans la fiche, pas 200 menus | Joakim (« fais tout ») + Claude (regroupement) | Appli pas alourdie |
+| 14 | Pas de score de compatibilité en %, même proposé 3 fois par ChatGPT : avis en mots + raisons | Décision du 16/12 maintenue | Rien d'affiché qui se tromperait 4 fois sur 10 |
+| 15 | Durée, genres et studios RAWG ajoutés à tes 373 jeux (1 appel par jeu, une seule fois) | Claude (évident) | Labo, Explorer, « Quel jeu jouer » plus justes |
+| 16 | Accueil : « Nouveautés » réaffiché en haut une fois, suivi de « Conseil du jour » | Claude (suite à « rien n'a bougé ») | Les nouveautés se voient |
+

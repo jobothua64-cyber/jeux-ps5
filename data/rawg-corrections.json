@@ -1,1 +1,35 @@
-{}
+{
+  "Terminator: Resistance Enhanced": "terminator-resistance",
+  "Hunt: Showdown 1896": "hunt-showdown",
+  "Insurgency: Sandstorm": "insurgency-sandstorm",
+  "Hell Let Loose": "hell-let-loose",
+  "Yakuza 0": "yakuza-0",
+  "Warhammer 40,000: Darktide": "warhammer-40000-darktide",
+  "Assetto Corsa Competizione": "assetto-corsa-competizione",
+  "Phasmophobia": "phasmophobia",
+  "PAYDAY 2: Crimewave Edition": "payday-2-the-crimewave-collection",
+  "Valorant": "valorant",
+  "Teardown": "teardown-2",
+  "NieR Replicant ver.1.22": "nier-replicant-v122474487139",
+  "Project Wingman": "project-wingman",
+  "Top Spin 2K25": [
+    "top-spin-2k25"
+  ],
+  "PUBG: Battlegrounds": [
+    "pubg-battlegrounds",
+    "playerunknowns-battlegrounds"
+  ],
+  "Rainbow Six Siege X": [
+    "tom-clancys-rainbow-six-siege-x",
+    "rainbow-six-siege-x",
+    "tom-clancys-rainbow-six-siege-2"
+  ],
+  "Hitman: World of Assassination": [
+    "hitman-world-of-assassination",
+    "hitman-3",
+    "hitman"
+  ],
+  "Rising Storm 2: Vietnam": [
+    "rising-storm-2-vietnam"
+  ]
+}

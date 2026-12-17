@@ -56,6 +56,24 @@ export function nettoyer(brut: unknown): MesChoix {
     if (nombre(o.revente) != null) v.revente = nombre(o.revente)!;
     if (typeof o.pretA === 'string' && o.pretA.trim()) v.pretA = o.pretA.trim().slice(0, 40);
     if (date(o.pretLe)) v.pretLe = date(o.pretLe)!;
+    // Carnet (v4)
+    const texte = (x: unknown, n: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, n) : null);
+    if (texte(o.reprise, 300)) v.reprise = texte(o.reprise, 300)!;
+    if (texte(o.pourquoi, 300)) v.pourquoi = texte(o.pourquoi, 300)!;
+    if (Array.isArray(o.sessions)) {
+      const l = o.sessions
+        .filter((x) => Array.isArray(x) && date(x[0]) && nombre(x[1]) != null)
+        .map((x) => [x[0], Math.min(1440, nombre(x[1])!), [1, 2, 3].includes(x[2] as number) ? x[2] : null, nombre(x[3]) != null ? Math.min(100, nombre(x[3])!) : null] as [string, number, number | null, number | null])
+        .slice(-200);
+      if (l.length) v.sessions = l;
+    }
+    if (o.installe === 'ps4' || o.installe === 'ps5') v.installe = o.installe;
+    if (['achat', 'cadeau', 'psplus', 'gratuit', 'occasion'].includes(o.origine as string)) v.origine = o.origine;
+    if (Array.isArray(o.souvenirs)) { const l = o.souvenirs.map((x) => texte(x, 200)).filter(Boolean).slice(0, 30) as string[]; if (l.length) v.souvenirs = l; }
+    if (Array.isArray(o.humeurs)) { const l = o.humeurs.filter((x) => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 6); if (l.length) v.humeurs = l; }
+    if (nombre(o.frais) != null) v.frais = nombre(o.frais)!;
+    if (Array.isArray(o.vendu) && date(o.vendu[0]) && nombre(o.vendu[1]) != null) v.vendu = [o.vendu[0], nombre(o.vendu[1])!];
+    if (date(o.pause)) v.pause = date(o.pause)!;
     const utile = st || v.prix != null || Object.keys(v).length > 2;
     if (utile) r[id] = v;
   }
@@ -84,12 +102,14 @@ export interface FichierSauvegarde {
   version: 1;
   date: string;
   choix: MesChoix;
+  /** Empreinte des choix : vérifie qu'une sauvegarde n'a pas été abîmée */
+  empreinte?: string;
   /** Jeux que tu as ajoutés toi-même */
   ajouts?: Jeu[];
 }
 
 export function creerSauvegarde(choix: MesChoix, maintenant = new Date(), ajouts: Jeu[] = lireAjouts(globalThis.localStorage)): FichierSauvegarde {
-  return { appli: 'ta-liste-ps5', version: 1, date: maintenant.toISOString(), choix, ...(ajouts.length ? { ajouts } : {}) };
+  return { appli: 'ta-liste-ps5', version: 1, date: maintenant.toISOString(), empreinte: empreinte(JSON.stringify(choix)), choix, ...(ajouts.length ? { ajouts } : {}) };
 }
 
 /* ---------- Jeux ajoutés à la main ---------- */
@@ -174,7 +194,37 @@ export function nomFichierSauvegarde(maintenant = new Date()) {
 }
 
 /** Lit une sauvegarde collée ou chargée : notre format, ou un objet « mesChoix » brut. */
-export function lireSauvegarde(texte: string): { choix: MesChoix; date: string | null; ajouts: Jeu[] } | null {
+/** Empreinte courte d'un texte (contrôle d'intégrité, pas un chiffrement). */
+export function empreinte(t: string): string {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Ce qui change entre tes choix actuels et une sauvegarde. */
+export function diffChoix(avant: MesChoix, apres: MesChoix) {
+  const ids = new Set([...Object.keys(avant), ...Object.keys(apres)]);
+  const statuts: { id: string; de: string; a: string }[] = [];
+  const nouveaux: string[] = [];
+  const perdus: string[] = [];
+  let autres = 0;
+  for (const id of ids) {
+    const x = avant[id], y = apres[id];
+    if (!x) { nouveaux.push(id); continue; }
+    if (!y) { perdus.push(id); continue; }
+    if ((x.statut ?? '') !== (y.statut ?? '')) statuts.push({ id, de: x.statut ?? '', a: y.statut ?? '' });
+    else if (JSON.stringify({ ...x, maj: 0 }) !== JSON.stringify({ ...y, maj: 0 })) autres++;
+  }
+  return { statuts, nouveaux, perdus, autres };
+}
+
+export function lireSauvegarde(texte: string): { choix: MesChoix; date: string | null; ajouts: Jeu[]; integre?: boolean | null } | null {
   let brut: unknown;
   try {
     brut = JSON.parse(texte.trim());
@@ -187,7 +237,8 @@ export function lireSauvegarde(texte: string): { choix: MesChoix; date: string |
   const choix = nettoyer(source);
   if (!Object.keys(choix).length) return null;
   const ajouts = Array.isArray(o.ajouts) ? (o.ajouts.map(nettoyerAjout).filter(Boolean) as Jeu[]) : [];
-  return { choix, date: typeof o.date === 'string' ? o.date : null, ajouts };
+  const integre = typeof o.empreinte === 'string' && o.choix ? empreinte(JSON.stringify(o.choix)) === o.empreinte : null;
+  return { choix, date: typeof o.date === 'string' ? o.date : null, ajouts, integre };
 }
 
 export function noterExport(s: Stockage, maintenant = new Date()) {

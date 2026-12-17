@@ -271,3 +271,104 @@ test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page 
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mes Non' }).click();
   await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
 });
+
+test('ancien accueil : « Nouveautés » en haut, nouveaux blocs remontés', async ({ page }) => {
+  const anciens = ['niveau', 'compteurs', 'swipe', 'jouer', 'encours', 'soldes', 'achat', 'reco', 'sorties', 'activite', 'franchises', 'decouvertes', 'sauvegarde', 'objectif', 'actus', 'prets'];
+  await page.evaluate((w) => localStorage.setItem('ta-liste-ps5:reglages', JSON.stringify({ theme: 'neon', widgets: w.map((id) => ({ id, visible: true })) })), anciens);
+  await page.reload();
+  await expect(page.locator('h2').first()).toHaveText(/Nouveautés/i);
+  const ordre = await page.locator('h2').allTextContents();
+  expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeLessThan(ordre.findIndex((t) => /soldes/i.test(t)));
+  await page.getByRole('button', { name: /Chercher en phrase/ }).click();
+  await expect(page.getByLabel('Rechercher partout')).toBeVisible();
+});
+
+/* ---------- v4 ---------- */
+
+const ouvrirJeu = async (page: Page, nom: string) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill(nom);
+  await page.getByTestId('resultat-recherche').filter({ hasText: nom }).first().click();
+  await expect(page.getByRole('dialog', { name: new RegExp(`Fiche de ${nom}`) })).toBeVisible();
+};
+
+test('carnet : session, « la prochaine fois », gardés après rechargement', async ({ page }) => {
+  await ouvrirJeu(page, 'Assassin’s Creed Odyssey'.replace('’', "'"));
+  const carnet = page.getByTestId('carnet');
+  await expect(carnet).toBeVisible();
+  await carnet.getByLabel('La prochaine fois').fill('Chapitre 4, aller à Athènes');
+  await carnet.getByRole('button', { name: '1 h' }).click();
+  await carnet.getByRole('button', { name: /Génial/ }).click();
+  await expect(page.getByText('Session notée')).toBeVisible();
+  await carnet.getByRole('button', { name: /Histoire/ }).click();
+  await carnet.getByLabel('Nouveau souvenir').fill('Fin du culte débloquée');
+  await carnet.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(carnet).toContainText('★ Fin du culte débloquée');
+  await page.reload();
+  await ouvrirJeu(page, "Assassin's Creed Odyssey");
+  await expect(page.getByTestId('carnet').getByLabel('La prochaine fois')).toHaveValue('Chapitre 4, aller à Athènes');
+  await expect(page.getByTestId('carnet')).toContainText('1 sessions');
+});
+
+test('fiche : avis d’achat expliqué sur un jeu du panier', async ({ page }) => {
+  await ouvrirJeu(page, 'Black Myth: Wukong');
+  await expect(page.getByTestId('verdict')).toContainText(/Mon avis : (Fonce|Attends|Passe|À voir)/);
+  await expect(page.getByTestId('verdict')).not.toContainText('%');
+});
+
+test('recherche en phrase et palette d’actions', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('ps5 pas commencés');
+  await expect(page.getByTestId('compris')).toContainText('PS5');
+  await expect(page.getByTestId('compris')).toContainText('pas commencés');
+  await expect(page.getByTestId('resultat-recherche').first()).toBeVisible();
+  await page.getByLabel('Rechercher partout').fill('battlefield 2042');
+  await expect(page.getByTestId('compris')).toHaveCount(0);
+  await page.getByLabel('Rechercher partout').fill('labo');
+  await page.getByTestId('action-recherche').first().click();
+  await expect(page.getByRole('heading', { name: 'Labo' })).toBeVisible();
+});
+
+test('Labo : les 5 analyses s’affichent', async ({ page }) => {
+  await page.goto('/#labo');
+  await expect(page.getByRole('heading', { name: 'Labo' })).toBeVisible();
+  await expect(page.getByTestId('conseil').first().or(page.getByText('Rien à signaler'))).toBeVisible();
+  await page.getByRole('tab', { name: 'Temps' }).click();
+  await expect(page.getByText('heures à jouer')).toBeVisible();
+  await page.getByRole('tab', { name: 'Argent' }).click();
+  await expect(page.getByText('coût net')).toBeVisible();
+  await page.getByRole('button', { name: /Lancer le défi/ }).click();
+  await expect(page.getByText(/jours depuis le/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Goûts' }).click();
+  await expect(page.getByRole('img', { name: /Tes genres/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Frise' }).click();
+  await expect(page.getByRole('heading', { name: 'Machine à remonter le temps' })).toBeVisible();
+  const telechargement = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Archive/ }).click();
+  expect((await telechargement).suggestedFilename()).toMatch(/^ma-collection-.*\.html$/);
+});
+
+test('Explorer et Ma collection (mur, musée 3D, finis)', async ({ page }) => {
+  await page.goto('/#explorer');
+  await expect(page.getByRole('heading', { name: 'Explorer' })).toBeVisible();
+  await page.getByRole('group', { name: 'Durée maximale' }).getByRole('button', { name: '≤ 20 h' }).click();
+  await page.getByLabel('Cacher les notes partout').check();
+  await expect(page.locator('html')).toHaveAttribute('data-sans-notes', 'oui');
+  await page.goto('/#mur');
+  await expect(page.getByTestId('mur')).toBeVisible();
+  await page.getByRole('tab', { name: /Musée/ }).click();
+  await expect(page.getByTestId('musee')).toBeVisible();
+  await page.getByRole('button', { name: 'Ouvrir' }).click();
+  await expect(page.getByRole('dialog', { name: /Fiche de/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la fiche' }).click();
+  await page.getByRole('tab', { name: /Finis/ }).click();
+  await expect(page.getByText(/Pas encore de jeu fini|Fini le|Date de fin/).first()).toBeVisible();
+});
+
+test('quel jeu jouer : humeur et jeux installés', async ({ page }) => {
+  await page.goto('/#jouer');
+  await page.getByRole('group', { name: 'Humeur' }).getByRole('button', { name: /Histoire/ }).click();
+  await expect(page.getByTestId('suggestion').first()).toBeVisible();
+  await page.getByLabel('Seulement les jeux installés').check();
+  await expect(page.getByTestId('suggestion')).toHaveCount(0);
+});

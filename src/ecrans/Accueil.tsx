@@ -7,6 +7,7 @@ import { actusPourMoi, compteurs, euros, franchises, gid, miensATrier, niveau, p
 import { CLE_OBJECTIF, jourLocal, lireJournal, lireJours, rappelExport, serie } from '../sauvegarde';
 import type { Jeu } from '../types';
 import type { Ecran } from '../App';
+import { argent, conseils, records, rythme, tempsPile, variete } from '../analyse';
 
 export function Rangee({ jeux, ouvrir, legende }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void; legende?: (j: Jeu) => ReactNode }) {
   return (
@@ -22,7 +23,25 @@ export function Rangee({ jeux, ouvrir, legende }: { jeux: Jeu[]; ouvrir: (j: Jeu
 }
 
 export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
-  const { ctx, xp, trophees, profil, catalogue, journalVersion, actus, annuler, nbAnnulables, notifier, choix } = useEtat();
+  const { ctx, xp, trophees, profil, catalogue, journalVersion, actus, annuler, nbAnnulables, notifier, choix, infoRawg } = useEtat();
+  const lesConseils = useMemo(() => conseils(ctx, infoRawg), [ctx, infoRawg]);
+  // « Le savais-tu ? » : une stat exacte de ta collection, qui change chaque jour
+  const savais = useMemo(() => {
+    const f: string[] = [];
+    const v = variete(ctx);
+    if (v.dominant) f.push(`${v.dominant.label} fait ${Math.round(v.dominant.part * 100)} % de tes jeux gardés.`);
+    for (const x of records(ctx, infoRawg)) f.push(`${x.titre} de ta collection : ${x.jeu.n} (${x.valeur}).`);
+    const t = tempsPile(ctx, infoRawg, 8);
+    if (t.total) f.push(`Il te faudrait ≈ ${t.total} h pour finir tous tes jeux pas finis.`);
+    const a = argent(ctx);
+    if (a.economies > 0) f.push(`Tu as économisé ${euros(a.economies)} en achetant sous les prix que tu avais vus.`);
+    if (a.dormant > 0) f.push(`${euros(a.dormant)} dorment dans des jeux pas commencés ou abandonnés.`);
+    const r = rythme(ctx);
+    if (r.saturation) f.push(`À ton rythme, tes jeux pas commencés seraient finis dans ${r.saturation} mois.`);
+    f.push(`${catalogue?.jeux?.length ?? 0} découvertes RAWG t’attendent dans le swipe.`);
+    const d = ctx.maintenant;
+    return f.length ? f[(d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % f.length] : null;
+  }, [ctx, infoRawg, catalogue]);
   const [objectif, setObjectif] = useState(() => Number(localStorage.getItem(CLE_OBJECTIF)) || 20);
   const [, rafraichir] = useState(0);
   const jours = useMemo(() => lireJours(localStorage), [journalVersion]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,7 +68,46 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
   const mesATrier = miensATrier(ctx);
   const decouvertes = c.trier - mesATrier;
 
+  const voir = (e: Ecran) => aller(e);
+  const NOUV: [string, string, () => void][] = [
+    ['🧪', 'Labo', () => voir('labo')],
+    ['🧭', 'Explorer', () => voir('explorer')],
+    ['🏛️', 'Musée 3D', () => voir('mur')],
+    ['🔍', 'Chercher en phrase', () => window.dispatchEvent(new Event('ouvrir-recherche'))],
+    ...((catalogue?.jeux?.length ?? 0) > 0 ? [['🃏', `${catalogue!.jeux.length.toLocaleString('fr-FR')} découvertes`, () => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); voir('swipe'); }] as [string, string, () => void]] : []),
+    ['🎲', 'Quel jeu jouer', () => voir('jouer')],
+    ['📰', 'Actus', () => voir('actus')],
+    ['👥', 'Avec un pote', () => voir('pote')],
+  ];
   const blocs: Record<Widget, ReactNode> = {
+    nouveautes: (
+      <Section titre="Nouveautés" className="accent" action={<button className="btn mini gris" onClick={() => maj({ widgets: r.widgets.map((w) => (w.id === 'nouveautes' ? { ...w, visible: false } : w)) })}>J’ai vu</button>}>
+        <div className="grille2" style={{ gap: 8 }}>
+          {NOUV.map(([i, t, f]) => (
+            <button key={t} className="btn gris" style={{ justifyContent: 'flex-start', textAlign: 'left', gap: 8 }} onClick={f}><span aria-hidden>{i}</span>{t}</button>
+          ))}
+        </div>
+        <p className="petit" style={{ margin: '8px 0 0' }}>Nouveau dans la fiche d’un jeu : 📓 le carnet (sessions, « la prochaine fois », souvenirs) et ton avis d’achat. Recherche : « ps5 coop sous 20 € ».</p>
+      </Section>
+    ),
+    conseil: lesConseils.length ? (
+      <Section titre="Conseil du jour" action={<button className="btn mini gris" onClick={() => aller('labo')}>Labo ›</button>}>
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile">
+          {lesConseils.slice(0, 3).map((x) => (
+            <li key={x.id} className="ligne entre cliquable" style={{ flexWrap: 'nowrap' }} onClick={() => aller('labo')}>
+              <span><span aria-hidden>{x.icone}</span> {x.titre}</span>
+              <span className="pastille">{x.jeux.length}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    ) : null,
+    savais: savais ? (
+      <div className="panneau plat ligne" style={{ flexWrap: 'nowrap' }} data-testid="savais">
+        <span aria-hidden style={{ fontSize: '1.4rem' }}>💡</span>
+        <span><b>Le savais-tu ?</b><div className="petit">{savais}</div></span>
+      </div>
+    ) : null,
     niveau: (
       <section className="panneau accent" aria-label="Ton niveau">
         <div className="ligne entre">
@@ -92,7 +150,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </button>
     ),
     encours: enCours.length ? (
-      <Section titre="En cours"><Rangee jeux={enCours} ouvrir={setFiche} /></Section>
+      <Section titre="En cours"><Rangee jeux={enCours} ouvrir={setFiche} legende={(j) => { const c = ctx.choix[gid(j.n)] ?? {}; return c.pause ? '⏸️ en pause' : c.reprise ? `↪ ${c.reprise}` : c.avance ? `${c.avance} %` : c.installe ? `installé ${c.installe.toUpperCase()}` : null; }} /></Section>
     ) : null,
     soldes: soldes ? (
       <Section titre="Soldes PS Store" className="alerte">

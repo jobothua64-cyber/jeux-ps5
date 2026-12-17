@@ -20,6 +20,9 @@ export const ACCENTS: { id: string; label: string; c: string; texte: string }[] 
 ];
 
 export const WIDGETS = [
+  { id: 'nouveautes', label: 'Nouveautés' },
+  { id: 'conseil', label: 'Conseil du jour' },
+  { id: 'savais', label: 'Le savais-tu ?' },
   { id: 'niveau', label: 'Niveau et trophée suivant' },
   { id: 'compteurs', label: 'Compteurs' },
   { id: 'swipe', label: 'Bouton Swipe' },
@@ -50,6 +53,10 @@ export interface Reglages {
   accent: string;
   /** Mode une main : fenêtres qui montent du bas, gros boutons en bas */
   uneMain: boolean;
+  /** Cacher les notes (presse, joueurs) pour choisir sans influence */
+  sansNotes: boolean;
+  /** Version du rangement de l'accueil (3 = nouveaux blocs remontés, 4 = Labo, Explorer, Mur) */
+  v?: number;
 }
 
 const CLE = 'ta-liste-ps5:reglages';
@@ -62,14 +69,34 @@ const DEFAUT: Reglages = {
   widgets: WIDGETS.map((w) => ({ id: w.id, visible: true })),
   accent: '',
   uneMain: false,
+  sansNotes: false,
+  v: 4,
 };
 
 function lire(): Reglages {
   try {
-    const r = { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE) || '{}') } as Reglages;
+    const brut = JSON.parse(localStorage.getItem(CLE) || 'null') as Partial<Reglages> | null;
+    if (!brut) return DEFAUT;
+    const r = { ...DEFAUT, ...brut, v: brut.v ?? 0 } as Reglages;
     // ajoute les nouveaux blocs qui n'existaient pas encore
     const connus = new Set(r.widgets.map((w) => w.id));
     r.widgets = [...r.widgets.filter((w) => WIDGETS.some((x) => x.id === w.id)), ...WIDGETS.filter((w) => !connus.has(w.id)).map((w) => ({ id: w.id, visible: true }))];
+    // Accueils rangés avant la v3 : les nouveaux blocs remontent juste sous « Lancer le swipe », « Nouveautés » tout en haut
+    if ((r.v ?? 0) < 3) {
+      const nouveaux = ['objectif', 'actus', 'decouvertes', 'prets', 'sauvegarde'];
+      const haut = r.widgets.filter((w) => w.id === 'nouveautes').map((w) => ({ ...w, visible: true }));
+      const reste = r.widgets.filter((w) => w.id !== 'nouveautes' && !nouveaux.includes(w.id));
+      const remontes = nouveaux.map((id) => r.widgets.find((w) => w.id === id)!).filter(Boolean).map((w) => ({ ...w, visible: true }));
+      const i = reste.findIndex((w) => w.id === 'jouer');
+      r.widgets = [...haut, ...reste.slice(0, i + 1), ...remontes, ...reste.slice(i + 1)];
+      r.v = 3;
+    }
+    // v4 : « Nouveautés » réaffiché en haut, suivi du conseil du jour
+    if ((r.v ?? 0) < 4) {
+      const haut = ['nouveautes', 'conseil'].map((id) => ({ id: id as Widget, visible: true }));
+      r.widgets = [...haut, ...r.widgets.filter((w) => !['nouveautes', 'conseil'].includes(w.id))];
+      r.v = 4;
+    }
     return r;
   } catch {
     return DEFAUT;
@@ -108,12 +135,13 @@ export function FournisseurReglages({ children }: { children: ReactNode }) {
     el.dataset.anim = r.animations;
     el.dataset.densite = r.densite;
     el.dataset.uneMain = r.uneMain ? 'oui' : 'non';
+    el.dataset.sansNotes = r.sansNotes ? 'oui' : 'non';
     const a = ACCENTS.find((x) => x.id === r.accent);
     if (a?.c) { el.style.setProperty('--accent', a.c); el.style.setProperty('--accent-texte', a.texte); }
     else { el.style.removeProperty('--accent'); el.style.removeProperty('--accent-texte'); }
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', getComputedStyle(el).getPropertyValue('--fond').trim() || '#101218');
-  }, [themeActif, r.texte, r.animations, r.densite, r.uneMain, r.accent]);
+  }, [themeActif, r.texte, r.animations, r.densite, r.uneMain, r.accent, r.sansNotes]);
   const maj = (p: Partial<Reglages>) => setR((v) => ({ ...v, ...p }));
   return <C.Provider value={{ r, maj, themeActif }}>{children}</C.Provider>;
 }

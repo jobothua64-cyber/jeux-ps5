@@ -7,7 +7,8 @@ import type { Choix, Jeu } from './types';
 const nombre = (t: string) => { const n = parseFloat(t.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
 
 /** Petite courbe des prix que tu as tapés. */
-export function CourbePrix({ points }: { points: [string, number][] }) {
+export function CourbePrix({ points, titre = 'Prix que tu as vus', unite = '€' }: { points: [string, number][]; titre?: string; unite?: '€' | '%' }) {
+  const f = (v: number) => (unite === '%' ? `${v} %` : euros(v));
   if (points.length < 2) return null;
   const p = points.map(([, v]) => v);
   const min = Math.min(...p);
@@ -15,8 +16,8 @@ export function CourbePrix({ points }: { points: [string, number][] }) {
   const pts = p.map((v, i) => `${(i / (p.length - 1)) * 100},${max === min ? 50 : 90 - ((v - min) / (max - min)) * 80}`).join(' ');
   return (
     <div className="panneau plat pile" style={{ gap: 4 }}>
-      <div className="ligne entre petit"><span>Prix que tu as vus</span><span>min <b className="mono">{euros(min)}</b> · max <b className="mono">{euros(max)}</b></span></div>
-      <svg className="courbe" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Évolution du prix : ${p.map((v) => euros(v)).join(', ')}`}><polyline points={pts} /></svg>
+      <div className="ligne entre petit"><span>{titre}</span><span>min <b className="mono">{f(min)}</b> · max <b className="mono">{f(max)}</b></span></div>
+      <svg className="courbe" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${titre} : ${p.map(f).join(', ')}`}><polyline points={pts} /></svg>
       <div className="ligne entre petit"><span>{new Date(points[0][0]).toLocaleDateString('fr-FR')}</span><span>{new Date(points[points.length - 1][0]).toLocaleDateString('fr-FR')}</span></div>
     </div>
   );
@@ -179,5 +180,56 @@ export async function imageFiche(jeu: Jeu, image: string | null | undefined, niv
   if (perso) { g.fillStyle = '#ffd166'; g.font = '700 48px system-ui, sans-serif'; g.fillText(`Ma note : ${perso}/10`, 60, y + 90); }
   g.fillStyle = '#8b90a3'; g.font = '500 32px system-ui, sans-serif';
   g.fillText('Ta liste PS5', 60, H - 50);
+  return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
+}
+
+/** Carte joueur à partager : titre, rang, chiffres et 4 jaquettes. */
+export async function imageCarteJoueur(d: { titre: string; rang: string; stats: [number, string][]; images: (string | null)[] }): Promise<Blob | null> {
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  const fond = g.createLinearGradient(0, 0, W, H);
+  fond.addColorStop(0, '#2b1f5c'); fond.addColorStop(1, '#0b0d12');
+  g.fillStyle = fond; g.fillRect(0, 0, W, H);
+  // 4 jaquettes en haut
+  const lw = (W - 60 * 2 - 30 * 3) / 4;
+  for (let i = 0; i < 4; i++) {
+    const x = 60 + i * (lw + 30), y = 90, h = lw * 1.33;
+    g.fillStyle = `hsl(${(i * 70 + 250) % 360},45%,25%)`;
+    g.fillRect(x, y, lw, h);
+    const u = d.images[i];
+    if (!u) continue;
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = u;
+      await img.decode();
+      const r = Math.max(lw / img.width, h / img.height);
+      g.save(); g.beginPath(); g.rect(x, y, lw, h); g.clip();
+      g.drawImage(img, x + (lw - img.width * r) / 2, y + (h - img.height * r) / 2, img.width * r, img.height * r);
+      g.restore();
+      cv.toDataURL();
+    } catch {
+      g.fillStyle = `hsl(${(i * 70 + 250) % 360},45%,25%)`; g.fillRect(x, y, lw, h);
+    }
+  }
+  g.fillStyle = '#ffffff';
+  g.font = '700 70px system-ui, sans-serif';
+  g.fillText('Ma carte joueur', 60, 640);
+  g.font = '600 46px system-ui, sans-serif';
+  g.fillStyle = '#ffd166';
+  g.fillText(d.titre.slice(0, 38), 60, 720);
+  g.fillStyle = '#c8cbe0';
+  g.font = '500 40px system-ui, sans-serif';
+  g.fillText(d.rang, 60, 790);
+  d.stats.forEach(([n, l], i) => {
+    const x = 60 + i * 330;
+    g.fillStyle = '#ffffff'; g.font = '700 110px system-ui, sans-serif'; g.fillText(String(n), x, 1000);
+    g.fillStyle = '#8b90a3'; g.font = '500 40px system-ui, sans-serif'; g.fillText(l, x, 1060);
+  });
+  g.fillStyle = '#8b90a3'; g.font = '500 32px system-ui, sans-serif';
+  g.fillText('Ta liste PS5 · jaquettes RAWG', 60, H - 50);
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }

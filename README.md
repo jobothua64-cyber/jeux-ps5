@@ -116,7 +116,7 @@ Il n'y a pas de synchro automatique : il faudrait un serveur et un compte.
 - Découvertes (`public/catalogue.json`) : RAWG, règle **Metacritic ≥ 50, ou note des joueurs ≥ 2,5/5 avec au moins 20 votes**.
   Récupérées par GitHub Actions une fois par semaine (cache), jamais depuis l'appli.
 
-Le détail des 40 ajouts v3 et de ce qui est impossible est dans `docs/FONCTIONS_v3_2026-12-17.md`.
+Le détail des ajouts (v3, v4 et le tri des idées ChatGPT) et de ce qui est impossible est dans `docs/FONCTIONS_v4_2026-12-17.md`.
 Le détail (ce qui marche, ce qui est impossible et pourquoi, décisions, schéma des données) est dans [`docs/`](docs/).
 
 ## Pour l'aide technique

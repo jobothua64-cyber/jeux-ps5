@@ -3,7 +3,11 @@ import { useEtat } from '../etat';
 import { ACCENTS, THEMES, useReglages } from '../reglages';
 import { Barres, CreditRawg, exporterSauvegarde, Section, telecharger, useCopier } from '../composants';
 import { bilanAnnee, defis, estDecouverte, estPossede, euros, gid, niveau, pourcent, profilJoueur, rang, statutDe, texteBilan, texteClaude, texteCSV, texteJeVeux, XP_PAR_NIVEAU } from '../logique';
-import { creerSauvegarde, lireCopies, lireJours, lireSauvegarde, noterExport, rappelExport } from '../sauvegarde';
+import { creerSauvegarde, diffChoix, lireCopies, lireJours, lireSauvegarde, noterExport, rappelExport } from '../sauvegarde';
+import { imageCarteJoueur } from '../fiche-extras';
+import { STATUTS } from '../logique';
+
+const STATUTS_LIB = (s: string) => (s ? STATUTS[s as keyof typeof STATUTS]?.label ?? s : 'sans statut');
 import type { Jeu, MesChoix } from '../types';
 import { Diagnostic } from './Diagnostic';
 
@@ -15,7 +19,7 @@ export function ProfilEcran() {
   const { copier, modal } = useCopier();
   const [diag, setDiag] = useState(false);
   const [texteRestaure, setTexteRestaure] = useState('');
-  const [apercu, setApercu] = useState<{ choix: MesChoix; date: string | null; ajouts: Jeu[] } | null>(null);
+  const [apercu, setApercu] = useState<{ choix: MesChoix; date: string | null; ajouts: Jeu[]; integre?: boolean | null } | null>(null);
   const [erreur, setErreur] = useState('');
   const fichier = useRef<HTMLInputElement>(null);
   const [, forcer] = useState(0);
@@ -47,6 +51,17 @@ export function ProfilEcran() {
       setHorsLigne(`${ok} / ${urls.length} jaquettes…`);
     }
     setHorsLigne(`${ok} jaquettes gardées sur cet appareil.`);
+  };
+  const partagerCarte = async () => {
+    const tops = ctx.donnees.jeux.filter((j) => estPossede(statutDe(ctx, j))).sort((x, y) => (ctx.choix[gid(y.n)]?.perso ?? 0) - (ctx.choix[gid(x.n)]?.perso ?? 0) || y.t - x.t).slice(0, 4);
+    const b = await imageCarteJoueur({ titre: pj.titre, rang: `${rang(niv)} · niveau ${niv}`, stats: [[p.possedes, 'à toi'], [p.fini, 'finis'], [p.veux, 'envies']], images: tops.map((j) => infoRawg(j)?.image ?? null) }).catch(() => null);
+    if (!b) { notifier('Carte joueur', 'Impossible de dessiner l’image sur cet appareil.'); return; }
+    const f = new File([b], 'ma-carte-joueur.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [f] })) { navigator.share({ files: [f], title: 'Ma carte joueur' }).catch(() => {}); return; }
+    const u = URL.createObjectURL(b);
+    const lien = document.createElement('a');
+    lien.href = u; lien.download = 'ma-carte-joueur.png'; lien.click();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
   };
   const preparer = (texte: string) => {
     const res = lireSauvegarde(texte);
@@ -89,6 +104,12 @@ export function ProfilEcran() {
         <div style={{ marginTop: 10 }} data-testid="profil-joueur"><b>{pj.titre}</b><div className="petit">{pj.detail}</div></div>
       </section>
 
+      <div className="grille3 large" style={{ gap: 8 }}>
+        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'labo'; }}><span aria-hidden>🧪</span><b>Labo</b><span className="petit">Conseils, temps, argent, goûts</span></button>
+        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'mur'; }}><span aria-hidden>🏛️</span><b>Ma collection</b><span className="petit">Mur, musée 3D, finis</span></button>
+        <button className="panneau cliquable pile tuile" onClick={partagerCarte}><span aria-hidden>🪪</span><b>Ma carte joueur</b><span className="petit">Image à partager</span></button>
+      </div>
+
       <Section titre="Apparence">
         <div className="pile">
           <div className="choix-theme" role="group" aria-label="Style">
@@ -124,6 +145,10 @@ export function ProfilEcran() {
           <label className="interrupteur">
             <span>Mode une main<div className="petit">Recherche et filtres en bas de l’écran, plus gros boutons</div></span>
             <input type="checkbox" checked={r.uneMain} onChange={(e) => maj({ uneMain: e.target.checked })} />
+          </label>
+          <label className="interrupteur">
+            <span>Choisir sans influence<div className="petit">Cache les notes de la presse et des joueurs</div></span>
+            <input type="checkbox" checked={r.sansNotes} onChange={(e) => maj({ sansNotes: e.target.checked })} />
           </label>
         </div>
       </Section>
@@ -258,6 +283,19 @@ export function ProfilEcran() {
               <b>Aperçu</b>
               <span>Sauvegarde : {compte(apercu.choix)}{apercu.date ? ` · du ${new Date(apercu.date).toLocaleDateString('fr-FR')}` : ''}.</span>
               {(() => { const inconnus = Object.keys(apercu.choix).filter((k) => !ids.has(k)).length; return inconnus ? <span className="petit">{inconnus} choix concernent des jeux absents ici (découvertes pas encore chargées) : ils sont gardés.</span> : null; })()}
+              {apercu.integre === true && <span className="petit" style={{ color: 'var(--oui)' }}>✓ Sauvegarde intacte (empreinte vérifiée)</span>}
+              {apercu.integre === false && <span className="petit" style={{ color: 'var(--alerte)' }}>⚠ L’empreinte ne correspond pas : le fichier a été modifié ou abîmé. Vérifie avant de restaurer.</span>}
+              {(() => {
+                const d = diffChoix(choix, apercu.choix);
+                const nom = (id: string) => ctx.donnees.jeux.find((j) => gid(j.n) === id)?.n ?? id;
+                return (
+                  <div className="pile petit" style={{ gap: 2 }} data-testid="diff-sauvegarde">
+                    <span><b>{d.statuts.length}</b> statut(s) changent · <b>{d.nouveaux.length}</b> jeu(x) en plus · <b>{d.perdus.length}</b> en moins · {d.autres} autre(s) détail(s)</span>
+                    {d.statuts.slice(0, 6).map((x) => <span key={x.id}>{nom(x.id)} : {STATUTS_LIB(x.de)} → {STATUTS_LIB(x.a)}</span>)}
+                    {d.perdus.length > 0 && <span style={{ color: 'var(--alerte)' }}>Perdus si tu restaures : {d.perdus.slice(0, 5).map(nom).join(', ')}{d.perdus.length > 5 ? '…' : ''}</span>}
+                  </div>
+                );
+              })()}
               <span className="petit">Maintenant : {compte(choix)}. Tes choix actuels seront remplacés.</span>
               <div className="grille2">
                 <button className="btn gris" onClick={() => setApercu(null)}>Annuler</button>
