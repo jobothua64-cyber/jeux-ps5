@@ -4,7 +4,7 @@ import type { Donnees, MesChoix } from '../src/types';
 import * as L from '../src/logique';
 import * as S from '../src/sauvegarde';
 // @ts-expect-error script Node sans types
-import { categorie, index, jeuxCites, lireFlux } from '../scripts/actus.mjs';
+import { autreConsole, categorie, index, jeuxCites, lireFlux } from '../scripts/actus.mjs';
 
 const d = brut as unknown as Donnees;
 const MAINT = new Date('2026-12-16T20:00:00Z');
@@ -110,6 +110,10 @@ describe('calendrier, santé, actus', () => {
     const idx = index(d.jeux);
     expect(jeuxCites('God of War : la suite annoncée', idx)).toContain('God of War');
     expect(jeuxCites('Un nouveau jeu de controle parental', idx)).toEqual([]);
+    expect(jeuxCites('The Tomb Raider & Soul Reaver Remastered Bundle', idx)).toEqual([]);
+    expect(autreConsole('Harvest Moon sur Nintendo Switch 2')).toBe(true);
+    expect(autreConsole('Planet of Lana 2 sur PS5')).toBe(false);
+    expect(autreConsole('BioShock sur Xbox One, PS4 & PC')).toBe(false);
   });
   it('actus : tes Je veux comptent le plus', () => {
     const veux = d.jeux.find((j) => L.statutDe(ctx(), j) === 'veux')!;
