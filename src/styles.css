@@ -507,3 +507,10 @@ body { background: transparent; }
 /* Tuiles de la liste et du mur : même relief que les étagères */
 .tuile .jaquette { transition: transform 0.18s ease; }
 .tuile:hover .jaquette, .tuile:focus-visible .jaquette { transform: scale(1.03); }
+/* PC : une colonne ne doit jamais s'élargir à cause d'une rangée qui défile (sinon l'accueil déborde à droite) */
+@media (min-width: 900px) {
+  .ecran.colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ecran.colonnes > * { min-width: 0; }
+  .raccourcis { flex-wrap: wrap; justify-content: flex-start; gap: 10px 4px; overflow: visible; }
+}
+@media (min-width: 1400px) { .appli.large-ecran .ecran.colonnes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

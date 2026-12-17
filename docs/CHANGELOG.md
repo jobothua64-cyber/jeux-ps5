@@ -13,6 +13,7 @@
 - Le fond dérive très lentement et apparaît en fondu (coupé avec « moins d'animations »).
 - Swipe : la couleur de l'appli suit la jaquette de chaque carte.
 - Fiche d'un jeu : grande bannière floutée de sa jaquette, titre plus grand, couleur du jeu.
+- PC : l’accueil ne déborde plus à droite (rangées qui défilent), raccourcis sur 2 lignes.
 - Couleur de chaque jaquette calculée à la publication (GitHub Actions, image 80 px, gardée en cache) :
   marche même si le navigateur ne peut pas lire l'image. Sans module ou sans réseau, étape sautée, le site se publie.
 
