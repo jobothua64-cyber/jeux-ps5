@@ -19,6 +19,10 @@ Statut : **fait** (testé) · **partiel** · **impossible** (raison en une ligne
 | Accueil | Blocs à choisir et ranger ; soldes, prochain achat, pour toi (avec raisons), en cours, sorties à venir, activité | captures |
 | Outils | « Quel jeu jouer » (temps, avec qui, envie), séries regroupées, recommandations expliquées | tests « outils » |
 | Export | Sauvegarde fichier / texte, export tableur CSV (Excel), texte pour Claude | e2e « sauvegarde » |
+| Correction | Genre et niveau corrigeables dans la fiche (« Corriger le genre ou le niveau »), gardés dans ta sauvegarde, marqués ✎ | test « corrections », e2e « découvertes » |
+| Accueil | Bloc « Découvertes » : nombre ajouté, à trier, Je veux, date de mise à jour RAWG, bouton « Swiper les découvertes » | e2e « découvertes » |
+| Swipe | Filtres « Très bons seulement » et « Sur PS5 » ; les découvertes montrent genres, durée et âge RAWG à la place d'un texte | test « filtres » |
+| Panier | Heures de jeu totales (≈, durée moyenne RAWG) et prix par heure sur chaque jeu | test « prix par heure » |
 | Gamification | XP, niveaux, 14 trophées + platine | test « trophées » |
 
 ## Impossible (et pourquoi)
@@ -37,5 +41,5 @@ Statut : **fait** (testé) · **partiel** · **impossible** (raison en une ligne
 | Fonction | Limite |
 |---|---|
 | Découvertes | Arrivent après la 1re publication avec la clé RAWG (cache d'une semaine). Sans clé : la liste reste vide, le site marche. |
-| Genre / modes des découvertes | Déduits des étiquettes RAWG : approché, à corriger à la main si besoin. |
+| Genre / modes des découvertes | Déduits des étiquettes RAWG : approché. Genre et niveau corrigeables dans la fiche ; les modes (solo, coop) non. |
 | Séries | Regroupées par les 2 premiers mots du nom : « EA Sports WRC » et « EA Sports FC » vont ensemble. |

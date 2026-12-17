@@ -104,7 +104,7 @@ export const MODES_PIOCHE: { id: ModePioche; label: string }[] = [
   { id: 'plustard', label: 'Mis de côté' },
 ];
 
-export interface FiltresPioche { genre?: string; sansPlus?: boolean; depuis2020?: boolean; jeu?: 'solo' | 'coop' | '' }
+export interface FiltresPioche { genre?: string; sansPlus?: boolean; depuis2020?: boolean; jeu?: 'solo' | 'coop' | ''; top?: boolean; ps5?: boolean }
 
 export function compareNom(x: string, y: string) {
   return x.localeCompare(y, 'fr', { sensitivity: 'base' });
@@ -132,7 +132,29 @@ export function filtreOk(j: Jeu, f: FiltresPioche = {}) {
   if (f.depuis2020 && j.y < 2020) return false;
   if (f.jeu === 'solo' && !j.m.includes('s')) return false;
   if (f.jeu === 'coop' && !/[lc]/.test(j.m)) return false;
+  if (f.top && j.t < 2) return false;
+  if (f.ps5 && !j.p.includes('PS5')) return false;
   return true;
+}
+
+/** Applique tes corrections de genre et de niveau (faites dans la fiche). */
+export function appliquerCorrections(d: Donnees, choix: MesChoix): Donnees {
+  const corr = Object.entries(choix).filter(([, c]) => c.corr && (c.corr.g || c.corr.t != null));
+  if (!corr.length) return d;
+  const m = new Map(corr.map(([id, c]) => [id, c.corr!]));
+  return {
+    ...d,
+    jeux: d.jeux.map((j) => {
+      const c = m.get(gid(j.n));
+      if (!c) return j;
+      return { ...j, g: c.g && d.genres[c.g] ? c.g : j.g, t: c.t != null && d.niveaux[String(c.t)] ? c.t : j.t, corr: true };
+    }),
+  };
+}
+
+/** Heures de jeu (durée moyenne RAWG) et prix par heure. */
+export function prixParHeure(prix: number | null, heures: number | null | undefined): number | null {
+  return prix != null && heures && heures > 0 ? Math.round((prix / heures) * 100) / 100 : null;
 }
 
 /** Jeu encore à trier : sans statut et pas à toi. */

@@ -157,3 +157,22 @@ test('sur ordinateur : rail de navigation à gauche', async ({ page }) => {
   expect(b.width).toBeLessThan(140);
   expect(b.height).toBeGreaterThan(600);
 });
+
+test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ page }) => {
+  const jeu = (n: string, mc: number) => ({ n, y: 2024, p: 'PS5', g: 'aventure', m: 's', t: 2, d: '', src: 'rawg', rawg: { slug: n.toLowerCase().replace(/ /g, '-'), image: null, captures: [], metacritic: mc, released: '2024-01-01', note: null, votes: 0, duree: 20, age: null, genres: ['Action'] } });
+  await page.route('**/catalogue.json', (r) => r.fulfill({ json: { genere: '2026-12-16T10:00:00Z', message: 'ok', regle: 'Metacritic ≥ 50', jeux: [jeu('Zeta Test Quest', 80), jeu('Alpha Test Saga', 70)], aVenir: [] } }));
+  await page.reload();
+  const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'Découvertes' }) });
+  await expect(bloc).toContainText('2ajoutés');
+  await bloc.getByRole('button', { name: 'Swiper les découvertes' }).click();
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const carte = page.getByTestId('carte-swipe');
+  await expect(carte).toHaveAttribute('aria-label', 'Zeta Test Quest');
+  await expect(carte).toContainText('auto');
+  await expect(carte).toContainText('≈ 20 h de jeu');
+  await carte.click();
+  await page.getByText('Corriger le genre ou le niveau').click();
+  await page.getByLabel('Niveau corrigé').selectOption('3');
+  await expect(page.getByRole('dialog', { name: 'Fiche de Zeta Test Quest' })).toContainText('Incontournable ✎');
+});

@@ -243,6 +243,27 @@ describe('profil', () => {
   });
 });
 
+describe('corrections et filtres', () => {
+  it('ta correction de genre et de niveau prime, valeurs fausses ignorées', () => {
+    const j = jeu('Starfield');
+    const id = L.gid(j.n);
+    const dd = L.appliquerCorrections(d, { ...d.mesChoix, [id]: { statut: null, corr: { g: 'horreur', t: 0 } } });
+    const jc = dd.jeux.find((x) => x.n === j.n)!;
+    expect(jc).toMatchObject({ g: 'horreur', t: 0, corr: true });
+    expect(L.appliquerCorrections(d, { [id]: { corr: { g: 'nimporte', t: 9 } } }).jeux.find((x) => x.n === j.n)).toMatchObject({ g: j.g, t: j.t });
+    expect(L.appliquerCorrections(d, d.mesChoix)).toBe(d);
+  });
+  it('filtres « très bons » et « sur PS5 »', () => {
+    expect(L.pioche(ctx(), 'tout', { top: true }).every((j) => j.t >= 2)).toBe(true);
+    expect(L.pioche(ctx(), 'tout', { ps5: true }).every((j) => j.p.includes('PS5'))).toBe(true);
+  });
+  it('prix par heure', () => {
+    expect(L.prixParHeure(30, 12)).toBe(2.5);
+    expect(L.prixParHeure(null, 12)).toBeNull();
+    expect(L.prixParHeure(30, 0)).toBeNull();
+  });
+});
+
 describe('outils', () => {
   it('quel jeu jouer : seulement tes jeux à toi, en cours d’abord', () => {
     const gow = jeu('God of War');
@@ -275,10 +296,12 @@ describe('outils', () => {
 describe('sauvegarde', () => {
   it('garde les nouveaux champs et refuse les valeurs fausses', async () => {
     const { nettoyer } = await import('../src/sauvegarde');
-    const r = nettoyer({ a: { statut: 'encours', prio: 1, cible: 20, perso: 8, tags: ['Avec Paul'], support: 'physique' }, b: { statut: 'nimporte', prix: -3 }, c: { statut: 'prete' } });
+    const r = nettoyer({ d: { corr: { g: 'tir', t: 2 } }, e: { corr: { g: 'X<script>', t: 7 } }, a: { statut: 'encours', prio: 1, cible: 20, perso: 8, tags: ['Avec Paul'], support: 'physique' }, b: { statut: 'nimporte', prix: -3 }, c: { statut: 'prete' } });
     expect(r.a).toMatchObject({ statut: 'encours', prio: 1, cible: 20, perso: 8, tags: ['Avec Paul'], support: 'physique' });
     expect(r.b).toBeUndefined();
     expect(r.c.statut).toBe('prete');
+    expect(r.d.corr).toEqual({ g: 'tir', t: 2 });
+    expect(r.e).toBeUndefined();
   });
   it('importe le fichier seulement au premier lancement', () => {
     const s = memoire();

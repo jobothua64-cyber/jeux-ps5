@@ -12,7 +12,7 @@
 ## Données gardées sur l'appareil (localStorage)
 | Clé `ta-liste-ps5:…` | Contenu |
 |---|---|
-| `choix` | Par jeu (gid) : statut, prix, priorité 1-3, prix cible, note perso 1-10, support, étiquettes, note, dates début/fin/modif, prix vus |
+| `choix` | Par jeu (gid) : statut, prix, priorité 1-3, prix cible, note perso 1-10, support, étiquettes, note, dates début/fin/modif, prix vus, correction genre/niveau (`corr`) |
 | `reglages` | Style, jour/nuit, texte, animations, espacement, blocs de l'accueil |
 | `reglages-liste`, `swipe` | Onglet, vue, filtres, tri ; catégorie et filtres du swipe |
 | `journal` | 200 dernières actions |
@@ -21,5 +21,5 @@
 `gid` = nom sans accents, minuscules, tirets. **Ne renomme jamais un jeu** : ton choix serait perdu.
 
 ## Tests
-- `npm test` : 48 tests des règles (pioche, panier, budget exact, trophées, outils, catalogue, sauvegarde).
-- `npm run e2e` : 11 tests dans un navigateur (téléphone 390 × 844 et PC 1366 px), zéro erreur console exigée.
+- `npm test` : 51 tests des règles (pioche, panier, budget exact, trophées, outils, corrections, catalogue, sauvegarde).
+- `npm run e2e` : 12 tests dans un navigateur (téléphone 390 × 844 et PC 1366 px), zéro erreur console exigée.

@@ -39,6 +39,8 @@ export interface Jeu {
   /** 'rawg' = découverte ajoutée automatiquement (niveau déduit de la note). Absent = ta liste. */
   src?: 'rawg';
   rawg?: InfoRawg;
+  /** Genre ou niveau corrigé par toi dans l'appli */
+  corr?: boolean;
 }
 
 export interface LignePanier {
@@ -82,6 +84,8 @@ export interface Choix {
   maj?: string | null;
   /** Historique des prix tapés : [date ISO, prix] */
   prixVus?: [string, number][];
+  /** Ta correction du genre ou du niveau (prime sur le fichier et sur RAWG) */
+  corr?: { g?: string; t?: number };
 }
 
 export type MesChoix = Record<string, Choix>;

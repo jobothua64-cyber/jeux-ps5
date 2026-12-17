@@ -44,6 +44,12 @@ export function nettoyer(brut: unknown): MesChoix {
       const h = o.prixVus.filter((x) => Array.isArray(x) && date(x[0]) && nombre(x[1]) != null).slice(-20) as [string, number][];
       if (h.length) v.prixVus = h;
     }
+    if (o.corr && typeof o.corr === 'object') {
+      const k: NonNullable<Choix['corr']> = {};
+      if (typeof o.corr.g === 'string' && /^[a-z]{2,20}$/.test(o.corr.g)) k.g = o.corr.g;
+      if (typeof o.corr.t === 'number' && Number.isInteger(o.corr.t) && o.corr.t >= -2 && o.corr.t <= 3) k.t = o.corr.t;
+      if (k.g || k.t != null) v.corr = k;
+    }
     const utile = st || v.prix != null || Object.keys(v).length > 2;
     if (utile) r[id] = v;
   }

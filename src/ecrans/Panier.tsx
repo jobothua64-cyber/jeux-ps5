@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import { useEtat } from '../etat';
 import { Rangee } from './Accueil';
 import { EtatVide, Fiche, Jaquette, NiveauPastille, Section, useCopier } from '../composants';
-import { budget, BUDGET_MAX, euros, panier, prixDe, SOURCES_BUDGET, texteJeVeux, veuxEnSoldes, type SourceBudget, type TriPanier } from '../logique';
+import { budget, BUDGET_MAX, euros, prixParHeure, panier, prixDe, SOURCES_BUDGET, texteJeVeux, veuxEnSoldes, type SourceBudget, type TriPanier } from '../logique';
 import type { Jeu } from '../types';
 
 const PRIO = { 1: 'Vite', 2: 'Normal', 3: 'Un jour' } as const;
 
 /** Panier = tes « Je veux » (décision du 16/12/2026). L'ancien panier Amazon est passé dans le swipe. */
 export function Panier() {
-  const { ctx, modifierChoix } = useEtat();
+  const { ctx, modifierChoix, infoRawg } = useEtat();
   const { copier, modal } = useCopier();
   const [tri, setTri] = useState<TriPanier>('prix');
   const lignes = useMemo(() => panier(ctx, tri), [ctx, tri]);
@@ -22,6 +22,8 @@ export function Panier() {
   const total = Math.round(connus.reduce((s, l) => s + (l.prix ?? 0), 0) * 100) / 100;
   const bonsPlans = lignes.filter((l) => l.sousCible);
   const soldes = veuxEnSoldes(ctx);
+  // Durée moyenne RAWG des jeux du panier (quand elle est connue)
+  const heures = lignes.reduce((h, l) => h + (infoRawg(l.jeu)?.duree ?? 0), 0);
 
   const swiperPanier = () => {
     localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'panier', f: {} }));
@@ -39,7 +41,7 @@ export function Panier() {
       </div>
 
       <div className="large grille3">
-        <div className="panneau compteur rose"><b>{lignes.length}</b><span>jeux</span></div>
+        <div className="panneau compteur rose"><b>{lignes.length}</b><span>jeux{heures > 0 ? ` · ≈ ${heures} h` : ''}</span></div>
         <div className="panneau compteur cyan"><b style={{ fontSize: '1.15rem' }}>{euros(total)}</b><span>{connus.length} prix connus</span></div>
         <div className="panneau compteur jaune"><b>{bonsPlans.length + soldes.length}</b><span>bons plans</span></div>
       </div>
@@ -90,6 +92,7 @@ export function Panier() {
                     <div className="prix-principal">{euros(l.prix)}</div>
                     {p && <div className="petit">{p.libelle}</div>}
                     {l.cible != null && <div className="petit">cible {euros(l.cible)}</div>}
+                    {prixParHeure(l.prix, infoRawg(l.jeu)?.duree) != null && <div className="petit mono" title="Prix divisé par la durée moyenne RAWG">{euros(prixParHeure(l.prix, infoRawg(l.jeu)?.duree))}/h</div>}
                   </div>
                 </div>
               );

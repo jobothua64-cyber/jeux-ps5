@@ -17,6 +17,7 @@ export const WIDGETS = [
   { id: 'soldes', label: 'Soldes et alertes de prix' },
   { id: 'achat', label: 'Prochain achat' },
   { id: 'reco', label: 'Pour toi' },
+  { id: 'decouvertes', label: 'Découvertes RAWG' },
   { id: 'sorties', label: 'Sorties à venir' },
   { id: 'activite', label: 'Activité récente' },
   { id: 'franchises', label: 'Mes séries' },

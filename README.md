@@ -17,6 +17,7 @@ Elle s'installe sur l'écran d'accueil de ton iPhone, marche sur PC et même san
 - **Panier = tes « Je veux »** : ce que tu veux va au panier ; l'ex-panier Amazon passe d'abord dans le swipe.
 - **Statuts** : Je veux, Non, Plus tard, Je l'ai, En cours, Fini, Abandonné, À rejouer, À vendre, Prêté.
 - Les découvertes ont un niveau **déduit de la note** (marqué « auto ») et aucun texte inventé.
+- **Un genre ou un niveau faux ?** Ouvre la fiche du jeu → *Corriger le genre ou le niveau*. C'est gardé dans ta sauvegarde (marqué ✎).
 
 Adresse du site : **https://jobothua64-cyber.github.io/jeux-ps5/**
 

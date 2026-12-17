@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
-import { gid, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import { appliquerCorrections, gid, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
 import { ajouterJournal, chargerChoix, enregistrerChoix, noterTrophees, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -83,7 +83,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   }, []);
 
   const nettoie = (c: Choix) => {
-    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length;
+    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length || c.corr;
     return garde ? c : null;
   };
 
@@ -133,7 +133,10 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   }, []);
   const fermerToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  const ctx = useMemo<Contexte>(() => ({ donnees, choix, maintenant }), [donnees, choix, maintenant]);
+  // Tes corrections de genre / niveau : recalculées seulement quand elles changent.
+  const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
+  const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant }), [donneesCorrigees, choix, maintenant]);
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
   const x = useMemo(() => xp(ctx), [ctx]);

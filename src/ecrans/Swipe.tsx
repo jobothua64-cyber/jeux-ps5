@@ -44,6 +44,11 @@ export function Swipe() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nbJeux]);
 
+  // La catégorie choisie reste visible dans la rangée de puces
+  useEffect(() => {
+    document.querySelector('[aria-label="Catégories du swipe"] [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [mode]);
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-220, 220], [-12, 12]);
@@ -124,11 +129,10 @@ export function Swipe() {
       <div className="fond-flou" style={{ backgroundImage: image ? `url("${image}")` : jeu ? fondSecours(jeu.n) : undefined }} aria-hidden />
 
       <div className="panneau bandeau" aria-live="polite">
-        <span><span className="mono">Niv. {niveau(xp)}</span> · <span className="mono">{xp}</span> XP · oui <span className="mono">{pourcent(profil.taux)}</span></span>
-        <span>
-          Cette session : <span className="mono">{session.oui}</span> oui · <span className="mono">{session.non}</span> non
-          {combo >= 3 && <span className="combo"> · Combo ×{combo}</span>}
-        </span>
+        {combo >= 3
+          ? <span className="combo">Combo ×{combo}</span>
+          : <span><span className="mono">Niv. {niveau(xp)}</span> · oui <span className="mono">{pourcent(profil.taux)}</span></span>}
+        <span>Cette session : <span className="mono">{session.oui}</span> oui · <span className="mono">{session.non}</span> non</span>
       </div>
 
       <div className="puces" style={{ marginTop: 8 }} role="group" aria-label="Catégories du swipe">
@@ -150,6 +154,8 @@ export function Swipe() {
             <button className={`btn mini ${f.jeu === 'coop' ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, jeu: f.jeu === 'coop' ? '' : 'coop' })}>Coop</button>
             <button className={`btn mini ${f.sansPlus ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, sansPlus: !f.sansPlus })}>Sans PS Plus</button>
             <button className={`btn mini ${f.depuis2020 ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, depuis2020: !f.depuis2020 })}>Depuis 2020</button>
+            <button className={`btn mini ${f.top ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, top: !f.top })}>Très bons seulement</button>
+            <button className={`btn mini ${f.ps5 ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, ps5: !f.ps5 })}>Sur PS5</button>
           </div>
         </div>
       )}
@@ -223,7 +229,12 @@ export function Swipe() {
                   {modeRevoir && actuel && <span className="pastille rose">{nomStatut(actuel as Statut)}</span>}
                 </div>
                 <AffichePrix jeu={jeu} compact />
-                {jeu.d && <p className="desc">{jeu.d}</p>}
+                {jeu.d ? <p className="desc">{jeu.d}</p> : (() => {
+                  // Découverte : pas de texte inventé, seulement les faits RAWG
+                  const r = infoRawg(jeu);
+                  const faits = [r?.genres?.join(', '), r?.duree ? `≈ ${r.duree} h de jeu` : null, r?.age].filter(Boolean);
+                  return faits.length ? <p className="desc petit">{faits.join(' · ')} <small>(RAWG)</small></p> : null;
+                })()}
                 {stat && <div className="petit" style={{ color: 'var(--accent2)' }}>{stat}</div>}
                 <Pastilles jeu={jeu} />
               </div>

@@ -105,6 +105,23 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
         </div>
       </Section>
     ) : null,
+    decouvertes: (
+      <Section titre="Découvertes">
+        {catalogue?.jeux?.length ? (
+          <div className="pile" style={{ gap: 8 }}>
+            <div className="grille3" style={{ gap: 8 }}>
+              <div className="panneau plat compteur"><b>{catalogue.jeux.length}</b><span>ajoutés</span></div>
+              <div className="panneau plat compteur jaune"><b>{decouvertes}</b><span>à trier</span></div>
+              <div className="panneau plat compteur rose"><b>{ctx.donnees.jeux.filter((j) => j.src === 'rawg' && statutDe(ctx, j) === 'veux').length}</b><span>Je veux</span></div>
+            </div>
+            <button className="btn" onClick={() => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); aller('swipe'); }}>Swiper les découvertes</button>
+            <div className="petit">Mis à jour le {catalogue.genere ? new Date(catalogue.genere).toLocaleDateString('fr-FR') : '—'} · {catalogue.regle ?? 'RAWG'}</div>
+          </div>
+        ) : (
+          <p className="petit" style={{ margin: 0 }}>{catalogue?.message ?? 'Pas encore de découvertes.'} Elles arrivent à la prochaine publication du site.</p>
+        )}
+      </Section>
+    ),
     reco: reco.length ? (
       <Section titre="Pour toi">
         <Rangee jeux={reco.map((x) => x.jeu)} ouvrir={setFiche} legende={(j) => reco.find((x) => x.jeu === j)?.raisons[0]} />

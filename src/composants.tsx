@@ -49,10 +49,10 @@ export function CreditRawg() {
 
 export function NiveauPastille({ jeu, t }: { jeu?: Jeu; t?: number }) {
   const n = jeu ? jeu.t : t ?? 0;
-  const auto = jeu && estDecouverte(jeu);
+  const auto = jeu && estDecouverte(jeu) && !jeu.corr;
   return (
     <span className={`pastille ${n === 3 ? 'niveau-3' : n >= 2 ? 'rose' : ''} ${auto ? 'auto' : ''}`} title={auto ? 'Niveau déduit de la note RAWG' : undefined}>
-      {donneesBase.niveaux[String(n)]}{auto ? ' · auto' : ''}
+      {donneesBase.niveaux[String(n)]}{auto ? ' · auto' : jeu?.corr ? ' ✎' : ''}
     </span>
   );
 }
@@ -189,8 +189,10 @@ function Segment<T extends string | number>({ valeur, options, changer, label }:
   );
 }
 
-export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
+export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void }) {
   const { infoRawg, profil, ctx, modifierChoix } = useEtat();
+  // Version à jour du jeu (après une correction de genre ou de niveau)
+  const jeu = ctx.donnees.jeux.find((x) => x.n === jeuOuvert.n) ?? jeuOuvert;
   const r = infoRawg(jeu);
   const c = ctx.choix[gid(jeu.n)] ?? {};
   const st = statutDe(ctx, jeu);
@@ -278,6 +280,20 @@ export function Fiche({ jeu, fermer }: { jeu: Jeu; fermer: () => void }) {
                   {c.debut && `Commencé le ${new Date(c.debut).toLocaleDateString('fr-FR')}`}{c.debut && c.fin && ' · '}{c.fin && `Fini le ${new Date(c.fin).toLocaleDateString('fr-FR')}`}
                 </p>
               )}
+            </div>
+          </details>
+
+          <details className="repli">
+            <summary>Corriger le genre ou le niveau{jeu.corr ? ' · corrigé' : ''}</summary>
+            <div className="pile">
+              <select className="champ" aria-label="Genre corrigé" value={jeu.g} onChange={(e) => modifierChoix(jeu, { corr: { ...c.corr, g: e.target.value } })}>
+                {Object.entries(ctx.donnees.genres).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              <select className="champ" aria-label="Niveau corrigé" value={jeu.t} onChange={(e) => modifierChoix(jeu, { corr: { ...c.corr, t: Number(e.target.value) } })}>
+                {[3, 2, 1, 0, -2, -1].map((n) => <option key={n} value={n}>{ctx.donnees.niveaux[String(n)]}</option>)}
+              </select>
+              {jeu.corr && <button className="btn mini gris" onClick={() => modifierChoix(jeu, { corr: undefined })}>Remettre comme avant</button>}
+              <span className="petit">Ta correction est gardée dans ta sauvegarde. Le fichier de données ne change pas.</span>
             </div>
           </details>
 
