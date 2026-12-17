@@ -496,3 +496,14 @@ h2 .ico-titre, h2 .ico-svg { color: var(--accent); margin-right: 6px; }
 .une { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 18%, var(--panneau-verre)), var(--panneau-verre) 60%); }
 /* Le fond de la page reste sur <html> : sinon il passerait devant la jaquette floutée */
 body { background: transparent; }
+
+/* Fiche d'un jeu : grande bannière floutée de sa jaquette, comme une page de jeu sur console */
+.modal-fiche { position: relative; isolation: isolate; }
+.fiche-banniere { position: absolute; top: 0; left: 0; right: 0; height: 300px; z-index: -1; background-size: cover; background-position: center 25%; filter: blur(26px) saturate(1.4); opacity: 0.7; transform: scale(1.15); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); mask-image: linear-gradient(to bottom, #000 30%, transparent); pointer-events: none; }
+[data-theme='clair'] .fiche-banniere { opacity: 0.45; }
+.fiche-titre { font-size: 1.5rem; text-shadow: 0 2px 12px color-mix(in srgb, var(--fond) 70%, transparent); }
+@media (min-width: 900px) { .fiche-titre { font-size: 1.8rem; } }
+.modal-fiche .carrousel .jaquette { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+/* Tuiles de la liste et du mur : même relief que les étagères */
+.tuile .jaquette { transition: transform 0.18s ease; }
+.tuile:hover .jaquette, .tuile:focus-visible .jaquette { transform: scale(1.03); }

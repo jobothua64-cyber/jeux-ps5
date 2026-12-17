@@ -19,7 +19,7 @@ import { Mur } from './ecrans/Mur';
 import { compteurs, gid, statutDe } from './logique';
 import { derniereActivite } from './analyse';
 import { Ico, type NomIcone } from './icones';
-import { accentDeJaquette } from './couleur';
+import { accentDeJaquette, accentDeTeinte } from './couleur';
 
 export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote' | 'labo' | 'explorer' | 'mur';
 const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'liste', actus: 'accueil', pote: 'profil', labo: 'profil', explorer: 'accueil', mur: 'liste' };
@@ -91,19 +91,31 @@ function Coquille() {
     const enCours = avecImage.filter((j) => statutDe(ctx, j) === 'encours');
     enCours.sort((x, y) => (derniereActivite(ctx.choix[gid(y.n)] ?? {}) ?? '').localeCompare(derniereActivite(ctx.choix[gid(x.n)] ?? {}) ?? ''));
     const j = enCours[0] ?? avecImage.find((x) => statutDe(ctx, x) === 'veux') ?? avecImage.find((x) => statutDe(ctx, x) === 'fini');
-    return j ? infoRawg(j)?.image ?? null : null;
+    return j ? { image: infoRawg(j)!.image!, teinte: infoRawg(j)?.teinte ?? null } : null;
   }, [ctx, infoRawg]);
+  // Sur le Swipe, la couleur suit la carte affichée
+  const [carte, setCarte] = useState<{ image: string | null; teinte: number | null } | null>(null);
+  useEffect(() => {
+    const f = (e: Event) => setCarte((e as CustomEvent).detail ?? null);
+    window.addEventListener('jaquette-swipe', f);
+    return () => window.removeEventListener('jaquette-swipe', f);
+  }, []);
+  const source = ecran === 'swipe' && carte ? carte : vitrine;
   const sous = SOUS[actif];
   // Couleur d'accent tirée de la jaquette du moment (réglage « Jaquette du moment »)
   useEffect(() => {
-    if (r.accent !== 'auto' || !vitrine) { setAccentJaquette(null); return; }
+    if (r.accent !== 'auto' || !source) { setAccentJaquette(null); return; }
+    const clair = themeActif === 'clair';
+    // Couleur calculée à la publication si possible, sinon lue dans le navigateur
+    if (source.teinte != null) { setAccentJaquette(accentDeTeinte(source.teinte, clair)); return; }
+    if (!source.image) { setAccentJaquette(null); return; }
     let fini = false;
-    accentDeJaquette(vitrine, themeActif === 'clair').then((a) => { if (!fini) setAccentJaquette(a); });
+    accentDeJaquette(source.image, clair).then((a) => { if (!fini) setAccentJaquette(a); });
     return () => { fini = true; };
-  }, [r.accent, vitrine, themeActif, setAccentJaquette]);
+  }, [r.accent, source?.image, source?.teinte, themeActif, setAccentJaquette]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MotionConfig reducedMotion={r.animations === 'non' ? 'always' : r.animations === 'oui' ? 'never' : 'user'}>
-      {r.vitrine && vitrine && <div key={vitrine} className="fond-vitrine" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(vitrine)})` }} />}
+      {r.vitrine && vitrine && ecran !== 'swipe' && <div key={vitrine.image} className="fond-vitrine" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(vitrine.image)})` }} />}
       <div className="fond-grille" aria-hidden />
       <div className="balayage" aria-hidden />
       <Toasts />

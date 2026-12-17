@@ -16,6 +16,8 @@ export interface InfoRawg {
   nom?: string;
   slug: string;
   image: string | null;
+  /** Teinte dominante de la jaquette (0–359), calculée à la publication */
+  teinte?: number;
   captures: string[];
   metacritic: number | null;
   released: string | null;

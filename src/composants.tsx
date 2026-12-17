@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useReglages } from './reglages';
+import { accentDeTeinte } from './couleur';
 import { Ico, type NomIcone } from './icones';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -207,6 +209,10 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
   const [autre, setAutre] = useState<Jeu | null>(null);
   const [note, setNote] = useState(c.note ?? '');
   const [cible, setCible] = useState(c.cible != null ? String(c.cible).replace('.', ',') : '');
+  // La fiche prend la couleur de sa jaquette (réglage « Jaquette du moment »)
+  const { r: reg, themeActif } = useReglages();
+  const teinteFiche = reg.accent === 'auto' && r?.teinte != null ? accentDeTeinte(r.teinte, themeActif === 'clair') : null;
+  const styleFiche = (teinteFiche ? { '--accent': teinteFiche.c, '--accent-texte': teinteFiche.texte } : {}) as CSSProperties;
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
     window.addEventListener('keydown', k);
@@ -221,10 +227,11 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
   };
   return createPortal(
     <div className="voile-modal" onClick={fermer} role="dialog" aria-modal="true" aria-label={`Fiche de ${jeu.n}`}>
-      <motion.div className="modal" onClick={(e) => e.stopPropagation()} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+      <motion.div className="modal modal-fiche" style={styleFiche} onClick={(e) => e.stopPropagation()} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+        {r?.image && <div className="fiche-banniere" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(r.image)})` }} />}
         <div className="poignee" aria-hidden />
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
-          <h2 style={{ margin: 0, color: 'var(--texte)', textTransform: 'none', letterSpacing: 0, fontSize: '1.3rem' }}>{jeu.n}</h2>
+          <h2 className="fiche-titre" style={{ margin: 0, color: 'var(--texte)', textTransform: 'none', letterSpacing: 0 }}>{jeu.n}</h2>
           <button className="btn icone gris" onClick={fermer} aria-label="Fermer la fiche"><Ico n="croix" /></button>
         </div>
         <div className="carrousel" style={{ margin: '10px 0' }}>

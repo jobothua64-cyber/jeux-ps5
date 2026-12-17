@@ -24,3 +24,5 @@
 | 20 | Icônes dessinées à la place des émojis, partout (même trait, couleur du thème) | Joakim | Rendu homogène sur tous les téléphones |
 | 21 | Couleur d'accent « Jaquette du moment » par défaut ; une couleur déjà choisie est gardée | Joakim (« oui fais ça ») | L'appli prend l'ambiance du jeu en cours |
 | 22 | Prochain achat, En cours, Soldes, Pour toi en étagères de jaquettes | Joakim (« oui fais ça ») | Plus visuel, moins de texte |
+| 23 | Couleur suit la carte du Swipe ; bannière floutée dans la fiche ; couleur calculée à la publication | Joakim (« je veux tout d'un coup ») | Effet garanti même si RAWG bloque la lecture dans le navigateur |
+| 24 | Claude fait d'office tout ce qu'il proposerait ; « Encore possible » seulement pour ce qui demande une décision de Joakim ou qu'il ne peut pas faire | Joakim (« j'en ai marre de répéter ») | Plus d'aller-retour pour des idées évidentes |

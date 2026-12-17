@@ -11,6 +11,10 @@
   dominante de la jaquette du fond. Si l'image ne se lit pas, la couleur du style reste.
 - Étagères : « En cours », « Soldes », « Pour toi » et « Prochain achat » (numérotés) en jaquettes qui défilent.
 - Le fond dérive très lentement et apparaît en fondu (coupé avec « moins d'animations »).
+- Swipe : la couleur de l'appli suit la jaquette de chaque carte.
+- Fiche d'un jeu : grande bannière floutée de sa jaquette, titre plus grand, couleur du jeu.
+- Couleur de chaque jaquette calculée à la publication (GitHub Actions, image 80 px, gardée en cache) :
+  marche même si le navigateur ne peut pas lire l'image. Sans module ou sans réseau, étape sautée, le site se publie.
 
 ## v4 — 17/12/2026
 - Labo (conseils, temps, argent, goûts, frise), Explorer (jeu mystère, entre deux jeux, jeux courts, parcours, contraire),

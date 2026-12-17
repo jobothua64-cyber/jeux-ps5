@@ -125,6 +125,11 @@ export function Swipe() {
   }, [decider, annuler, fiche, tuto, jeu]);
 
   const info = jeu ? infoRawg(jeu) : undefined;
+  // La couleur de l'appli suit la jaquette de la carte affichée
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('jaquette-swipe', { detail: info?.image ? { image: info.image, teinte: info.teinte ?? null } : null }));
+  }, [info?.image, info?.teinte]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent('jaquette-swipe', { detail: null })); }, []);
   const images = info ? ([info.image, ...(info.captures ?? [])].filter(Boolean) as string[]) : [];
   const image = images[vueImg % Math.max(1, images.length)] ?? null;
   const stat = useMemo(() => (jeu ? statGenreTexte(profil, jeu.g) : ''), [profil, jeu]);

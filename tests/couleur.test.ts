@@ -33,3 +33,23 @@ describe('couleur tirée de la jaquette', () => {
     expect((r + g + b) / 3).toBeLessThan(130);
   });
 });
+
+describe('couleur calculée à la publication (GitHub Actions)', () => {
+  it('lit une jaquette JPEG réduite à 80 px et garde la teinte en cache', async () => {
+    const { readFileSync } = await import('node:fs');
+    // @ts-expect-error script Node sans types
+    const { teintes } = await import('../scripts/enrichir-rawg.mjs');
+    const vues: string[] = [];
+    const avant = globalThis.fetch;
+    globalThis.fetch = (async (u: string) => { vues.push(u); return new Response(readFileSync(new URL('./jaquette-rouge.jpg', import.meta.url))); }) as typeof fetch;
+    try {
+      const cache: { teintes?: Record<string, { h: number | null }> } = {};
+      await teintes(cache, ['https://media.rawg.io/media/games/a/b.jpg']);
+      expect(vues[0]).toBe('https://media.rawg.io/media/resize/80/-/games/a/b.jpg');
+      const h = cache.teintes!['https://media.rawg.io/media/games/a/b.jpg'].h!;
+      expect(h < 30 || h > 340).toBe(true); // rouge
+      await teintes(cache, ['https://media.rawg.io/media/games/a/b.jpg']);
+      expect(vues.length).toBe(1); // pas retéléchargée
+    } finally { globalThis.fetch = avant; }
+  });
+});

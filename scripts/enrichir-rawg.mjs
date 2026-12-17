@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Ajoute à chaque jeu sa jaquette, ses captures, sa note Metacritic et sa date RAWG.
-// Node 20, sans dépendance. Lancé par GitHub Actions avec le secret RAWG_KEY.
+// Node 20. Seule dépendance facultative : jpeg-js (couleur des jaquettes ; absente → on s'en passe). Lancé par GitHub Actions avec le secret RAWG_KEY.
 // Sans clé ou si RAWG ne répond pas : on écrit quand même public/rawg.json (avec le cache),
 // et le site se publie avec ses visuels néon de secours.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { teinteDepuisPixels } from './teinte.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -224,6 +225,36 @@ async function reductionMarche(url) {
   } catch { return false; }
 }
 
+/**
+ * Couleur dominante de chaque jaquette (teinte 0–359), pour la couleur « Jaquette du moment ».
+ * Image réduite à 80 px, une fois par image (gardée en cache). Pas d'appel à l'API RAWG : pas de clé utilisée.
+ */
+export async function teintes(cache, urls) {
+  let jpeg;
+  try { jpeg = (await import('jpeg-js')).default; } catch { log('Couleurs des jaquettes : module jpeg-js absent, étape sautée.'); return; }
+  cache.teintes ??= {};
+  const maintenant = Date.now();
+  const aFaire = [...new Set(urls)].filter((u) => {
+    const t = cache.teintes[u];
+    return !t || (t.h == null && maintenant - new Date(t.le) > 30 * 86400000);
+  });
+  let ok = 0;
+  const une = async (u) => {
+    let h = null;
+    try {
+      const rep = await fetch(u.replace(/https:\/\/media\.rawg\.io\/media\/(resize\/\d+\/-\/)?/, 'https://media.rawg.io/media/resize/80/-/'), { signal: AbortSignal.timeout(15000) });
+      if (rep.ok) {
+        const img = jpeg.decode(Buffer.from(await rep.arrayBuffer()), { useTArray: true, maxMemoryUsageInMB: 64 });
+        h = teinteDepuisPixels(img.data);
+        if (h != null) ok++;
+      }
+    } catch { /* image illisible (pas un JPEG, réseau) : on réessaiera dans 30 jours */ }
+    cache.teintes[u] = { h, le: new Date().toISOString() };
+  };
+  for (let i = 0; i < aFaire.length; i += 8) await Promise.all(aFaire.slice(i, i + 8).map(une));
+  if (aFaire.length) log(`Couleurs des jaquettes : ${ok} / ${aFaire.length} lues.`);
+}
+
 // ---------- Programme ----------
 async function principal() {
   const donnees = lire(F_DONNEES, null);
@@ -296,6 +327,10 @@ async function principal() {
     log(cache.reduction ? 'Images réduites à 640 px : OK.' : 'Images réduites indisponibles : on garde les originales.');
   }
   const img = (u) => (cache.reduction ? reduire(u) : u);
+  try {
+    await teintes(cache, Object.values(cache.jeux).map((e) => e?.trouve?.image).filter(Boolean));
+  } catch (e) { log('Couleurs des jaquettes : étape sautée,', e?.message || e); }
+  const teinteDe = (u) => cache.teintes?.[u]?.h ?? null;
 
   const sortie = { jeux: {}, rapport: { genere: maintenant.toISOString(), message, douteux: [], introuvables: [], requetes } };
   for (const jeu of donnees.jeux) {
@@ -303,7 +338,7 @@ async function principal() {
     if (!e || e.n !== jeu.n) continue;
     if (!e.trouve) { sortie.rapport.introuvables.push(jeu.n); continue; }
     const t = e.trouve;
-    sortie.jeux[gid(jeu.n)] = { nom: jeu.n, slug: t.slug, image: img(t.image), captures: t.captures.map(img), metacritic: t.metacritic, released: t.released, ...(t.details && !t.details.manque ? t.details : {}) };
+    sortie.jeux[gid(jeu.n)] = { nom: jeu.n, slug: t.slug, image: img(t.image), captures: t.captures.map(img), metacritic: t.metacritic, released: t.released, ...(teinteDe(t.image) != null ? { teinte: teinteDe(t.image) } : {}), ...(t.details && !t.details.manque ? t.details : {}) };
     if (e.douteux) sortie.rapport.douteux.push({ n: jeu.n, trouve: t.nomRawg ?? t.slug, slug: t.slug, score: Math.round((e.score ?? 0) * 100) / 100, annee: e.annee ?? null });
   }
   const pasCherches = donnees.jeux.filter((j) => !cache.jeux[gid(j.n)] || cache.jeux[gid(j.n)].n !== j.n).length;
