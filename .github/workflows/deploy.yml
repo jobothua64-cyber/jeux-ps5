@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.essai1.outputs.page_url || steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,9 +75,24 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
+      # Un nom par tentative : « Re-run » ne bute plus sur l'envoi de la tentative d'avant
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          name: github-pages-${{ github.run_attempt }}
+
+      # GitHub met parfois quelques secondes à voir l'envoi : 2e essai automatique après 30 s
+      - id: essai1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - if: steps.essai1.outcome == 'failure'
+        run: sleep 30
 
       - id: deploiement
+        if: steps.essai1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

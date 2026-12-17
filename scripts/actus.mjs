@@ -15,7 +15,7 @@ export const SOURCES = [
   { id: 'psblog', nom: 'Blog PlayStation', url: 'https://blog.fr.playstation.com/feed/', type: 'actu' },
   { id: 'jvc', nom: 'Jeuxvideo.com', url: 'https://www.jeuxvideo.com/rss/rss-ps5.xml', type: 'actu' },
   { id: 'gamekult', nom: 'Gamekult', url: 'https://www.gamekult.com/feed.xml', type: 'actu' },
-  { id: 'gameblog', nom: 'Gameblog', url: 'https://www.gameblog.fr/rssmap/rss_ps5.xml', type: 'actu' },
+  { id: 'actugaming', nom: 'ActuGaming', url: 'https://www.actugaming.net/feed/', type: 'actu' },
   { id: 'dealabs', nom: 'Dealabs', url: 'https://www.dealabs.com/rss/groupe/jeux-video', type: 'deal' },
 ];
 
@@ -54,13 +54,37 @@ export function lireFlux(xml) {
 /** Noms de jeux cherchés dans les titres : assez longs pour éviter les faux amis. */
 export function index(jeux) {
   return jeux
-    .map((j) => ({ n: j.n, cle: normaliser(j.n.split(/[:(]/)[0].replace(/\b(remastered|edition|definitive|director s cut)\b/gi, '')) }))
+    // Nom complet (sans parenthèses) : « Tomb Raider: Definitive Survivor Trilogy » ne capte pas tous les Tomb Raider
+    .map((j) => ({ n: j.n, cle: normaliser(j.n.replace(/\([^)]*\)/g, ' ')) }))
     .filter((x) => x.cle.trim().length >= 4);
 }
 
 export function jeuxCites(titre, idx) {
   const t = normaliser(titre);
-  return idx.filter((x) => t.includes(x.cle)).map((x) => x.n).slice(0, 3);
+  const brut = ` ${String(titre).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ')} `;
+  const trouves = idx.filter((x) => {
+    if (!t.includes(x.cle)) return false;
+    // Nom d'un seul mot (« Gris », « Valley ») : il faut la même casse, pour éviter les mots ordinaires
+    const mots = x.cle.trim().split(' ');
+    if (mots.length === 1) {
+      const nom = x.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim();
+      return brut.includes(` ${nom} `);
+    }
+    return true;
+  });
+  // On garde le nom le plus précis : « Hollow Knight: Silksong » plutôt que « Hollow Knight »
+  const cles = new Set();
+  return trouves
+    .sort((a, b) => b.cle.length - a.cle.length)
+    .filter((x) => !trouves.some((y) => y !== x && y.cle.length > x.cle.length && y.cle.includes(x.cle)) && !cles.has(x.cle) && cles.add(x.cle))
+    .map((x) => x.n)
+    .slice(0, 3);
+}
+
+/** Titre qui parle d'une autre console (Switch, Xbox, PC) sans parler de PlayStation : écarté. */
+export function autreConsole(titre) {
+  const t = normaliser(titre);
+  return /\b(switch|xbox|pc|steam|nintendo)\b/.test(t) && !/\b(ps4|ps5|playstation)\b/.test(t);
 }
 
 export function categorie(titre, source) {
@@ -81,7 +105,8 @@ async function principal() {
       const rep = await fetch(s.url, { headers: { 'User-Agent': 'ta-liste-ps5 (site perso, lecture RSS)' }, signal: AbortSignal.timeout(20000) });
       if (!rep.ok) throw new Error(`réponse ${rep.status}`);
       const lus = lireFlux(await rep.text()).filter((x) => !x.date || Date.parse(x.date) >= limite).slice(0, MAX_PAR_SOURCE);
-      for (const x of lus) items.push({ ...x, source: s.nom, cat: categorie(x.titre, s), jeux: jeuxCites(x.titre, idx) });
+      // Que PlayStation : une actu ou un bon plan qui ne parle que de Xbox, Switch ou PC est écarté
+      for (const x of lus.filter((y) => !autreConsole(y.titre))) items.push({ ...x, source: s.nom, cat: categorie(x.titre, s), jeux: jeuxCites(x.titre, idx) });
       rapport.push({ source: s.nom, ok: true, n: lus.length });
     } catch (e) {
       rapport.push({ source: s.nom, ok: false, n: 0, erreur: String(e?.message || e).slice(0, 120) });
