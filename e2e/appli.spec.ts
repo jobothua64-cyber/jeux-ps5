@@ -176,3 +176,98 @@ test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ 
   await page.getByLabel('Niveau corrigé').selectOption('3');
   await expect(page.getByRole('dialog', { name: 'Fiche de Zeta Test Quest' })).toContainText('Incontournable ✎');
 });
+
+test('recherche globale (bouton loupe et touche /)', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('god of war');
+  await expect(page.getByTestId('resultat-recherche').first()).toContainText('God of War');
+  await page.getByTestId('resultat-recherche').first().click();
+  await expect(page.getByRole('dialog', { name: /Fiche de God of War/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la fiche' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Rechercher partout')).toHaveCount(0);
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Rechercher partout')).toBeFocused();
+});
+
+test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('button', { name: 'Lot' }).click();
+  const cartes = page.getByTestId('carte-jeu');
+  await cartes.nth(0).getByRole('button', { name: /^Choisir / }).click();
+  await cartes.nth(1).getByRole('button', { name: /^Choisir / }).click();
+  await expect(page.getByRole('region', { name: 'Modifier plusieurs jeux' })).toContainText('2');
+  await page.getByLabel('Statut pour le lot').selectOption('plustard');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.locator('body').click({ position: { x: 5, y: 400 } });
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('56');
+});
+
+test('ajouter un jeu soi-même', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('button', { name: 'Ajouter un jeu' }).click();
+  await page.getByLabel('Nom du jeu').fill('Mon Jeu Perso Test');
+  await page.getByRole('region', { name: 'Ajouter un jeu' }).getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+  await page.reload();
+  await nav(page, 'Ma liste');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+});
+
+test('actus : tes jeux d’abord', async ({ page }) => {
+  await page.route('**/actus.json', (r) => r.fulfill({ json: { genere: new Date().toISOString(), rapport: [{ source: 'Test', ok: true, n: 2 }], items: [
+    { titre: 'Une actu sans rapport', lien: 'https://ex.fr/1', date: new Date().toISOString(), source: 'Test', cat: 'actu', jeux: [] },
+    { titre: 'God of War : grosse annonce', lien: 'https://ex.fr/2', date: new Date().toISOString(), source: 'Test', cat: 'actu', jeux: ['God of War'] },
+  ] } }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Tout voir' }).click();
+  await expect(page.getByRole('heading', { name: 'Actus' })).toBeVisible();
+  await expect(page.getByTestId('actu')).toHaveCount(1);
+  await expect(page.getByTestId('actu')).toContainText('God of War');
+  await page.getByRole('group', { name: 'Quelles actus' }).getByRole('button', { name: 'Tout' }).click();
+  await expect(page.getByTestId('actu')).toHaveCount(2);
+});
+
+test('fiche : comparer deux jeux', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('starfield');
+  await page.getByTestId('resultat-recherche').first().click();
+  await page.getByText('Comparer avec un autre jeu').click();
+  await page.getByLabel('Jeu à comparer').fill('God of War');
+  await expect(page.getByTestId('tableau-comparer')).toContainText('Prix par heure');
+});
+
+test('panier : tri prix par heure, budget du mois', async ({ page }) => {
+  await nav(page, 'Panier');
+  await page.getByRole('group', { name: 'Trier le panier' }).getByRole('button', { name: '€/h' }).click();
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
+  await page.getByLabel('Budget du mois en euros').fill('60');
+  await expect(page.getByText('Il te reste 60,00')).toBeVisible();
+});
+
+test('profil : bilan, défis, avec un pote, une main', async ({ page }) => {
+  await nav(page, 'Profil');
+  await expect(page.getByTestId('profil-joueur')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Bilan 20/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Défis du moment' })).toBeVisible();
+  await page.getByLabel('Mode une main').check();
+  await expect(page.locator('html')).toHaveAttribute('data-une-main', 'oui');
+  await page.getByRole('group', { name: 'Couleur d’accent' }).getByRole('button', { name: 'Vert' }).click();
+  await page.getByRole('button', { name: /Avec un pote/ }).click();
+  await page.getByLabel('Sauvegarde du pote').fill(JSON.stringify({ appli: 'ta-liste-ps5', version: 1, date: '2026-12-01', choix: { 'god-of-war': { statut: 'aie' } } }));
+  await page.getByRole('button', { name: 'Comparer' }).click();
+  await expect(page.getByRole('heading', { name: /Vous avez tous les deux \(\d+\)/ })).toBeVisible();
+});
+
+test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page }) => {
+  await nav(page, 'Swipe');
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  await page.getByRole('button', { name: 'Filtres' }).click();
+  await page.getByRole('group', { name: 'Ordre du swipe' }).getByRole('button', { name: 'Meilleurs d’abord' }).click();
+  await expect(page.getByTestId('carte-swipe')).toContainText('Incontournable');
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mes Non' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
+});

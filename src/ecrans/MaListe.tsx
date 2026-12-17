@@ -3,6 +3,7 @@ import { useEtat } from '../etat';
 import { AffichePrix, BoutonsStatut, ChampPrix, CreditRawg, EtatVide, Fiche, Jaquette, LigneInfos, Metacritic, NiveauPastille, Pastilles, nomStatut, useChangerStatut } from '../composants';
 import { compareNom, compteurs, dansOnglet, estDecouverte, filtreOk, gid, MODES, noteSur100, ONGLETS, prixNombre, statutDe, STATUTS, type Onglet } from '../logique';
 import type { Jeu, Statut } from '../types';
+import { AjoutJeu } from './AjoutJeu';
 
 const TRIS = [
   { id: 'meilleurs', label: 'Les meilleurs' },
@@ -33,7 +34,23 @@ const normalise = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const PAS = 36;
 
 export function MaListe() {
-  const { ctx, choix } = useEtat();
+  const { ctx, choix, modifierPlusieurs, notifier } = useEtat();
+  // Mode « corriger en lot » : toucher un jeu le choisit au lieu d'ouvrir sa fiche
+  const [lot, setLot] = useState<Set<string> | null>(null);
+  const [ajout, setAjout] = useState(false);
+  const ouvrir = (j: Jeu) => {
+    if (!lot) { setFiche(j); return; }
+    const n = new Set(lot);
+    if (n.has(j.n)) n.delete(j.n); else n.add(j.n);
+    setLot(n);
+  };
+  const sel = (j: Jeu) => (lot?.has(j.n) ? ' selection' : '');
+  const appliquerLot = (p: Parameters<typeof modifierPlusieurs>[1], quoi: string) => {
+    if (!lot?.size) return;
+    const jeux = ctx.donnees.jeux.filter((j) => lot.has(j.n));
+    modifierPlusieurs(jeux, p);
+    notifier('Modifié', `${quoi} sur ${jeux.length} jeu(x) · Ctrl+Z ou « Annuler » sur l’accueil pour revenir`);
+  };
   const changerStatut = useChangerStatut();
   const [r, setR] = useState<Reglages>(lireReglages);
   const maj = (p: Partial<Reglages>) => setR((v) => ({ ...v, ...p }));
@@ -131,6 +148,8 @@ export function MaListe() {
         <div className="ligne" style={{ flexWrap: 'nowrap' }}>
           <input className="champ" type="search" placeholder="Chercher dans tous les jeux" aria-label="Chercher un jeu" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
           <button className={`btn mini ${filtresActifs ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltresOuverts((v) => !v)} aria-expanded={filtresOuverts}>Filtres{filtresActifs ? ` ${filtresActifs}` : ''}</button>
+          <button className={`btn mini ${lot ? 'actif' : 'gris'}`} onClick={() => setLot(lot ? null : new Set())} aria-pressed={!!lot} title="Choisir plusieurs jeux">Lot</button>
+          <button className="btn mini gris" onClick={() => setAjout((v) => !v)} aria-label="Ajouter un jeu" title="Ajouter un jeu">＋</button>
         </div>
       </div>
 
@@ -174,6 +193,7 @@ export function MaListe() {
         </select>
       </div>
 
+      {ajout && <AjoutJeu fermer={() => setAjout(false)} />}
       {liste.length === 0 && <EtatVide icone="∅" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
 
       <div className={`liste-jeux ${r.vue}`}>
@@ -181,7 +201,7 @@ export function MaListe() {
           const st = statutDe(ctx, j);
           if (r.vue === 'grille') {
             return (
-              <article key={j.n} className="panneau tuile" data-testid="carte-jeu" onClick={() => setFiche(j)} role="button" tabIndex={0} aria-label={j.n} onKeyDown={(e) => e.key === 'Enter' && setFiche(j)}>
+              <article key={j.n} className={`panneau tuile${sel(j)}`} data-testid="carte-jeu" onClick={() => ouvrir(j)} role="button" tabIndex={0} aria-label={j.n} aria-pressed={lot ? lot.has(j.n) : undefined} onKeyDown={(e) => e.key === 'Enter' && ouvrir(j)}>
                 <Jaquette jeu={j} titre={false} enfants={<>
                   {st && <span className="coin pastille" style={{ background: 'rgba(0,0,0,.6)', color: '#fff', borderColor: 'transparent' }}>{STATUTS[st as Exclude<Statut, ''>].icone}</span>}
                   <div className="bas"><h3 style={{ margin: 0, fontSize: '0.86rem' }}>{j.n}</h3><span className="petit" style={{ color: '#ddd' }}>{j.y || ''}</span></div>
@@ -191,12 +211,12 @@ export function MaListe() {
           }
           if (r.vue === 'lignes') {
             return (
-              <article key={j.n} className="panneau ligne-jeu" data-testid="carte-jeu">
-                <div onClick={() => setFiche(j)} role="button" tabIndex={0} aria-label={`Ouvrir la fiche de ${j.n}`} onKeyDown={(e) => e.key === 'Enter' && setFiche(j)}>
+              <article key={j.n} className={`panneau ligne-jeu${sel(j)}`} data-testid="carte-jeu">
+                <div onClick={() => ouvrir(j)} role="button" tabIndex={0} aria-label={lot ? `Choisir ${j.n}` : `Ouvrir la fiche de ${j.n}`} onKeyDown={(e) => e.key === 'Enter' && ouvrir(j)}>
                   <Jaquette jeu={j} />
                 </div>
                 <div className="pile" style={{ gap: 6, minWidth: 0 }}>
-                  <h3 onClick={() => setFiche(j)}>{j.n}</h3>
+                  <h3 onClick={() => ouvrir(j)}>{j.n}</h3>
                   <div className="petit"><span className="mono">{j.y || ''}</span> · {ctx.donnees.genres[j.g]}{statutVisible(j)}</div>
                   <div className="ligne"><NiveauPastille jeu={j} /><Metacritic jeu={j} /></div>
                   <AffichePrix jeu={j} compact />
@@ -207,8 +227,8 @@ export function MaListe() {
             );
           }
           return (
-            <article key={j.n} className="panneau carte-jeu" data-testid="carte-jeu">
-              <button onClick={() => setFiche(j)} style={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer' }} aria-label={`Ouvrir la fiche de ${j.n}`}>
+            <article key={j.n} className={`panneau carte-jeu${sel(j)}`} data-testid="carte-jeu">
+              <button onClick={() => ouvrir(j)} style={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer' }} aria-label={`Ouvrir la fiche de ${j.n}`}>
                 <Jaquette jeu={j} titre={false} />
               </button>
               <div className="corps">
@@ -227,6 +247,22 @@ export function MaListe() {
       {liste.length > limite && (
         <div ref={sentinelle}>
           <button className="btn plein" onClick={() => setLimite((n) => n + PAS)}>Voir plus ({liste.length - limite})</button>
+        </div>
+      )}
+      {lot && (
+        <div className="panneau barre-lot" role="region" aria-label="Modifier plusieurs jeux">
+          <b className="mono">{lot.size}</b><span className="petit">choisi(s)</span>
+          <button className="btn mini gris" onClick={() => setLot(new Set(liste.slice(0, limite).map((j) => j.n)))}>Tout ({Math.min(limite, liste.length)})</button>
+          <select className="champ" style={{ width: 'auto', minHeight: 34 }} aria-label="Genre pour le lot" value="" disabled={!lot.size} onChange={(e) => e.target.value && appliquerLot({ corr: { g: e.target.value } }, 'Genre changé')}>
+            <option value="">Genre…</option>{Object.entries(ctx.donnees.genres).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select className="champ" style={{ width: 'auto', minHeight: 34 }} aria-label="Niveau pour le lot" value="" disabled={!lot.size} onChange={(e) => e.target.value !== '' && appliquerLot({ corr: { t: Number(e.target.value) } }, 'Niveau changé')}>
+            <option value="">Niveau…</option>{[3, 2, 1, 0, -2].map((k) => <option key={k} value={k}>{ctx.donnees.niveaux[String(k)]}</option>)}
+          </select>
+          <select className="champ" style={{ width: 'auto', minHeight: 34 }} aria-label="Statut pour le lot" value="-" disabled={!lot.size} onChange={(e) => e.target.value !== '-' && appliquerLot({ statut: (e.target.value || null) as Statut | null, maj: new Date().toISOString() }, 'Statut changé')}>
+            <option value="-">Statut…</option><option value="">Sans statut</option>{(Object.keys(STATUTS) as Exclude<Statut, ''>[]).map((k) => <option key={k} value={k}>{STATUTS[k].label}</option>)}
+          </select>
+          <button className="btn mini" onClick={() => setLot(null)}>Terminé</button>
         </div>
       )}
       <CreditRawg />

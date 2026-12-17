@@ -1,18 +1,36 @@
 import { useMemo, useState } from 'react';
 import { useEtat } from '../etat';
 import { Rangee } from './Accueil';
-import { EtatVide, Fiche, Jaquette, NiveauPastille, Section, useCopier } from '../composants';
-import { budget, BUDGET_MAX, euros, prixParHeure, panier, prixDe, SOURCES_BUDGET, texteJeVeux, veuxEnSoldes, type SourceBudget, type TriPanier } from '../logique';
+import { EtatVide, Fiche, Jaquette, NiveauPastille, Section, telecharger, useCopier } from '../composants';
+import { budget, BUDGET_MAX, dateFr, depensesMois, estDecouverte, euros, prixParHeure, statutDe, texteCadeaux, texteICS, panier, prixDe, SOURCES_BUDGET, texteJeVeux, veuxEnSoldes, type SourceBudget, type TriPanier } from '../logique';
 import type { Jeu } from '../types';
 
 const PRIO = { 1: 'Vite', 2: 'Normal', 3: 'Un jour' } as const;
 
 /** Panier = tes « Je veux » (décision du 16/12/2026). L'ancien panier Amazon est passé dans le swipe. */
 export function Panier() {
-  const { ctx, modifierChoix, infoRawg } = useEtat();
+  const { ctx, modifierChoix, infoRawg, notifier } = useEtat();
   const { copier, modal } = useCopier();
-  const [tri, setTri] = useState<TriPanier>('prix');
-  const lignes = useMemo(() => panier(ctx, tri), [ctx, tri]);
+  const [tri, setTri] = useState<TriPanier | 'heure'>('prix');
+  const lignes = useMemo(() => {
+    if (tri !== 'heure') return panier(ctx, tri);
+    // Prix par heure (durée RAWG) : les plus rentables d'abord, les inconnus à la fin
+    const pph = (l: ReturnType<typeof panier>[number]) => prixParHeure(l.prix, infoRawg(l.jeu)?.duree) ?? Infinity;
+    return panier(ctx, 'prix').sort((a, b) => pph(a) - pph(b));
+  }, [ctx, tri, infoRawg]);
+  const [budgetMois, setBudgetMois] = useState(() => localStorage.getItem('ta-liste-ps5:budget-mois') ?? '');
+  const mois = useMemo(() => depensesMois(ctx), [ctx]);
+  const plafond = parseFloat(budgetMois.replace(',', '.')) || 0;
+  const calendrier = () => {
+    const l: { nom: string; date: string; detail?: string }[] = [];
+    for (const [d, nom, phrase] of ctx.donnees.sorties2027) { const iso = dateFr(d); if (iso) l.push({ nom, date: iso, detail: phrase }); }
+    for (const j of ctx.donnees.jeux) {
+      const r = infoRawg(j)?.released;
+      if (r && Date.parse(r) > ctx.maintenant.getTime() && ['veux', 'plustard', ''].includes(statutDe(ctx, j)) && !estDecouverte(j) && !l.some((x) => x.nom === j.n)) l.push({ nom: j.n, date: r, detail: 'Date RAWG, à revérifier' });
+    }
+    telecharger('sorties-ps5.ics', texteICS(l), 'text/calendar;charset=utf-8');
+    notifier('Calendrier', `${l.length} sorties : ouvre le fichier pour les ajouter à ton agenda.`);
+  };
   const [somme, setSomme] = useState('100');
   const [source, setSource] = useState<SourceBudget>('panier');
   const [fiche, setFiche] = useState<Jeu | null>(null);
@@ -37,6 +55,8 @@ export function Panier() {
         <div className="ligne">
           <button className="btn mini" onClick={swiperPanier} disabled={!lignes.length}>Revoir en swipe</button>
           <button className="btn mini gris" onClick={() => copier(texteJeVeux(ctx), 'Ton panier est copié.')} disabled={!lignes.length}>Copier</button>
+          <button className="btn mini gris" onClick={() => copier(texteCadeaux(ctx), 'Ta liste de cadeaux est copiée : colle-la dans un message.')} disabled={!lignes.length}>🎁 Cadeaux</button>
+          <button className="btn mini gris" onClick={calendrier}>📅 Sorties</button>
         </div>
       </div>
 
@@ -65,7 +85,7 @@ export function Panier() {
         <div className="ligne entre" style={{ marginBottom: 8 }}>
           <h2 style={{ margin: 0 }}>Je veux</h2>
           <div className="segment" role="group" aria-label="Trier le panier">
-            {([['prix', 'Prix'], ['prio', 'Priorité'], ['niveau', 'Niveau']] as const).map(([v, l]) => (
+            {([['prix', 'Prix'], ['prio', 'Priorité'], ['niveau', 'Niveau'], ['heure', '€/h']] as const).map(([v, l]) => (
               <button key={v} aria-pressed={tri === v} onClick={() => setTri(v)} style={{ padding: '0 12px' }}>{l}</button>
             ))}
           </div>
@@ -100,6 +120,21 @@ export function Panier() {
           </div>
         )}
       </section>
+
+      <Section titre="Ce mois-ci" className="large">
+        <div className="pile">
+          <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
+            <span><b className="mono" style={{ fontSize: '1.3rem' }}>{euros(mois.total)}</b> <span className="petit">dépensés ({mois.jeux.length} achat{mois.jeux.length > 1 ? 's' : ''}{mois.sansPrix ? `, ${mois.sansPrix} sans prix` : ''})</span></span>
+            <label className="ligne petit" style={{ flex: 'none' }}>Budget
+              <input className="champ mono" style={{ width: 80 }} inputMode="decimal" placeholder="—" value={budgetMois} aria-label="Budget du mois en euros" onChange={(e) => { setBudgetMois(e.target.value); localStorage.setItem('ta-liste-ps5:budget-mois', e.target.value); }} />€
+            </label>
+          </div>
+          {plafond > 0 && (
+            <div className={`barre ${mois.total > plafond ? 'rose' : 'cyan'}`} role="progressbar" aria-label="Budget du mois" aria-valuenow={mois.total} aria-valuemin={0} aria-valuemax={plafond}><i style={{ width: `${Math.min(100, (mois.total / plafond) * 100)}%` }} /></div>
+          )}
+          <p className="petit" style={{ margin: 0 }}>{plafond > 0 ? (mois.total > plafond ? `Dépassé de ${euros(Math.round((mois.total - plafond) * 100) / 100)}.` : `Il te reste ${euros(Math.round((plafond - mois.total) * 100) / 100)}.`) : 'Un achat est noté quand tu passes un jeu à « Je l’ai », avec le prix connu à ce moment-là.'}</p>
+        </div>
+      </Section>
 
       <Section titre="Budget" className="accent large">
         <div className="pile">

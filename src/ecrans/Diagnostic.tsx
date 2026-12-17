@@ -1,9 +1,10 @@
 import { useEtat } from '../etat';
 import { CreditRawg, Section, useCopier } from '../composants';
-import { gid } from '../logique';
+import { gid, santeDonnees } from '../logique';
 
 export function Diagnostic({ fermer }: { fermer: () => void }) {
-  const { rawg, ctx } = useEtat();
+  const { rawg, ctx, infoRawg } = useEtat();
+  const sante = santeDonnees(ctx, (j) => !!infoRawg(j)?.image);
   const r = rawg?.rapport;
   const { copier, modal } = useCopier();
   const texte = () => [
@@ -19,9 +20,25 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
   return (
     <div className="ecran">
       <div className="ligne entre">
-        <h1 className="titre-neon">Diagnostic RAWG</h1>
+        <h1 className="titre-neon">Diagnostic</h1>
         <button className="btn mini gris" onClick={fermer}>Retour</button>
       </div>
+      <Section titre="Santé des données">
+        <div className="pile">
+          {([
+            ['Tes jeux sans jaquette', sante.sansImage.map((j) => j.n)],
+            ['Je veux sans aucun prix', sante.veuxSansPrix.map((j) => j.n)],
+            ['Noms qui se ressemblent (doublons ?)', sante.doublons.map((l) => l.join(' / '))],
+            ['Jeux sans avis (niveau « ? »)', sante.sansAvis.map((j) => j.n)],
+            ['Jeux corrigés par toi', sante.corriges.map((j) => j.n)],
+          ] as [string, string[]][]).map(([t, l]) => (
+            <details key={t} className="repli" data-testid="sante">
+              <summary>{l.length ? '⚠️' : '✅'} {t} : <span className="mono">{l.length}</span></summary>
+              {l.length > 0 && <ul className="petit" style={{ margin: 0, paddingLeft: 18 }}>{l.slice(0, 60).map((x) => <li key={x}>{x}</li>)}{l.length > 60 && <li>… et {l.length - 60} autres</li>}</ul>}
+            </details>
+          ))}
+        </div>
+      </Section>
       <Section titre="Résumé">
         {!rawg ? (
           <p style={{ margin: 0 }}>Le rapport n’est pas encore chargé.</p>

@@ -37,7 +37,7 @@ export interface Jeu {
   k?: string;
   d: string;
   /** 'rawg' = découverte ajoutée automatiquement (niveau déduit de la note). Absent = ta liste. */
-  src?: 'rawg';
+  src?: 'rawg' | 'perso';
   rawg?: InfoRawg;
   /** Genre ou niveau corrigé par toi dans l'appli */
   corr?: boolean;
@@ -86,7 +86,20 @@ export interface Choix {
   prixVus?: [string, number][];
   /** Ta correction du genre ou du niveau (prime sur le fichier et sur RAWG) */
   corr?: { g?: string; t?: number };
+  /** Achat : [date ISO, prix] (noté quand le jeu passe à « à toi ») */
+  achat?: [string, number | null];
+  /** Temps de jeu perso (heures) et avancement (0-100 %) */
+  heures?: number;
+  avance?: number;
+  /** Prix de revente souhaité */
+  revente?: number;
+  /** Prêt : à qui, depuis quand */
+  pretA?: string;
+  pretLe?: string;
 }
+
+export interface Actu { titre: string; lien: string; date: string | null; source: string; cat: 'actu' | 'psplus' | 'deal'; jeux: string[] }
+export interface Actus { genere: string | null; rapport: { source: string; ok: boolean; n: number; erreur?: string }[]; items: Actu[] }
 
 export type MesChoix = Record<string, Choix>;
 

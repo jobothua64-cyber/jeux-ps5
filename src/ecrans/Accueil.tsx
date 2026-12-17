@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useEtat } from '../etat';
 import { useReglages, WIDGETS, type Widget } from '../reglages';
-import { AffichePrix, CompteARebours, CreditRawg, Fiche, Jaquette, Section } from '../composants';
-import { compteurs, euros, franchises, miensATrier, niveau, prochainAchat, rang, recommandations, soldesActives, statutDe, veuxEnSoldes, XP_PAR_NIVEAU } from '../logique';
-import { lireJournal, rappelExport } from '../sauvegarde';
+import { AffichePrix, CompteARebours, CreditRawg, exporterSauvegarde, Fiche, Jaquette, Section } from '../composants';
+import { LigneActu } from './Actus';
+import { actusPourMoi, compteurs, euros, franchises, gid, miensATrier, niveau, prochainAchat, rang, recommandations, soldesActives, statutDe, veuxEnSoldes, XP_PAR_NIVEAU } from '../logique';
+import { CLE_OBJECTIF, jourLocal, lireJournal, lireJours, rappelExport, serie } from '../sauvegarde';
 import type { Jeu } from '../types';
 import type { Ecran } from '../App';
 
@@ -21,7 +22,15 @@ export function Rangee({ jeux, ouvrir, legende }: { jeux: Jeu[]; ouvrir: (j: Jeu
 }
 
 export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
-  const { ctx, xp, trophees, profil, catalogue, journalVersion } = useEtat();
+  const { ctx, xp, trophees, profil, catalogue, journalVersion, actus, annuler, nbAnnulables, notifier, choix } = useEtat();
+  const [objectif, setObjectif] = useState(() => Number(localStorage.getItem(CLE_OBJECTIF)) || 20);
+  const [, rafraichir] = useState(0);
+  const jours = useMemo(() => lireJours(localStorage), [journalVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const auj = jours[jourLocal(ctx.maintenant)] ?? 0;
+  const suite = serie(jours, objectif, ctx.maintenant);
+  const actusMoi = useMemo(() => actusPourMoi(ctx, actus?.items ?? []).filter((a) => a.cat !== 'deal'), [ctx, actus]);
+  const actusTop = [...actusMoi].sort((a, b) => b.score - a.score || (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 4);
+  const prets = ctx.donnees.jeux.filter((j) => statutDe(ctx, j) === 'prete');
   const { r, maj } = useReglages();
   const [fiche, setFiche] = useState<Jeu | null>(null);
   const [edition, setEdition] = useState(false);
@@ -153,8 +162,51 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
         )}
       </Section>
     ),
+    sauvegarde: rappelExport(localStorage, ctx.maintenant) ? (
+      <div className="panneau alerte ligne entre" role="note">
+        <span><b>Sauvegarde à faire</b><div className="petit">Plus de 14 jours sans copie de tes choix hors de l’appli.</div></span>
+        <button className="btn mini" onClick={async () => { if (await exporterSauvegarde(choix)) { notifier('Sauvegarde', 'Fichier prêt, range-le dans Fichiers ou iCloud.'); rafraichir((x) => x + 1); } }}>Enregistrer</button>
+      </div>
+    ) : null,
+    objectif: (
+      <Section titre="Objectif du jour" action={<select className="champ" style={{ width: 'auto', minHeight: 30, padding: '2px 8px' }} aria-label="Objectif de tri par jour" value={objectif} onChange={(e) => { const v = Number(e.target.value); setObjectif(v); localStorage.setItem(CLE_OBJECTIF, String(v)); }}>{[10, 20, 30, 50, 100].map((n) => <option key={n} value={n}>{n} / jour</option>)}</select>}>
+        <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
+          <div style={{ flex: 1 }}>
+            <div className="ligne entre petit"><span><b className="mono" style={{ color: 'var(--texte)' }}>{Math.min(auj, objectif)}</b> / {objectif} jeux triés</span><span>{suite > 0 ? `🔥 ${suite} jour${suite > 1 ? 's' : ''} d’affilée` : 'Lance ta série !'}</span></div>
+            <div className="barre" role="progressbar" aria-label="Objectif du jour" aria-valuenow={Math.min(auj, objectif)} aria-valuemin={0} aria-valuemax={objectif} style={{ marginTop: 6 }}><i style={{ width: `${Math.min(100, (auj / objectif) * 100)}%` }} /></div>
+          </div>
+          <button className="btn mini" onClick={() => aller('swipe')} style={{ flex: 'none' }}>{auj >= objectif ? '✓ Fait' : 'Trier'}</button>
+        </div>
+      </Section>
+    ),
+    actus: actus?.items?.length ? (
+      <Section titre="Actus" action={<button className="btn mini gris" onClick={() => aller('actus')}>Tout voir</button>}>
+        {actusTop.map((a) => <LigneActu key={a.lien} a={a} ouvrir={(n) => { const j = ctx.donnees.jeux.find((x) => x.n === n); if (j) setFiche(j); }} />)}
+      </Section>
+    ) : (
+      <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => aller('actus')}>
+        <span><b style={{ fontSize: '1.05rem' }}>📰 Actus</b><div className="petit">Les nouvelles de tes jeux, chaque matin</div></span>
+        <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
+      </button>
+    ),
+    prets: prets.length ? (
+      <Section titre="Jeux prêtés">
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile">
+          {prets.map((j) => {
+            const c = ctx.choix[gid(j.n)] ?? {};
+            const jours = c.pretLe ? Math.floor((ctx.maintenant.getTime() - Date.parse(c.pretLe)) / 86400000) : null;
+            return (
+              <li key={j.n} className="ligne entre cliquable" style={{ flexWrap: 'nowrap' }} onClick={() => setFiche(j)}>
+                <span><b>{j.n}</b><div className="petit">{c.pretA ? `à ${c.pretA}` : 'à qui ? (touche pour noter)'}</div></span>
+                <span className={`pastille ${jours != null && jours > 30 ? 'jaune' : ''}`}>{jours == null ? '—' : jours > 30 ? `${jours} j : à récupérer ?` : `${jours} j`}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+    ) : null,
     activite: journal.length ? (
-      <Section titre="Activité récente">
+      <Section titre="Activité récente" action={nbAnnulables > 0 ? <button className="btn mini gris" onClick={() => { const q = annuler(); if (q) notifier('Annulé', `Retour en arrière : ${q}`); }}>↶ Annuler ({nbAnnulables})</button> : undefined}>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile petit">
           {journal.map((e, i) => (
             <li key={i} className="ligne entre" style={{ flexWrap: 'nowrap' }}>
@@ -187,13 +239,6 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
         <h1 className="titre-neon glitch">Ta liste PS5</h1>
         <button className="btn mini gris rond" onClick={() => setEdition((v) => !v)} aria-pressed={edition}>{edition ? 'Terminé' : 'Personnaliser'}</button>
       </header>
-
-      {rappelExport(localStorage, ctx.maintenant) && (
-        <div className="panneau alerte ligne entre petit" role="note">
-          <span>Pense à sauvegarder tes choix.</span>
-          <button className="btn mini" onClick={() => aller('profil')}>Sauvegarder</button>
-        </div>
-      )}
 
       {edition ? (
         <Section titre="Blocs de l'accueil">

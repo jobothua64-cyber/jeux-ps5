@@ -25,6 +25,13 @@ export default defineConfig({
         theme_color: '#07060d',
         start_url: '.',
         scope: '.',
+        // Appui long sur l'icône (Android, PC) ; l'iPhone ne les propose pas
+        shortcuts: [
+          { name: 'Swipe', url: './#swipe', icons: [{ src: 'icone-192.png', sizes: '192x192' }] },
+          { name: 'Panier', url: './#panier', icons: [{ src: 'icone-192.png', sizes: '192x192' }] },
+          { name: 'Ma liste', url: './#liste', icons: [{ src: 'icone-192.png', sizes: '192x192' }] },
+          { name: 'Actus', url: './#actus', icons: [{ src: 'icone-192.png', sizes: '192x192' }] },
+        ],
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
@@ -41,7 +48,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'images-rawg',
-              expiration: { maxEntries: 400 },
+              expiration: { maxEntries: 1500 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

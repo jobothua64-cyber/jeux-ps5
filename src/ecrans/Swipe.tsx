@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useEtat } from '../etat';
 import { AffichePrix, CreditRawg, Fiche, Jaquette, Metacritic, NiveauPastille, Pastilles, fondSecours, nomStatut, vibrer } from '../composants';
-import { gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
+import { gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, ORDRES_PIOCHE, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
 import type { Choix, Jeu, Statut } from '../types';
 
 interface Coup { index: number; jeu: Jeu; avant: Choix | undefined; statut: Statut | null }
@@ -58,7 +58,10 @@ export function Swipe() {
 
   const jeu = deck[i];
   const suivant = deck[i + 1];
-  const modeRevoir = mode === 'panier' || mode === 'plustard';
+  const modeRevoir = mode === 'panier' || mode === 'plustard' || mode === 'non';
+  // Diaporama des captures sur la carte
+  const [vueImg, setVueImg] = useState(0);
+  useEffect(() => setVueImg(0), [i, deck]);
 
   const decider = useCallback(async (s: Statut | null) => {
     if (!jeu || occupe.current) return;
@@ -120,7 +123,9 @@ export function Swipe() {
     return () => window.removeEventListener('keydown', k);
   }, [decider, annuler, fiche, tuto, jeu]);
 
-  const image = jeu ? infoRawg(jeu)?.image : null;
+  const info = jeu ? infoRawg(jeu) : undefined;
+  const images = info ? ([info.image, ...(info.captures ?? [])].filter(Boolean) as string[]) : [];
+  const image = images[vueImg % Math.max(1, images.length)] ?? null;
   const stat = useMemo(() => (jeu ? statGenreTexte(profil, jeu.g) : ''), [profil, jeu]);
   const actuel = jeu ? (choix[gid(jeu.n)]?.statut ?? '') : '';
 
@@ -156,6 +161,11 @@ export function Swipe() {
             <button className={`btn mini ${f.depuis2020 ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, depuis2020: !f.depuis2020 })}>Depuis 2020</button>
             <button className={`btn mini ${f.top ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, top: !f.top })}>Très bons seulement</button>
             <button className={`btn mini ${f.ps5 ? 'actif-cyan' : 'gris'}`} onClick={() => changer(mode, { ...f, ps5: !f.ps5 })}>Sur PS5</button>
+          </div>
+          <div className="puces" role="group" aria-label="Ordre du swipe">
+            {ORDRES_PIOCHE.map((o) => (
+              <button key={o.id} className={`btn mini ${(f.ordre ?? 'conseil') === o.id ? 'actif-cyan' : 'gris'}`} aria-pressed={(f.ordre ?? 'conseil') === o.id} onClick={() => changer(mode, { ...f, ordre: o.id === 'conseil' ? undefined : o.id, graine: o.id === 'hasard' ? Date.now() % 100000 : undefined })}>{o.label}</button>
+            ))}
           </div>
         </div>
       )}
@@ -207,7 +217,17 @@ export function Swipe() {
                   else if (o.x < -110 || v.x < -700) decider('non');
                 } else if (o.y < -120 || v.y < -800) decider('plustard');
               }}
-              onTap={() => setFiche(jeu)}
+              onTap={(ev, t) => {
+                // Toucher le haut de la carte à gauche / à droite : image précédente / suivante. Ailleurs : la fiche.
+                const el = (ev.target as HTMLElement).closest('article');
+                const b = el?.getBoundingClientRect();
+                if (b && images.length > 1 && t.point.y - window.scrollY - b.top < b.height * 0.55) {
+                  const x0 = (t.point.x - window.scrollX - b.left) / b.width;
+                  if (x0 < 0.33) { setVueImg((v) => (v - 1 + images.length) % images.length); return; }
+                  if (x0 > 0.67) { setVueImg((v) => (v + 1) % images.length); return; }
+                }
+                setFiche(jeu);
+              }}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
             >
@@ -216,7 +236,9 @@ export function Swipe() {
               <motion.div className="tampon oui" style={{ opacity: lueurOui }}>Je veux</motion.div>
               <motion.div className="tampon non" style={{ opacity: lueurNon }}>Non</motion.div>
               <motion.div className="tampon tard" style={{ opacity: lueurTard }}>Plus tard</motion.div>
-              <Jaquette jeu={jeu} priorite titre={false} enfants={
+              {images.length > 1 && <div className="diapo-points" aria-hidden>{images.slice(0, 6).map((u, k) => <i key={u} className={k === vueImg % images.length ? 'on' : ''} />)}</div>}
+              <a className="btn-video" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(jeu.n + ' bande annonce')}`} target="_blank" rel="noopener noreferrer" aria-label="Bande-annonce" onPointerDownCapture={(e) => e.stopPropagation()}>▶</a>
+              <Jaquette jeu={jeu} src={image} nom={jeu.n} priorite titre={false} enfants={
                 <div className="titre-carte">
                   <h3>{jeu.n}</h3>
                   <div className="petit">{[jeu.y || null, ctx.donnees.genres[jeu.g], libellePlateforme(jeu.p)].filter(Boolean).join(' · ')}</div>

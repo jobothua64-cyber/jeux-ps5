@@ -93,7 +93,7 @@ export function statutDe(ctx: Contexte, j: Jeu): Statut {
    Pioche du swipe
    ========================================================= */
 
-export type ModePioche = 'tout' | 'amazon' | 'miens' | 'decouvertes' | 'panier' | 'plustard';
+export type ModePioche = 'tout' | 'amazon' | 'miens' | 'decouvertes' | 'panier' | 'plustard' | 'non';
 
 export const MODES_PIOCHE: { id: ModePioche; label: string }[] = [
   { id: 'tout', label: 'Tout' },
@@ -102,9 +102,30 @@ export const MODES_PIOCHE: { id: ModePioche; label: string }[] = [
   { id: 'decouvertes', label: 'Découvertes' },
   { id: 'panier', label: 'Revoir mon panier' },
   { id: 'plustard', label: 'Mis de côté' },
+  { id: 'non', label: 'Revoir mes Non' },
 ];
 
-export interface FiltresPioche { genre?: string; sansPlus?: boolean; depuis2020?: boolean; jeu?: 'solo' | 'coop' | ''; top?: boolean; ps5?: boolean }
+export type OrdrePioche = 'conseil' | 'note' | 'recent' | 'hasard';
+export const ORDRES_PIOCHE: { id: OrdrePioche; label: string }[] = [
+  { id: 'conseil', label: 'Conseillé' },
+  { id: 'note', label: 'Meilleurs d’abord' },
+  { id: 'recent', label: 'Plus récents' },
+  { id: 'hasard', label: 'Au hasard' },
+];
+
+/** Mélange stable (même graine = même ordre), pour que « Au hasard » ne bouge pas à chaque affichage. */
+export function melanger<T>(l: T[], graine: number): T[] {
+  const r = [...l];
+  let x = graine || 1;
+  for (let i = r.length - 1; i > 0; i--) {
+    x = (x * 1103515245 + 12345) & 0x7fffffff;
+    const k = x % (i + 1);
+    [r[i], r[k]] = [r[k], r[i]];
+  }
+  return r;
+}
+
+export interface FiltresPioche { genre?: string; sansPlus?: boolean; depuis2020?: boolean; jeu?: 'solo' | 'coop' | ''; top?: boolean; ps5?: boolean; ordre?: OrdrePioche; graine?: number }
 
 export function compareNom(x: string, y: string) {
   return x.localeCompare(y, 'fr', { sensitivity: 'base' });
@@ -178,6 +199,9 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
     case 'plustard':
       l = j.filter((x) => statutDe(ctx, x) === 'plustard');
       break;
+    case 'non':
+      l = j.filter((x) => statutDe(ctx, x) === 'non');
+      break;
     case 'amazon':
       l = j.filter((x) => aTrier(ctx, x) && x.s === 'p');
       break;
@@ -190,7 +214,17 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
     default:
       l = j.filter((x) => aTrier(ctx, x));
   }
-  return l.filter((x) => filtreOk(x, f)).sort(ordrePioche);
+  l = l.filter((x) => filtreOk(x, f));
+  switch (f.ordre) {
+    case 'note':
+      return l.sort((a, b) => b.t - a.t || noteSur100(b) - noteSur100(a) || b.y - a.y || compareNom(a.n, b.n));
+    case 'recent':
+      return l.sort((a, b) => b.y - a.y || b.t - a.t || compareNom(a.n, b.n));
+    case 'hasard':
+      return melanger(l.sort((a, b) => compareNom(a.n, b.n)), f.graine ?? 1);
+    default:
+      return l.sort(ordrePioche);
+  }
 }
 
 /* =========================================================
@@ -803,4 +837,189 @@ export function texteCSV(ctx: Contexte): string {
     ].map(csv).join(';'));
   }
   return '\ufeff' + t.join('\r\n');
+}
+
+/* =========================================================
+   Extras (v3) : argent, bilan, défis, pote, calendrier, santé
+   ========================================================= */
+
+/** Achats notés dans le mois (date de passage à « à toi »). */
+export function depensesMois(ctx: Contexte, maintenant = ctx.maintenant) {
+  const m = maintenant.toISOString().slice(0, 7);
+  const l = ctx.donnees.jeux
+    .map((j) => ({ jeu: j, achat: ctx.choix[gid(j.n)]?.achat }))
+    .filter((x) => x.achat && x.achat[0].slice(0, 7) === m) as { jeu: Jeu; achat: [string, number | null] }[];
+  return { jeux: l, total: Math.round(l.reduce((t, x) => t + (x.achat[1] ?? 0), 0) * 100) / 100, sansPrix: l.filter((x) => x.achat[1] == null).length };
+}
+
+/** Bilan d'une année : jeux finis, achetés, heures notées, genre préféré. */
+export function bilanAnnee(ctx: Contexte, annee: number) {
+  const a = String(annee);
+  const finis: Jeu[] = [];
+  const achetes: { jeu: Jeu; prix: number | null }[] = [];
+  let heures = 0;
+  const genres = new Map<string, number>();
+  let veux = 0;
+  let non = 0;
+  for (const j of ctx.donnees.jeux) {
+    const c = ctx.choix[gid(j.n)];
+    if (!c) continue;
+    if (c.fin?.startsWith(a)) { finis.push(j); genres.set(j.g, (genres.get(j.g) ?? 0) + 1); }
+    if (c.achat?.[0].startsWith(a)) achetes.push({ jeu: j, prix: c.achat[1] });
+    if (c.heures && (c.maj?.startsWith(a) || c.fin?.startsWith(a))) heures += c.heures;
+    if (c.maj?.startsWith(a)) { if (c.statut === 'veux') veux++; if (c.statut === 'non') non++; }
+  }
+  const top = [...genres.entries()].sort((x, y) => y[1] - x[1])[0];
+  return {
+    annee, finis, achetes, heures, veux, non,
+    depense: Math.round(achetes.reduce((t, x) => t + (x.prix ?? 0), 0) * 100) / 100,
+    genre: top ? ctx.donnees.genres[top[0]] : null,
+  };
+}
+
+export function texteBilan(b: ReturnType<typeof bilanAnnee>): string {
+  return [
+    `Mon année ${b.annee} sur PS5`,
+    `${b.finis.length} jeu(x) fini(s)${b.finis.length ? ' : ' + b.finis.map((j) => j.n).join(', ') : ''}`,
+    `${b.achetes.length} jeu(x) acheté(s), ${euros(b.depense)} notés`,
+    b.heures ? `${b.heures} h de jeu notées` : '',
+    b.genre ? `Genre le plus fini : ${b.genre}` : '',
+    `${b.veux} Je veux et ${b.non} Non cette année`,
+  ].filter(Boolean).join('\n');
+}
+
+/** Profil de joueur en une phrase (d'après tes choix). */
+export function profilJoueur(p: Profil): { titre: string; detail: string } {
+  // taux et soloVeux sont des parts entre 0 et 1
+  const g = p.ouiPlus[0] ?? [...p.genres].filter((x) => x.veux > 0).sort((a, b) => b.veux - a.veux)[0];
+  const solo = p.facon.soloVeux;
+  const type = solo == null ? 'Joueur' : solo >= 0.7 ? 'Aventurier solo' : solo <= 0.4 ? 'Joueur d’équipe' : 'Joueur polyvalent';
+  const exigence = p.taux == null ? '' : p.taux < 0.25 ? 'très exigeant' : p.taux < 0.45 ? 'exigeant' : 'curieux';
+  return {
+    titre: [type, g ? `fan de ${g.label}` : ''].filter(Boolean).join(' · '),
+    detail: [exigence && `Plutôt ${exigence}`, p.taux != null && `${Math.round(p.taux * 100)} % de oui`, solo != null && `${Math.round(solo * 100)} % de solo dans tes Je veux`].filter(Boolean).join(' · '),
+  };
+}
+
+/** Jeux proches : même genre, niveau proche, pas encore triés, meilleurs d'abord. */
+export function similaires(ctx: Contexte, j: Jeu, genresRawg: (x: Jeu) => string[] = (x) => x.rawg?.genres ?? [], n = 10): Jeu[] {
+  const gr = new Set(genresRawg(j));
+  return ctx.donnees.jeux
+    .filter((x) => x.n !== j.n && x.g === j.g && aTrier(ctx, x))
+    .map((x) => ({ x, s: (genresRawg(x).filter((g) => gr.has(g)).length) * 2 + x.t - Math.abs(x.t - j.t) + (Math.abs(x.y - j.y) <= 3 ? 1 : 0) + noteSur100(x) / 50 }))
+    .sort((a, b) => b.s - a.s || compareNom(a.x.n, b.x.n))
+    .slice(0, n)
+    .map((a) => a.x);
+}
+
+export interface Defi { id: string; nom: string; actuel: number; cible: number; reussi: boolean }
+
+/** Défis du moment (mois et semaine en cours). */
+export function defis(ctx: Contexte, jours: Record<string, number>, maintenant = ctx.maintenant): Defi[] {
+  const mois = maintenant.toISOString().slice(0, 7);
+  const finisMois = Object.values(ctx.choix).filter((c) => c.fin?.startsWith(mois)).length;
+  const achatsMois = Object.values(ctx.choix).filter((c) => c.achat?.[0].startsWith(mois)).length;
+  const lundi = new Date(maintenant);
+  lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7));
+  let semaine = 0;
+  for (let d = new Date(lundi); d <= maintenant; d.setDate(d.getDate() + 1)) {
+    semaine += jours[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`] ?? 0;
+  }
+  const l: Omit<Defi, 'reussi'>[] = [
+    { id: 'finir', nom: 'Finir 1 jeu ce mois-ci', actuel: finisMois, cible: 1 },
+    { id: 'trier', nom: 'Trier 100 jeux cette semaine', actuel: semaine, cible: 100 },
+    { id: 'sobre', nom: 'Aucun achat ce mois-ci', actuel: achatsMois === 0 ? 1 : 0, cible: 1 },
+  ];
+  return l.map((d) => ({ ...d, actuel: Math.min(d.actuel, d.cible), reussi: d.actuel >= d.cible }));
+}
+
+/** Comparaison avec la sauvegarde d'un pote. */
+export function comparerPote(ctx: Contexte, pote: MesChoix) {
+  const st = (c: MesChoix, j: Jeu) => (c[gid(j.n)]?.statut ?? '') as Statut | '';
+  const moiPossede = (j: Jeu) => estPossede(statutDe(ctx, j));
+  const luiPossede = (j: Jeu) => estPossede(st(pote, j)) || st(pote, j) === 'aie';
+  const tous = ctx.donnees.jeux;
+  const enCommun = tous.filter((j) => moiPossede(j) && luiPossede(j));
+  return {
+    enCommun,
+    coop: enCommun.filter((j) => /[lce]/.test(j.m)),
+    tuAsIlVeut: tous.filter((j) => moiPossede(j) && st(pote, j) === 'veux'),
+    ilATuVeux: tous.filter((j) => luiPossede(j) && statutDe(ctx, j) === 'veux'),
+    vousVoulez: tous.filter((j) => statutDe(ctx, j) === 'veux' && st(pote, j) === 'veux'),
+  };
+}
+
+/** Fichier calendrier (.ics) des sorties : ton fichier + jeux de ta liste pas encore sortis (date RAWG). */
+export function texteICS(sorties: { nom: string; date: string; detail?: string }[], maintenant = new Date()): string {
+  const echap = (t: string) => t.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const stamp = maintenant.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = sorties
+    .filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.date))
+    .map((x) => {
+      const d = x.date.replace(/-/g, '');
+      const fin = new Date(Date.UTC(+x.date.slice(0, 4), +x.date.slice(5, 7) - 1, +x.date.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+      return ['BEGIN:VEVENT', `UID:${gid(x.nom)}-${d}@ta-liste-ps5`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${fin}`, `SUMMARY:${echap('Sortie : ' + x.nom)}`, x.detail ? `DESCRIPTION:${echap(x.detail)}` : '', 'BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', `DESCRIPTION:${echap(x.nom + ' sort demain')}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n');
+    });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ta liste PS5//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Sorties PS5', ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+
+/** Dates du fichier « sorties2027 » (ex. « 12 mars 2027 ») converties en AAAA-MM-JJ quand c'est un jour précis. */
+const MOIS_FR = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+export function dateFr(t: string): string | null {
+  const m = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-z]+)\.?\s+(\d{4})/);
+  if (!m) return null;
+  // « janv. », « févr. » : on compare le début du mot
+  const mo = MOIS_FR.findIndex((x) => x.startsWith(m[2]));
+  return mo < 0 ? null : `${m[3]}-${String(mo + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
+/** Texte pour une liste de cadeaux (priorités d'abord, avec un lien de recherche). */
+export function texteCadeaux(ctx: Contexte): string {
+  const l = panier(ctx, 'prio');
+  const out = ['Ma liste de cadeaux PS5 🎁', ''];
+  for (const x of l) {
+    const p = x.prix != null ? ` (≈ ${euros(x.prix)})` : '';
+    out.push(`${x.prio === 1 ? '★ ' : '- '}${x.jeu.n}${p}`);
+  }
+  out.push('', '★ = ceux qui me font le plus envie');
+  return out.join('\n');
+}
+
+/** Annonce de revente prête à coller (Leboncoin, Vinted…). */
+export function texteAnnonce(j: Jeu, prix: number | null, support: string | null | undefined): string {
+  return [
+    `${j.n} – ${j.p === 'PS4' ? 'PS4 (compatible PS5)' : j.p.includes('PS5') ? 'PS5' : j.p}`,
+    `${support === 'numerique' ? 'Version numérique' : 'Jeu en boîte, très bon état'}.`,
+    prix != null ? `Prix : ${euros(prix)}.` : '',
+    'Remise en main propre ou envoi.',
+  ].filter(Boolean).join('\n');
+}
+
+/** Contrôle de tes données : ce qui manque ou cloche. */
+export function santeDonnees(ctx: Contexte, aImage: (j: Jeu) => boolean) {
+  const miens = ctx.donnees.jeux.filter((j) => !estDecouverte(j));
+  const veux = ctx.donnees.jeux.filter((j) => statutDe(ctx, j) === 'veux');
+  const noms = new Map<string, string[]>();
+  for (const j of ctx.donnees.jeux) {
+    const k = gid(j.n).replace(/-(ps4|ps5|remastered|edition|deluxe)$/g, '');
+    noms.set(k, [...(noms.get(k) ?? []), j.n]);
+  }
+  return {
+    sansImage: miens.filter((j) => !aImage(j)),
+    veuxSansPrix: veux.filter((j) => prixNombre(ctx, j) == null),
+    doublons: [...noms.values()].filter((l) => l.length > 1),
+    corriges: ctx.donnees.jeux.filter((j) => j.corr),
+    sansAvis: miens.filter((j) => j.t === -1),
+  };
+}
+
+/** Actus : celles qui citent tes jeux d'abord. */
+export function actusPourMoi<T extends { jeux: string[]; date: string | null }>(ctx: Contexte, items: T[]): (T & { score: number })[] {
+  const poids = (n: string) => {
+    const j = ctx.donnees.jeux.find((x) => x.n === n);
+    if (!j) return 0;
+    const s = statutDe(ctx, j);
+    return s === 'veux' ? 3 : estPossede(s) ? 2 : estDecouverte(j) ? 0 : 1;
+  };
+  return items.map((x) => ({ ...x, score: Math.max(0, ...x.jeux.map(poids)) }));
 }

@@ -11,7 +11,10 @@ Elle s'installe sur l'écran d'accueil de ton iPhone, marche sur PC et même san
 | Swipe | Droite = Je veux · Gauche = Non · Haut = Plus tard. Catégories : Tout, Ex-panier Amazon, Ma liste, Découvertes, Revoir mon panier, Mis de côté. |
 | Ma liste | Onglets À trier, Je veux, En cours, Plus tard, À moi, Finis, Écartés. 3 vues, filtres, 7 tris. |
 | Panier | Tous tes « Je veux » : prix, priorité (Vite / Normal / Un jour), prix cible, bons plans, budget optimal. |
-| Profil | 4 styles (Sobre, Néon, Clair, Noir OLED) + jour/nuit auto, taille du texte, goûts, trophées, export tableur, sauvegarde. |
+| Profil | 4 styles + couleur d'accent, jour/nuit, mode une main, défis, bilan de l'année, ta pile, « Avec un pote », trophées, sauvegarde. |
+| Actus | Les nouvelles des sites de jeux (lues chaque matin par GitHub), tes jeux d'abord, PS Plus, bons plans. |
+
+🔍 La loupe en bas à droite cherche partout (touche **/** sur PC). **Ctrl+Z** annule (20 actions).
 
 - **Tout est dans le swipe, à la suite** : d'abord les jeux de l'ex-panier Amazon, puis le reste de ta liste, puis les **découvertes** RAWG (tous les jeux PS4/PS5 notés au moins 5/10).
 - **Panier = tes « Je veux »** : ce que tu veux va au panier ; l'ex-panier Amazon passe d'abord dans le swipe.
@@ -113,6 +116,7 @@ Il n'y a pas de synchro automatique : il faudrait un serveur et un compte.
 - Découvertes (`public/catalogue.json`) : RAWG, règle **Metacritic ≥ 50, ou note des joueurs ≥ 2,5/5 avec au moins 20 votes**.
   Récupérées par GitHub Actions une fois par semaine (cache), jamais depuis l'appli.
 
+Le détail des 40 ajouts v3 et de ce qui est impossible est dans `docs/FONCTIONS_v3_2026-12-17.md`.
 Le détail (ce qui marche, ce qui est impossible et pourquoi, décisions, schéma des données) est dans [`docs/`](docs/).
 
 ## Pour l'aide technique

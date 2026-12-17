@@ -1,19 +1,21 @@
 import { useRef, useState } from 'react';
 import { useEtat } from '../etat';
-import { THEMES, useReglages } from '../reglages';
-import { Barres, CreditRawg, Section, telecharger, useCopier } from '../composants';
-import { euros, gid, niveau, pourcent, rang, texteClaude, texteCSV, texteJeVeux, XP_PAR_NIVEAU } from '../logique';
-import { creerSauvegarde, lireSauvegarde, nomFichierSauvegarde, noterExport, rappelExport } from '../sauvegarde';
-import type { MesChoix } from '../types';
+import { ACCENTS, THEMES, useReglages } from '../reglages';
+import { Barres, CreditRawg, exporterSauvegarde, Section, telecharger, useCopier } from '../composants';
+import { bilanAnnee, defis, estDecouverte, estPossede, euros, gid, niveau, pourcent, profilJoueur, rang, statutDe, texteBilan, texteClaude, texteCSV, texteJeVeux, XP_PAR_NIVEAU } from '../logique';
+import { creerSauvegarde, lireCopies, lireJours, lireSauvegarde, noterExport, rappelExport } from '../sauvegarde';
+import type { Jeu, MesChoix } from '../types';
 import { Diagnostic } from './Diagnostic';
 
 export function ProfilEcran() {
-  const { ctx, choix, profil: p, trophees, xp, remplacerChoix, notifier, catalogue } = useEtat();
+  const { ctx, choix, profil: p, trophees, xp, remplacerChoix, remplacerAjouts, notifier, catalogue, infoRawg, journalVersion } = useEtat();
+  const [annee, setAnnee] = useState(() => new Date().getFullYear());
+  const [horsLigne, setHorsLigne] = useState<string>('');
   const { r, maj } = useReglages();
   const { copier, modal } = useCopier();
   const [diag, setDiag] = useState(false);
   const [texteRestaure, setTexteRestaure] = useState('');
-  const [apercu, setApercu] = useState<{ choix: MesChoix; date: string | null } | null>(null);
+  const [apercu, setApercu] = useState<{ choix: MesChoix; date: string | null; ajouts: Jeu[] } | null>(null);
   const [erreur, setErreur] = useState('');
   const fichier = useRef<HTMLInputElement>(null);
   const [, forcer] = useState(0);
@@ -24,10 +26,27 @@ export function ProfilEcran() {
   const texteSauvegarde = () => JSON.stringify(creerSauvegarde(choix), null, 1);
   const ids = new Set(ctx.donnees.jeux.map((j) => gid(j.n)));
 
-  const exporter = () => {
-    telecharger(nomFichierSauvegarde(), texteSauvegarde(), 'application/json');
-    noterExport(localStorage);
-    forcer((n) => n + 1);
+  const exporter = async () => {
+    if (await exporterSauvegarde(choix)) forcer((n) => n + 1);
+  };
+  const pj = profilJoueur(p);
+  const bilan = bilanAnnee(ctx, annee);
+  const lesDefis = defis(ctx, lireJours(localStorage));
+  void journalVersion;
+  // Ta pile : jeux à toi pas finis × durée moyenne RAWG
+  const pile = ctx.donnees.jeux.filter((j) => ['aie', 'encours', 'rejouer'].includes(statutDe(ctx, j)));
+  const heuresPile = pile.reduce((h, j) => h + Math.max(0, (infoRawg(j)?.duree ?? 0) - (ctx.choix[gid(j.n)]?.heures ?? 0)), 0);
+  const sansDuree = pile.filter((j) => !infoRawg(j)?.duree).length;
+  const garderHorsLigne = async () => {
+    // Le navigateur garde les images qu'il a déjà chargées : on charge celles de tes jeux une fois.
+    const jeux = ctx.donnees.jeux.filter((j) => !estDecouverte(j) || statutDe(ctx, j) === 'veux' || estPossede(statutDe(ctx, j)));
+    const urls = [...new Set(jeux.map((j) => infoRawg(j)?.image).filter(Boolean) as string[])];
+    let ok = 0;
+    for (let i = 0; i < urls.length; i += 6) {
+      await Promise.all(urls.slice(i, i + 6).map((u) => fetch(u, { mode: 'no-cors' }).then(() => { ok++; }).catch(() => {})));
+      setHorsLigne(`${ok} / ${urls.length} jaquettes…`);
+    }
+    setHorsLigne(`${ok} jaquettes gardées sur cet appareil.`);
   };
   const preparer = (texte: string) => {
     const res = lireSauvegarde(texte);
@@ -38,7 +57,8 @@ export function ProfilEcran() {
   const valider = () => {
     if (!apercu) return;
     remplacerChoix(apercu.choix);
-    notifier('Sauvegarde', `${Object.keys(apercu.choix).length} choix restaurés`);
+    if (apercu.ajouts.length) remplacerAjouts(apercu.ajouts);
+    notifier('Sauvegarde', `${Object.keys(apercu.choix).length} choix restaurés${apercu.ajouts.length ? ` et ${apercu.ajouts.length} jeux ajoutés` : ''}`);
     setApercu(null);
     setTexteRestaure('');
     if (fichier.current) fichier.current.value = '';
@@ -66,6 +86,7 @@ export function ProfilEcran() {
           </div>
         </div>
         <div className="barre" style={{ marginTop: 10 }}><i style={{ width: `${((xp % XP_PAR_NIVEAU) / XP_PAR_NIVEAU) * 100}%` }} /></div>
+        <div style={{ marginTop: 10 }} data-testid="profil-joueur"><b>{pj.titre}</b><div className="petit">{pj.detail}</div></div>
       </section>
 
       <Section titre="Apparence">
@@ -94,8 +115,51 @@ export function ProfilEcran() {
           <div className="segment" role="group" aria-label="Espacement">
             {([['aeree', 'Aéré'], ['serree', 'Serré']] as const).map(([v, l]) => <button key={v} aria-pressed={r.densite === v} onClick={() => maj({ densite: v })}>{l}</button>)}
           </div>
+          <div className="petit">Couleur d’accent</div>
+          <div className="choix-accent" role="group" aria-label="Couleur d’accent">
+            {ACCENTS.map((a) => (
+              <button key={a.id} aria-pressed={r.accent === a.id} aria-label={a.label} title={a.label} onClick={() => maj({ accent: a.id })} style={{ background: a.c || 'conic-gradient(var(--accent) 0 50%, var(--accent2) 0)' }} />
+            ))}
+          </div>
+          <label className="interrupteur">
+            <span>Mode une main<div className="petit">Recherche et filtres en bas de l’écran, plus gros boutons</div></span>
+            <input type="checkbox" checked={r.uneMain} onChange={(e) => maj({ uneMain: e.target.checked })} />
+          </label>
         </div>
       </Section>
+
+      <Section titre="Défis du moment">
+        <div className="pile">
+          {lesDefis.map((d) => (
+            <div key={d.id} className="pile" style={{ gap: 3 }}>
+              <div className="ligne entre petit"><span style={{ color: 'var(--texte)' }}>{d.reussi ? '✅' : '⬜'} {d.nom}</span><span className="mono">{d.actuel}/{d.cible}</span></div>
+              <div className="barre cyan" style={{ height: 5 }}><i style={{ width: `${(d.actuel / d.cible) * 100}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section titre={`Bilan ${annee}`} action={<div className="ligne" style={{ gap: 4 }}><button className="btn mini gris" onClick={() => setAnnee((a) => a - 1)} aria-label="Année précédente">‹</button><button className="btn mini gris" onClick={() => setAnnee((a) => a + 1)} aria-label="Année suivante" disabled={annee >= new Date().getFullYear()}>›</button></div>}>
+        <div className="pile">
+          <div className="grille3">
+            <div className="panneau plat compteur cyan"><b>{bilan.finis.length}</b><span>finis</span></div>
+            <div className="panneau plat compteur rose"><b>{bilan.achetes.length}</b><span>achetés</span></div>
+            <div className="panneau plat compteur"><b style={{ fontSize: '1.05rem' }}>{euros(bilan.depense)}</b><span>dépensés</span></div>
+          </div>
+          <p className="petit" style={{ margin: 0 }}>{[bilan.heures ? `${bilan.heures} h de jeu notées` : '', bilan.genre ? `genre le plus fini : ${bilan.genre}` : '', `${bilan.veux} Je veux · ${bilan.non} Non`].filter(Boolean).join(' · ')}</p>
+          <button className="btn mini gris" onClick={() => copier(texteBilan(bilan), 'Ton bilan est copié.')}>Copier mon bilan</button>
+        </div>
+      </Section>
+
+      <Section titre="Ta pile">
+        <p style={{ margin: 0 }}><b className="mono">{pile.length}</b> jeux à toi pas finis · il te faut <b className="mono">≈ {heuresPile} h</b> pour tout finir</p>
+        <p className="petit" style={{ margin: '4px 0 0' }}>Durée moyenne RAWG moins tes heures notées{sansDuree ? ` · ${sansDuree} jeu(x) sans durée connue` : ''}.</p>
+      </Section>
+
+      <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => { location.hash = 'pote'; }}>
+        <span><b style={{ fontSize: '1.05rem' }}>👥 Avec un pote</b><div className="petit">Jeux en commun, coops pour jouer à deux, prêts possibles</div></span>
+        <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
+      </button>
 
       <Section titre="Tes goûts">
         <div className="pile">
@@ -172,6 +236,14 @@ export function ProfilEcran() {
           <details className="repli">
             <summary>Restaurer</summary>
             <div className="pile">
+              {lireCopies(localStorage).length > 0 && (
+                <div className="pile" style={{ gap: 4 }}>
+                  <span className="petit">Copies automatiques (une par jour, dans cet appareil) :</span>
+                  {lireCopies(localStorage).map((c) => (
+                    <button key={c.date} className="btn mini gris" onClick={() => preparer(c.texte)}>{new Date(c.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · {c.nb} choix</button>
+                  ))}
+                </div>
+              )}
               <label className="btn gris">
                 Choisir un fichier
                 <input ref={fichier} type="file" accept="application/json,.json,.txt" className="visuellement-cache" aria-label="Fichier de sauvegarde" onChange={async (e) => { const f = e.target.files?.[0]; if (f) preparer(await f.text()); }} />
@@ -196,6 +268,14 @@ export function ProfilEcran() {
         </div>
       </Section>
 
+      <Section titre="Hors ligne">
+        <div className="pile">
+          <p className="petit" style={{ margin: 0 }}>L’appli marche sans réseau. Pour avoir aussi les jaquettes de tes jeux (pas toutes les découvertes), charge-les une fois en Wi-Fi.</p>
+          <button className="btn" onClick={garderHorsLigne} disabled={horsLigne.endsWith('…')}>Garder les jaquettes hors ligne</button>
+          {horsLigne && <span className="petit" aria-live="polite">{horsLigne}</span>}
+        </div>
+      </Section>
+
       <Section titre="Ta bibliothèque">
         <details className="repli">
           <summary>{ctx.donnees.bibliotheque.length} jeux notés à la main</summary>
@@ -211,7 +291,7 @@ export function ProfilEcran() {
             Jaquettes, captures, notes et dates « RAWG » viennent de rawg.io.{' '}
             {catalogue?.jeux?.length ? <>Découvertes : <span className="mono">{catalogue.jeux.length}</span> jeux ({catalogue.regle}).</> : 'Découvertes pas encore chargées.'}
           </p>
-          <button className="btn plein" onClick={() => setDiag(true)}>Diagnostic RAWG</button>
+          <button className="btn plein" onClick={() => setDiag(true)}>Diagnostic (jaquettes, santé des données)</button>
         </div>
       </Section>
       <div className="large"><CreditRawg /></div>

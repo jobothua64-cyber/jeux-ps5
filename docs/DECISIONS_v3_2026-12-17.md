@@ -1,4 +1,4 @@
-# Décisions (v2, 16/12/2026)
+# Décisions (v3, 17/12/2026)
 
 | # | Décision | Qui | Effet |
 |---|---|---|---|
@@ -10,3 +10,7 @@
 | 6 | iPhone ↔ PC par copier/coller | Joakim | Pas de serveur |
 | 7 | Statuts : liste complète (10) | Joakim | Anciennes sauvegardes toujours lisibles |
 | 8 | Appels RAWG seulement dans GitHub Actions, clé jamais écrite | Prompt d'origine | Site publié même sans clé |
+| 9 | « Fais tout » : les 40 idées, découpées en envois | Joakim | v3 |
+| 10 | Fil d'actus possible via les flux RSS lus par GitHub (correction de mon « impossible » du 16/12) | Claude, corrigé | Titres et liens seulement, 1 fois par jour |
+| 11 | Achat noté automatiquement au passage à « Je l'ai », avec le prix connu à ce moment | Claude (évident) | Alimente budget du mois et bilan |
+| 12 | Copie automatique quotidienne dans l'appareil, en plus de la sauvegarde fichier | Claude (évident) | Ne protège pas d'un téléphone perdu |

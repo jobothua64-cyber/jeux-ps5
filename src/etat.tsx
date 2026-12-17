@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import brut from '../data/jeux-ps5-donnees.json';
-import type { Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
-import { appliquerCorrections, gid, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { ajouterJournal, chargerChoix, enregistrerChoix, noterTrophees, trophesVus } from './sauvegarde';
+import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
+import { appliquerCorrections, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
 export const donneesBase = brut as unknown as Donnees;
@@ -16,6 +16,16 @@ interface Etat {
   definirStatut: (j: Jeu, s: Statut) => void;
   definirPrix: (j: Jeu, p: number | null) => void;
   modifierChoix: (j: Jeu, p: Partial<Choix>) => void;
+  /** Même changement sur plusieurs jeux d'un coup */
+  modifierPlusieurs: (jeux: Jeu[], p: Partial<Choix>) => void;
+  /** Annule la dernière action (jusqu'à 20 en arrière) */
+  annuler: () => string | null;
+  nbAnnulables: number;
+  ajouts: Jeu[];
+  ajouterJeu: (j: Jeu) => void;
+  retirerAjout: (n: string) => void;
+  remplacerAjouts: (l: Jeu[]) => void;
+  actus: Actus | null;
   remplacerChoix: (c: MesChoix) => void;
   profil: Profil;
   trophees: Trophee[];
@@ -50,6 +60,19 @@ const nomStatut = (s: Statut | '' | null | undefined) => (s ? STATUTS[s as Exclu
 
 export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [choix, setChoix] = useState<MesChoix>(() => chargerChoix(localStorage, donneesBase.mesChoix).choix);
+  const [ajouts, setAjouts] = useState<Jeu[]>(() => lireAjouts(localStorage));
+  const [actus, setActus] = useState<Actus | null>(null);
+  // Pile d'annulation : l'état d'avant de chaque jeu touché (20 actions max)
+  const choixRef = useRef(choix);
+  choixRef.current = choix;
+  const pile = useRef<{ avant: Record<string, Choix | undefined>; quoi: string }[]>([]);
+  const [nbAnnulables, setNbAnnulables] = useState(0);
+  const empiler = (ids: string[], c: MesChoix, quoi: string) => {
+    pile.current = [...pile.current, { avant: Object.fromEntries(ids.map((id) => [id, c[id]])), quoi }].slice(-20);
+    setNbAnnulables(pile.current.length);
+  };
+  // Copie automatique de tes choix, une fois par jour
+  useEffect(() => { prendreCopie(localStorage, choix); }, [choix]);
   const maintenant = useMaintenant();
   const [rawg, setRawg] = useState<DonneesRawg | null>(null);
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
@@ -63,16 +86,23 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
       fetch(`${import.meta.env.BASE_URL}${f}`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!fini && j) ok(j as T); }).catch(() => {});
     charger<DonneesRawg>('rawg.json', setRawg);
     charger<Catalogue>('catalogue.json', setCatalogue);
+    charger<Actus>('actus.json', setActus);
     return () => { fini = true; };
   }, []);
 
   // Tes 373 jeux + les découvertes RAWG (jamais de doublon de nom).
   const donnees = useMemo<Donnees>(() => {
-    if (!catalogue?.jeux?.length) return donneesBase;
+    if (!catalogue?.jeux?.length && !ajouts.length) return donneesBase;
     const ids = new Set(donneesBase.jeux.map((j) => gid(j.n)));
-    const ajout = catalogue.jeux.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
-    return { ...donneesBase, jeux: [...donneesBase.jeux, ...ajout] };
-  }, [catalogue]);
+    const sans = (l: Jeu[]) => l.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
+    const perso = sans(ajouts);
+    return { ...donneesBase, jeux: [...donneesBase.jeux, ...perso, ...sans(catalogue?.jeux ?? [])] };
+  }, [catalogue, ajouts]);
+
+  const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
+  const retirerAjout = useCallback((nom: string) => setAjouts((l) => { const n = l.filter((x) => x.n !== nom); enregistrerAjouts(localStorage, n); return n; }), []);
+  const remplacerAjouts = useCallback((l: Jeu[]) => { enregistrerAjouts(localStorage, l); setAjouts(l); }, []);
+  const ctxRef = useRef<Contexte | null>(null);
 
   const maj = useCallback((f: (c: MesChoix) => MesChoix) => {
     setChoix((avant) => {
@@ -83,28 +113,34 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   }, []);
 
   const nettoie = (c: Choix) => {
-    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length || c.corr;
+    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length || c.corr || c.achat || c.heures != null || c.avance != null || c.revente != null || c.pretA;
     return garde ? c : null;
   };
 
   const definirStatut = useCallback((j: Jeu, s: Statut) => {
     const id = gid(j.n);
     const now = new Date().toISOString();
+    empiler([id], choixRef.current, j.n);
     maj((c) => {
       const avant = c[id] ?? {};
       const v: Choix = { ...avant, statut: s || null, maj: now };
       if (s === 'encours' && !v.debut) v.debut = now;
       if (s === 'fini') v.fin = now;
+      if (s === 'prete' && avant.statut !== 'prete') v.pretLe = now;
+      // Achat noté quand le jeu devient « à toi » (prix connu au moment du changement)
+      const devientAMoi = s && estPossede(s) && !estPossede((avant.statut ?? '') as Statut);
+      if (devientAMoi && !v.achat && ctxRef.current) v.achat = [now, prixNombre(ctxRef.current, j)];
       const n = { ...c };
       const ok = nettoie(v);
       if (ok) n[id] = ok; else delete n[id];
       return n;
     });
     ajouterJournal(localStorage, { d: now, n: j.n, de: nomStatut(choix[id]?.statut), a: nomStatut(s) });
+    if (s) noterTri(localStorage);
     setJV((v) => v + 1);
   }, [maj, choix]);
 
-  const definirPrix = useCallback((j: Jeu, p: number | null) => maj((c) => {
+  const definirPrix = useCallback((j: Jeu, p: number | null) => { empiler([gid(j.n)], choixRef.current, j.n); maj((c) => {
     const id = gid(j.n);
     const avant = c[id] ?? {};
     const v: Choix = { ...avant, prix: p, maj: new Date().toISOString() };
@@ -113,16 +149,32 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     const ok = nettoie(v);
     if (ok) n[id] = ok; else delete n[id];
     return n;
-  }), [maj]);
+  }); }, [maj]);
 
-  const modifierChoix = useCallback((j: Jeu, p: Partial<Choix>) => maj((c) => {
-    const id = gid(j.n);
-    const v: Choix = { statut: null, prix: null, ...c[id], ...p };
+  const modifierPlusieurs = useCallback((jeux: Jeu[], p: Partial<Choix>) => { empiler(jeux.map((j) => gid(j.n)), choixRef.current, jeux.length === 1 ? jeux[0].n : `${jeux.length} jeux`); maj((c) => {
+    const ids = jeux.map((j) => gid(j.n));
     const n = { ...c };
-    const ok = nettoie(v);
-    if (ok) n[id] = ok; else delete n[id];
+    for (const id of ids) {
+      const v: Choix = { statut: null, prix: null, ...c[id], ...p };
+      if (p.corr) v.corr = { ...c[id]?.corr, ...p.corr };
+      const ok = nettoie(v);
+      if (ok) n[id] = ok; else delete n[id];
+    }
     return n;
-  }), [maj]);
+  }); }, [maj]);
+  const modifierChoix = useCallback((j: Jeu, p: Partial<Choix>) => modifierPlusieurs([j], p), [modifierPlusieurs]);
+
+  const annuler = useCallback(() => {
+    const e = pile.current.pop();
+    setNbAnnulables(pile.current.length);
+    if (!e) return null;
+    maj((c) => {
+      const n = { ...c };
+      for (const [id, v] of Object.entries(e.avant)) { if (v) n[id] = v; else delete n[id]; }
+      return n;
+    });
+    return e.quoi;
+  }, [maj]);
 
   const remplacerChoix = useCallback((c: MesChoix) => maj(() => c), [maj]);
 
@@ -137,6 +189,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
   const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
   const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant }), [donneesCorrigees, choix, maintenant]);
+  ctxRef.current = ctx;
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
   const x = useMemo(() => xp(ctx), [ctx]);
@@ -155,7 +208,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

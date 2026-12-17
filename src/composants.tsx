@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Jeu, Statut } from './types';
+import type { Jeu, MesChoix, Statut } from './types';
+import { creerSauvegarde, nomFichierSauvegarde, noterExport } from './sauvegarde';
+import { BlocPossede, Comparer, CourbePrix, imageFiche, LiensPrix, Similaires } from './fiche-extras';
 import { useEtat, donneesBase } from './etat';
 import { a, compteARebours, dateParis, estDecouverte, euros, gid, libelleModes, libellePlateforme, lignePanier, prixDe, statutDe, STATUTS } from './logique';
 
@@ -179,7 +181,7 @@ export function ChampPrix({ jeu, libelle = 'Prix vu' }: { jeu: Jeu; libelle?: st
 
 /* ---------- Fiche détaillée ---------- */
 
-function Segment<T extends string | number>({ valeur, options, changer, label }: { valeur: T | null | undefined; options: { v: T; l: string }[]; changer: (v: T | null) => void; label: string }) {
+export function Segment<T extends string | number>({ valeur, options, changer, label }: { valeur: T | null | undefined; options: { v: T; l: string }[]; changer: (v: T | null) => void; label: string }) {
   return (
     <div className="segment" role="group" aria-label={label}>
       {options.map((o) => (
@@ -200,6 +202,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
   const g = profil.genres.find((x) => x.code === jeu.g);
   const amazon = lignePanier(ctx.donnees, jeu.n);
   const [tag, setTag] = useState('');
+  const [autre, setAutre] = useState<Jeu | null>(null);
   const [note, setNote] = useState(c.note ?? '');
   const [cible, setCible] = useState(c.cible != null ? String(c.cible).replace('.', ',') : '');
   useEffect(() => {
@@ -249,9 +252,9 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           )}
 
           <ChampPrix jeu={jeu} />
-          {c.prixVus && c.prixVus.length > 1 && (
-            <p className="petit" style={{ margin: 0 }}>Prix vus : {c.prixVus.map(([d, p]) => `${euros(p)} le ${new Date(d).toLocaleDateString('fr-FR')}`).join(' · ')}</p>
-          )}
+          {c.prixVus && c.prixVus.length > 1 && <CourbePrix points={c.prixVus} />}
+          <LiensPrix jeu={jeu} />
+          <BlocPossede key={jeu.n + st} jeu={jeu} c={c} />
 
           <details className="repli">
             <summary>Ma note, support, collections</summary>
@@ -297,6 +300,9 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
             </div>
           </details>
 
+          <Similaires jeu={jeu} ouvrir={(x) => setAutre(x)} />
+          <Comparer jeu={jeu} />
+
           <div className="panneau plat petit pile" style={{ gap: 4 }}>
             <div className="ligne entre"><span>Metacritic (RAWG)</span><span className="mono">{r?.metacritic ?? '—'}</span></div>
             <div className="ligne entre"><span>Note des joueurs (RAWG)</span><span className="mono">{r?.note ? `${r.note.toFixed(1)}/5` : '—'}</span></div>
@@ -310,19 +316,34 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
             <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(jeu.n + ' bande annonce')}`} aria-label="Vidéo">▶<span className="visuellement-cache">Vidéo</span></a>
             <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://store.playstation.com/fr-fr/search/${encodeURIComponent(jeu.n)}`}>Store</a>
             {r?.slug ? <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://rawg.io/games/${r.slug}`}>RAWG</a> : <span />}
-            <button className="btn" onClick={() => partager(jeu)} aria-label="Partager">⇪</button>
+            <button className="btn" onClick={() => partager(jeu, r?.image, ctx.donnees.niveaux[String(jeu.t)], r?.metacritic ? `Metacritic ${r.metacritic}` : '', c.perso)} aria-label="Partager">⇪</button>
           </div>
           <CreditRawg />
         </div>
       </motion.div>
+      {autre && <div onClick={(e) => e.stopPropagation()}><Fiche jeu={autre} fermer={() => setAutre(null)} /></div>}
     </div>,
     document.body,
   );
 }
 
-function partager(jeu: Jeu) {
+/** Partage une image de la fiche (sinon le texte, sinon télécharge l'image). */
+async function partager(jeu: Jeu, image: string | null | undefined, niveau: string, note: string, perso: number | null | undefined) {
   const texte = `${jeu.n}${jeu.y ? ` (${jeu.y})` : ''}${jeu.d ? ` — ${jeu.d}` : ''}`;
   const url = `https://store.playstation.com/fr-fr/search/${encodeURIComponent(jeu.n)}`;
+  const b = await imageFiche(jeu, image, niveau, note, perso).catch(() => null);
+  const nom = `${gid(jeu.n)}.png`;
+  if (b) {
+    const f = new File([b], nom, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [f] })) { navigator.share({ files: [f], title: jeu.n, text: texte }).catch(() => {}); return; }
+    if (!navigator.share) {
+      const u = URL.createObjectURL(b);
+      const a = document.createElement('a');
+      a.href = u; a.download = nom; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+      return;
+    }
+  }
   if (navigator.share) navigator.share({ title: jeu.n, text: texte, url }).catch(() => {});
   else navigator.clipboard?.writeText(`${texte}\n${url}`).catch(() => {});
 }
@@ -379,6 +400,22 @@ export function TexteACopier({ texte, fermer }: { texte: string; fermer: () => v
 }
 
 /* ---------- Téléchargement d'un fichier ---------- */
+
+/** Enregistre la sauvegarde : sur iPhone, la feuille de partage propose « Enregistrer dans Fichiers ». */
+export async function exporterSauvegarde(choix: MesChoix): Promise<boolean> {
+  const nom = nomFichierSauvegarde();
+  const texte = JSON.stringify(creerSauvegarde(choix), null, 1);
+  try {
+    const f = new File([texte], nom, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ files: [f], title: 'Sauvegarde Ta liste PS5' });
+    } else telecharger(nom, texte, 'application/json');
+    noterExport(localStorage);
+    return true;
+  } catch {
+    return false; // partage annulé
+  }
+}
 
 export function telecharger(nom: string, contenu: string, type: string) {
   const blob = new Blob([contenu], { type });

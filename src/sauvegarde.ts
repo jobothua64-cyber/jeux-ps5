@@ -1,4 +1,4 @@
-import type { Choix, MesChoix, Statut } from './types';
+import type { Choix, Jeu, MesChoix, Statut } from './types';
 
 export const CLE_CHOIX = 'ta-liste-ps5:choix';
 export const CLE_EXPORT = 'ta-liste-ps5:dernier-export';
@@ -50,6 +50,12 @@ export function nettoyer(brut: unknown): MesChoix {
       if (typeof o.corr.t === 'number' && Number.isInteger(o.corr.t) && o.corr.t >= -2 && o.corr.t <= 3) k.t = o.corr.t;
       if (k.g || k.t != null) v.corr = k;
     }
+    if (Array.isArray(o.achat) && date(o.achat[0])) v.achat = [o.achat[0], nombre(o.achat[1])];
+    if (nombre(o.heures) != null) v.heures = Math.min(9999, nombre(o.heures)!);
+    if (nombre(o.avance) != null) v.avance = Math.min(100, Math.round(nombre(o.avance)!));
+    if (nombre(o.revente) != null) v.revente = nombre(o.revente)!;
+    if (typeof o.pretA === 'string' && o.pretA.trim()) v.pretA = o.pretA.trim().slice(0, 40);
+    if (date(o.pretLe)) v.pretLe = date(o.pretLe)!;
     const utile = st || v.prix != null || Object.keys(v).length > 2;
     if (utile) r[id] = v;
   }
@@ -78,10 +84,88 @@ export interface FichierSauvegarde {
   version: 1;
   date: string;
   choix: MesChoix;
+  /** Jeux que tu as ajoutés toi-même */
+  ajouts?: Jeu[];
 }
 
-export function creerSauvegarde(choix: MesChoix, maintenant = new Date()): FichierSauvegarde {
-  return { appli: 'ta-liste-ps5', version: 1, date: maintenant.toISOString(), choix };
+export function creerSauvegarde(choix: MesChoix, maintenant = new Date(), ajouts: Jeu[] = lireAjouts(globalThis.localStorage)): FichierSauvegarde {
+  return { appli: 'ta-liste-ps5', version: 1, date: maintenant.toISOString(), choix, ...(ajouts.length ? { ajouts } : {}) };
+}
+
+/* ---------- Jeux ajoutés à la main ---------- */
+
+export const CLE_AJOUTS = 'ta-liste-ps5:mes-ajouts';
+const PLATEFORMES = ['PS5', 'PS4', 'PS4/PS5'];
+
+/** Vérifie un jeu ajouté à la main (ou lu dans une sauvegarde). */
+export function nettoyerAjout(x: unknown): Jeu | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const n = typeof o.n === 'string' ? o.n.trim().slice(0, 80) : '';
+  if (n.length < 2) return null;
+  const y = typeof o.y === 'number' && o.y >= 1990 && o.y <= 2040 ? Math.round(o.y) : 0;
+  const p = PLATEFORMES.includes(o.p as string) ? (o.p as Jeu['p']) : 'PS5';
+  const g = typeof o.g === 'string' && /^[a-z]{2,20}$/.test(o.g) ? o.g : 'aventure';
+  const m = typeof o.m === 'string' && /^[slceo]{1,5}$/.test(o.m) ? o.m : 's';
+  const t = typeof o.t === 'number' && Number.isInteger(o.t) && o.t >= -2 && o.t <= 3 ? o.t : -1;
+  const d = typeof o.d === 'string' ? o.d.slice(0, 200) : '';
+  return { n, y, p, g, m, t, d, src: 'perso' };
+}
+
+export function lireAjouts(s: Stockage | undefined): Jeu[] {
+  if (!s) return [];
+  const l = lireJSON<unknown[]>(s, CLE_AJOUTS);
+  return Array.isArray(l) ? (l.map(nettoyerAjout).filter(Boolean) as Jeu[]) : [];
+}
+
+export function enregistrerAjouts(s: Stockage, l: Jeu[]) {
+  s.setItem(CLE_AJOUTS, JSON.stringify(l));
+}
+
+/* ---------- Copies automatiques (une par jour, 7 gardées) ---------- */
+
+export const CLE_COPIES = 'ta-liste-ps5:copies';
+export interface Copie { date: string; nb: number; texte: string }
+
+export function lireCopies(s: Stockage): Copie[] {
+  return lireJSON<Copie[]>(s, CLE_COPIES) ?? [];
+}
+
+export function prendreCopie(s: Stockage, choix: MesChoix, maintenant = new Date()) {
+  const l = lireCopies(s);
+  const jour = maintenant.toISOString().slice(0, 10);
+  if (l[0]?.date.slice(0, 10) === jour || !Object.keys(choix).length) return false;
+  l.unshift({ date: maintenant.toISOString(), nb: Object.keys(choix).length, texte: JSON.stringify(creerSauvegarde(choix, maintenant, lireAjouts(s))) });
+  try { s.setItem(CLE_COPIES, JSON.stringify(l.slice(0, 7))); } catch { s.setItem(CLE_COPIES, JSON.stringify(l.slice(0, 2))); }
+  return true;
+}
+
+/* ---------- Jours de tri (objectif du jour et série) ---------- */
+
+export const CLE_JOURS = 'ta-liste-ps5:jours';
+export const CLE_OBJECTIF = 'ta-liste-ps5:objectif';
+
+export function lireJours(s: Stockage): Record<string, number> {
+  return lireJSON<Record<string, number>>(s, CLE_JOURS) ?? {};
+}
+
+export const jourLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function noterTri(s: Stockage, maintenant = new Date()) {
+  const j = lireJours(s);
+  const k = jourLocal(maintenant);
+  j[k] = (j[k] ?? 0) + 1;
+  const cles = Object.keys(j).sort().slice(-120);
+  s.setItem(CLE_JOURS, JSON.stringify(Object.fromEntries(cles.map((c) => [c, j[c]]))));
+}
+
+/** Nombre de jours d'affilée (jusqu'à aujourd'hui ou hier) où l'objectif a été atteint. */
+export function serie(jours: Record<string, number>, objectif: number, maintenant = new Date()): number {
+  const d = new Date(maintenant);
+  if ((jours[jourLocal(d)] ?? 0) < objectif) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while ((jours[jourLocal(d)] ?? 0) >= objectif) { n++; d.setDate(d.getDate() - 1); }
+  return n;
 }
 
 export function nomFichierSauvegarde(maintenant = new Date()) {
@@ -90,7 +174,7 @@ export function nomFichierSauvegarde(maintenant = new Date()) {
 }
 
 /** Lit une sauvegarde collée ou chargée : notre format, ou un objet « mesChoix » brut. */
-export function lireSauvegarde(texte: string): { choix: MesChoix; date: string | null } | null {
+export function lireSauvegarde(texte: string): { choix: MesChoix; date: string | null; ajouts: Jeu[] } | null {
   let brut: unknown;
   try {
     brut = JSON.parse(texte.trim());
@@ -102,7 +186,8 @@ export function lireSauvegarde(texte: string): { choix: MesChoix; date: string |
   const source = (o.choix ?? o.mesChoix ?? o) as unknown;
   const choix = nettoyer(source);
   if (!Object.keys(choix).length) return null;
-  return { choix, date: typeof o.date === 'string' ? o.date : null };
+  const ajouts = Array.isArray(o.ajouts) ? (o.ajouts.map(nettoyerAjout).filter(Boolean) as Jeu[]) : [];
+  return { choix, date: typeof o.date === 'string' ? o.date : null, ajouts };
 }
 
 export function noterExport(s: Stockage, maintenant = new Date()) {

@@ -8,6 +8,17 @@ export const THEMES: { id: Theme; label: string; apercu: [string, string, string
   { id: 'oled', label: 'Noir OLED', apercu: ['#000000', '#0d0d0d', '#e8e8e8'] },
 ];
 
+/** Couleurs d'accent : '' = celle du style. Texte sur l'accent choisi pour rester lisible. */
+export const ACCENTS: { id: string; label: string; c: string; texte: string }[] = [
+  { id: '', label: 'Du style', c: '', texte: '' },
+  { id: 'bleu', label: 'Bleu', c: '#3b82f6', texte: '#ffffff' },
+  { id: 'vert', label: 'Vert', c: '#22c55e', texte: '#04130a' },
+  { id: 'orange', label: 'Orange', c: '#f97316', texte: '#1a0a00' },
+  { id: 'rouge', label: 'Rouge', c: '#ef4444', texte: '#ffffff' },
+  { id: 'violet', label: 'Violet', c: '#a855f7', texte: '#ffffff' },
+  { id: 'or', label: 'Or', c: '#eab308', texte: '#1a1400' },
+];
+
 export const WIDGETS = [
   { id: 'niveau', label: 'Niveau et trophée suivant' },
   { id: 'compteurs', label: 'Compteurs' },
@@ -16,6 +27,10 @@ export const WIDGETS = [
   { id: 'encours', label: 'Jeux en cours' },
   { id: 'soldes', label: 'Soldes et alertes de prix' },
   { id: 'achat', label: 'Prochain achat' },
+  { id: 'sauvegarde', label: 'Rappel de sauvegarde' },
+  { id: 'objectif', label: 'Objectif du jour' },
+  { id: 'actus', label: 'Actus de tes jeux' },
+  { id: 'prets', label: 'Jeux prêtés' },
   { id: 'reco', label: 'Pour toi' },
   { id: 'decouvertes', label: 'Découvertes RAWG' },
   { id: 'sorties', label: 'Sorties à venir' },
@@ -32,6 +47,9 @@ export interface Reglages {
   animations: 'auto' | 'oui' | 'non';
   densite: 'aeree' | 'serree';
   widgets: { id: Widget; visible: boolean }[];
+  accent: string;
+  /** Mode une main : fenêtres qui montent du bas, gros boutons en bas */
+  uneMain: boolean;
 }
 
 const CLE = 'ta-liste-ps5:reglages';
@@ -42,6 +60,8 @@ const DEFAUT: Reglages = {
   animations: 'auto',
   densite: 'aeree',
   widgets: WIDGETS.map((w) => ({ id: w.id, visible: true })),
+  accent: '',
+  uneMain: false,
 };
 
 function lire(): Reglages {
@@ -87,9 +107,13 @@ export function FournisseurReglages({ children }: { children: ReactNode }) {
     el.dataset.texte = r.texte;
     el.dataset.anim = r.animations;
     el.dataset.densite = r.densite;
+    el.dataset.uneMain = r.uneMain ? 'oui' : 'non';
+    const a = ACCENTS.find((x) => x.id === r.accent);
+    if (a?.c) { el.style.setProperty('--accent', a.c); el.style.setProperty('--accent-texte', a.texte); }
+    else { el.style.removeProperty('--accent'); el.style.removeProperty('--accent-texte'); }
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', getComputedStyle(el).getPropertyValue('--fond').trim() || '#101218');
-  }, [themeActif, r.texte, r.animations, r.densite]);
+  }, [themeActif, r.texte, r.animations, r.densite, r.uneMain, r.accent]);
   const maj = (p: Partial<Reglages>) => setR((v) => ({ ...v, ...p }));
   return <C.Provider value={{ r, maj, themeActif }}>{children}</C.Provider>;
 }

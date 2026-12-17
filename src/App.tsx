@@ -10,10 +10,13 @@ import { Panier } from './ecrans/Panier';
 import { ProfilEcran } from './ecrans/Profil';
 import { Jouer } from './ecrans/Jouer';
 import { Series } from './ecrans/Series';
+import { Actus } from './ecrans/Actus';
+import { Pote } from './ecrans/Pote';
+import { Recherche } from './ecrans/Recherche';
 import { compteurs } from './logique';
 
-export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series';
-const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'accueil' };
+export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote';
+const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'accueil', actus: 'accueil', pote: 'profil' };
 
 const ICONES: Record<string, ReactElement> = {
   accueil: <path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" />,
@@ -30,7 +33,7 @@ const ONGLETS: { id: Ecran; label: string }[] = [
   { id: 'panier', label: 'Panier' },
   { id: 'profil', label: 'Profil' },
 ];
-const TOUS: Ecran[] = ['accueil', 'swipe', 'liste', 'panier', 'profil', 'jouer', 'series'];
+const TOUS: Ecran[] = ['accueil', 'swipe', 'liste', 'panier', 'profil', 'jouer', 'series', 'actus', 'pote'];
 
 function lireHash(): Ecran {
   const h = location.hash.replace('#', '').split('?')[0] as Ecran;
@@ -38,7 +41,8 @@ function lireHash(): Ecran {
 }
 
 function Coquille() {
-  const { ctx } = useEtat();
+  const { ctx, annuler, notifier } = useEtat();
+  const [cherche, setCherche] = useState(false);
   const { r } = useReglages();
   const [ecran, setEcran] = useState<Ecran>(lireHash);
   useEffect(() => {
@@ -55,13 +59,22 @@ function Coquille() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const cible = e.target as HTMLElement;
-      if (cible.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (cible.closest('input, textarea, select')) return;
+      // Ctrl+Z (ou Cmd+Z) : annuler la dernière action
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        const q = annuler();
+        notifier('Annulé', q ? `Retour en arrière : ${q}` : 'Rien à annuler');
+        return;
+      }
+      if (e.key === '/') { e.preventDefault(); setCherche(true); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const i = Number(e.key) - 1;
       if (i >= 0 && i < ONGLETS.length) aller(ONGLETS[i].id);
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, []);
+  }, [annuler, notifier]);
   const veux = compteurs(ctx).veux;
   const actif = PARENT[ecran] ?? ecran;
   return (
@@ -69,7 +82,7 @@ function Coquille() {
       <div className="fond-grille" aria-hidden />
       <div className="balayage" aria-hidden />
       <Toasts />
-      <main className="appli">
+      <main className={`appli ${ecran === 'accueil' ? 'large-ecran' : ''}`}>
         {ecran === 'accueil' && <Accueil aller={aller} />}
         {ecran === 'swipe' && <Swipe />}
         {ecran === 'liste' && <MaListe />}
@@ -77,7 +90,15 @@ function Coquille() {
         {ecran === 'profil' && <ProfilEcran />}
         {ecran === 'jouer' && <Jouer retour={() => aller('accueil')} />}
         {ecran === 'series' && <Series retour={() => aller('accueil')} />}
+        {ecran === 'actus' && <Actus retour={() => aller('accueil')} />}
+        {ecran === 'pote' && <Pote retour={() => aller('profil')} />}
       </main>
+      {ecran !== 'swipe' && (
+        <button className="fab" aria-label="Rechercher" title="Rechercher (touche /)" onClick={() => setCherche(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        </button>
+      )}
+      {cherche && <Recherche fermer={() => setCherche(false)} />}
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ONGLETS.map((o) => (
           <button key={o.id} aria-current={actif === o.id ? 'page' : undefined} onClick={() => aller(o.id)}>
