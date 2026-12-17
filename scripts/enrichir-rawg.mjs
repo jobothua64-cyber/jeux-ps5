@@ -141,11 +141,15 @@ const resume = (r, captures) => ({
   released: r.released ?? null,
 });
 
-async function parCorrection(slug) {
-  const r = await appel(`/games/${encodeURIComponent(slug)}`);
-  if (!r) return null;
-  const s = await appel(`/games/${encodeURIComponent(slug)}/screenshots`, { page_size: 7 });
-  return resume(r, s?.results ?? []);
+/** Correction : un nom RAWG (slug) ou une liste essayée dans l'ordre. Rien ne marche → null. */
+async function parCorrection(corr) {
+  for (const slug of [].concat(corr)) {
+    const r = await appel(`/games/${encodeURIComponent(slug)}`);
+    if (!r) { log(`Correction : « ${slug} » inconnu sur RAWG, essai suivant.`); continue; }
+    const s = await appel(`/games/${encodeURIComponent(slug)}/screenshots`, { page_size: 7 });
+    return resume(r, s?.results ?? []);
+  }
+  return null;
 }
 
 // Noms de secours : sans parenthèses, sans sous-titre, sans mots d'édition.
@@ -238,16 +242,17 @@ async function principal() {
         const corr = corrections[jeu.n];
         const aJour =
           e && e.n === jeu.n &&
-          (corr ? e.correction === corr : !e.correction) &&
+          (corr ? JSON.stringify(e.correction) === JSON.stringify(corr) : !e.correction) &&
           (e.trouve ? !e.douteux || e.version === VERSION_RECHERCHE
                     : e.version === VERSION_RECHERCHE && maintenant - new Date(e.le) < REESSAI_INTROUVABLE_JOURS * 86400000);
         if (aJour) continue;
-        if (corr) {
-          const t = await parCorrection(corr);
+        const t = corr ? await parCorrection(corr) : null;
+        if (t) {
           cache.jeux[id] = { n: jeu.n, le: maintenant.toISOString(), correction: corr, trouve: t, score: 1, douteux: false, annee: t?.released ? Number(t.released.slice(0, 4)) : null };
         } else {
+          // Pas de correction, ou aucune ne marche : recherche normale (la jaquette actuelle n'est jamais perdue pour rien)
           const r = await parRecherche(jeu, ids);
-          cache.jeux[id] = { n: jeu.n, le: maintenant.toISOString(), ...r };
+          cache.jeux[id] = { n: jeu.n, le: maintenant.toISOString(), ...(corr ? { correction: corr } : {}), ...r };
         }
         faits++;
         if (faits % 25 === 0) log(`${faits} jeux cherchés…`);
