@@ -666,11 +666,11 @@ export function dateParis(iso: string): string {
    ========================================================= */
 
 export type Temps = 'court' | 'soiree' | 'long';
-export interface Envie { temps: Temps; genre: string; avec: '' | 'solo' | 'coop' }
+export interface Envie { temps: Temps; genre: string; avec: '' | 'solo' | 'coop'; installe?: boolean }
 export interface Suggestion { jeu: Jeu; score: number; raisons: string[] }
 
-export function quelJeuJouer(ctx: Contexte, e: Envie, nb = 3): Suggestion[] {
-  const candidats = ctx.donnees.jeux.filter((j) => ['encours', 'aie', 'rejouer'].includes(statutDe(ctx, j)));
+export function quelJeuJouer(ctx: Contexte, e: Envie, nb = 3, bonus?: (j: Jeu) => { s: number; raison?: string }): Suggestion[] {
+  const candidats = ctx.donnees.jeux.filter((j) => ['encours', 'aie', 'rejouer'].includes(statutDe(ctx, j)) && (!e.installe || ctx.choix[gid(j.n)]?.installe));
   return candidats
     .map((jeu) => {
       const st = statutDe(ctx, jeu);
@@ -694,6 +694,11 @@ export function quelJeuJouer(ctx: Contexte, e: Envie, nb = 3): Suggestion[] {
       if (e.avec === 'solo') { if (jeu.m.includes('s')) s += 2; else s -= 6; }
       const perso = ctx.choix[gid(jeu.n)]?.perso;
       if (perso) { s += (perso - 5) / 2; raisons.push(`Ta note : ${perso}/10`); }
+      const c = ctx.choix[gid(jeu.n)];
+      if (c?.pause) { s -= 3; raisons.push('En pause'); }
+      if (c?.installe) { s += 1; raisons.push(`Déjà installé sur ${c.installe.toUpperCase()}`); }
+      if (c?.reprise) raisons.unshift(`La dernière fois : ${c.reprise}`);
+      if (bonus) { const b = bonus(jeu); s += b.s; if (b.raison) raisons.unshift(b.raison); }
       return { jeu, score: s, raisons: raisons.slice(0, 3) };
     })
     .sort((x, y) => y.score - x.score || compareNom(x.jeu.n, y.jeu.n))

@@ -202,6 +202,17 @@ async function parRecherche(jeu, idsPlateformes) {
   return { trouve: resume(c.r, captures), score: c.score, douteux: c.douteux, annee: c.annee, version: VERSION_RECHERCHE };
 }
 
+/** Compléments d'une fiche RAWG (durée, genres, studios…) : un appel par jeu, une seule fois. */
+export const detailsDe = (r) => ({
+  duree: r.playtime || null,
+  genres: (r.genres ?? []).map((g) => g.name).slice(0, 3),
+  devs: (r.developers ?? []).map((d) => d.name).slice(0, 3),
+  editeurs: (r.publishers ?? []).map((d) => d.name).slice(0, 2),
+  note: r.rating || null,
+  votes: r.ratings_count ?? 0,
+  age: r.esrb_rating?.name ?? null,
+});
+
 // Réduit les images (640 px) si RAWG le permet.
 export function reduire(url) {
   return url ? url.replace('https://media.rawg.io/media/', 'https://media.rawg.io/media/resize/640/-/') : url;
@@ -258,6 +269,17 @@ async function principal() {
         if (faits % 25 === 0) log(`${faits} jeux cherchés…`);
       }
       log(`${faits} jeux cherchés sur RAWG, ${requetes} requêtes.`);
+      // Compléments (durée, genres, studios) pour tes jeux : une fois par jeu, dans la limite du lancement
+      let complets = 0;
+      for (const jeu of donnees.jeux) {
+        const e = cache.jeux[gid(jeu.n)];
+        if (!e?.trouve || e.trouve.details) continue;
+        if (requetes >= MAX_REQUETES - 10) { log('Compléments : suite au prochain lancement.'); break; }
+        const r = await appel(`/games/${encodeURIComponent(e.trouve.slug)}`);
+        e.trouve.details = r ? detailsDe(r) : { manque: true };
+        complets++;
+      }
+      if (complets) log(`${complets} fiches complétées (durée, genres, studios).`);
     } catch (e) {
       message = e instanceof Limite
         ? 'Limite de requêtes atteinte : la suite sera cherchée à la prochaine publication.'
@@ -281,7 +303,7 @@ async function principal() {
     if (!e || e.n !== jeu.n) continue;
     if (!e.trouve) { sortie.rapport.introuvables.push(jeu.n); continue; }
     const t = e.trouve;
-    sortie.jeux[gid(jeu.n)] = { nom: jeu.n, slug: t.slug, image: img(t.image), captures: t.captures.map(img), metacritic: t.metacritic, released: t.released };
+    sortie.jeux[gid(jeu.n)] = { nom: jeu.n, slug: t.slug, image: img(t.image), captures: t.captures.map(img), metacritic: t.metacritic, released: t.released, ...(t.details && !t.details.manque ? t.details : {}) };
     if (e.douteux) sortie.rapport.douteux.push({ n: jeu.n, trouve: t.nomRawg ?? t.slug, slug: t.slug, score: Math.round((e.score ?? 0) * 100) / 100, annee: e.annee ?? null });
   }
   const pasCherches = donnees.jeux.filter((j) => !cache.jeux[gid(j.n)] || cache.jeux[gid(j.n)].n !== j.n).length;

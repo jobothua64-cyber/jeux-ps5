@@ -24,6 +24,9 @@ export interface InfoRawg {
   duree?: number | null; // durée moyenne de jeu en heures (RAWG)
   age?: string | null; // classification ESRB (RAWG)
   genres?: string[];
+  /** Studios et éditeurs (RAWG, tes jeux seulement) */
+  devs?: string[];
+  editeurs?: string[];
 }
 
 export interface Jeu {
@@ -96,6 +99,27 @@ export interface Choix {
   /** Prêt : à qui, depuis quand */
   pretA?: string;
   pretLe?: string;
+  /* ---- Carnet (v4) ---- */
+  /** « La prochaine fois » : où tu en es, quoi faire en reprenant */
+  reprise?: string;
+  /** Sessions : [date ISO, minutes, ressenti 1 à 3, avancement % au moment] */
+  sessions?: [string, number, number | null, number | null][];
+  /** Installé sur quelle console */
+  installe?: 'ps4' | 'ps5' | null;
+  /** Comment tu l'as eu */
+  origine?: 'achat' | 'cadeau' | 'psplus' | 'gratuit' | 'occasion' | null;
+  /** Pourquoi ce choix (acheté, refusé, abandonné…) */
+  pourquoi?: string;
+  /** Souvenirs : fins obtenues, meilleures scènes, astuces */
+  souvenirs?: string[];
+  /** Ambiances que tu associes au jeu */
+  humeurs?: string[];
+  /** Frais en plus (port, DLC, extension) */
+  frais?: number;
+  /** Vendu : [date ISO, prix réellement obtenu] */
+  vendu?: [string, number];
+  /** Mis en pause le (date ISO) */
+  pause?: string;
 }
 
 export interface Actu { titre: string; lien: string; date: string | null; source: string; cat: 'actu' | 'psplus' | 'deal'; jeux: string[] }

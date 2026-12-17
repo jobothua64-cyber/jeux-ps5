@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v4 — 17/12/2026
+- Labo (conseils, temps, argent, goûts, frise), Explorer (jeu mystère, entre deux jeux, jeux courts, parcours, contraire),
+  Ma collection (mur, musée 3D, finis), carnet dans la fiche (sessions, « la prochaine fois », souvenirs, ambiances,
+  installé, pause, origine, frais, vente réelle), avis d'achat expliqué, recherche en phrase + actions, conseil du jour,
+  « Le savais-tu ? », double programme, carte joueur, archive HTML, PDF, comparaison et empreinte des sauvegardes,
+  durée / genres / studios RAWG pour tes jeux. Tri des idées ChatGPT : FONCTIONS_v4.
+
 ## v3 — 17/12/2026
 - Les 40 idées : actus (tes jeux d'abord, PS Plus, bons plans), recherche globale, corriger en lot, ajouter un jeu,
   annuler 20 actions, copies automatiques, budget du mois, courbe des prix, comparer, partage en image,

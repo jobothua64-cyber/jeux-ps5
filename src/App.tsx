@@ -13,10 +13,13 @@ import { Series } from './ecrans/Series';
 import { Actus } from './ecrans/Actus';
 import { Pote } from './ecrans/Pote';
 import { Recherche } from './ecrans/Recherche';
+import { Labo } from './ecrans/Labo';
+import { Explorer } from './ecrans/Explorer';
+import { Mur } from './ecrans/Mur';
 import { compteurs } from './logique';
 
-export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote';
-const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'accueil', actus: 'accueil', pote: 'profil' };
+export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote' | 'labo' | 'explorer' | 'mur';
+const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'accueil', actus: 'accueil', pote: 'profil', labo: 'profil', explorer: 'accueil', mur: 'profil' };
 
 const ICONES: Record<string, ReactElement> = {
   accueil: <path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" />,
@@ -33,7 +36,7 @@ const ONGLETS: { id: Ecran; label: string }[] = [
   { id: 'panier', label: 'Panier' },
   { id: 'profil', label: 'Profil' },
 ];
-const TOUS: Ecran[] = ['accueil', 'swipe', 'liste', 'panier', 'profil', 'jouer', 'series', 'actus', 'pote'];
+const TOUS: Ecran[] = ['accueil', 'swipe', 'liste', 'panier', 'profil', 'jouer', 'series', 'actus', 'pote', 'labo', 'explorer', 'mur'];
 
 function lireHash(): Ecran {
   const h = location.hash.replace('#', '').split('?')[0] as Ecran;
@@ -97,6 +100,9 @@ function Coquille() {
         {ecran === 'series' && <Series retour={() => aller('accueil')} />}
         {ecran === 'actus' && <Actus retour={() => aller('accueil')} />}
         {ecran === 'pote' && <Pote retour={() => aller('profil')} />}
+        {ecran === 'labo' && <Labo retour={() => aller('profil')} />}
+        {ecran === 'explorer' && <Explorer retour={() => aller('accueil')} />}
+        {ecran === 'mur' && <Mur retour={() => aller('profil')} />}
       </main>
       {ecran !== 'swipe' && (
         <button className="fab" aria-label="Rechercher" title="Rechercher (touche /)" onClick={() => setCherche(true)}>

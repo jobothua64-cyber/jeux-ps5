@@ -5,6 +5,7 @@ import type { Jeu, MesChoix, Statut } from './types';
 import { creerSauvegarde, nomFichierSauvegarde, noterExport } from './sauvegarde';
 import { BlocPossede, Comparer, CourbePrix, imageFiche, LiensPrix, Similaires } from './fiche-extras';
 import { useEtat, donneesBase } from './etat';
+import { BlocVerdict, Carnet } from './carnet';
 import { a, compteARebours, dateParis, estDecouverte, euros, gid, libelleModes, libellePlateforme, lignePanier, prixDe, statutDe, STATUTS } from './logique';
 
 /* ---------- Jaquette : chargement progressif, fond de secours tant que l'image n'est pas là ---------- */
@@ -238,6 +239,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
 
           <BoutonsStatut jeu={jeu} tous />
+          <BlocVerdict jeu={jeu} />
 
           {st === 'veux' && (
             <div className="panneau plat pile">
@@ -255,6 +257,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           {c.prixVus && c.prixVus.length > 1 && <CourbePrix points={c.prixVus} />}
           <LiensPrix jeu={jeu} />
           <BlocPossede key={jeu.n + st} jeu={jeu} c={c} />
+          <Carnet key={`carnet-${jeu.n}-${st}`} jeu={jeu} c={c} />
 
           <details className="repli">
             <summary>Ma note, support, collections</summary>
@@ -309,6 +312,8 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
             <div className="ligne entre"><span>Sortie (RAWG)</span><span className="mono">{r?.released ? new Date(r.released).toLocaleDateString('fr-FR') : '—'}</span></div>
             {r?.duree ? <div className="ligne entre"><span>Durée moyenne (RAWG)</span><span className="mono">{r.duree} h</span></div> : null}
             {r?.age ? <div className="ligne entre"><span>Âge (ESRB, RAWG)</span><span>{r.age}</span></div> : null}
+            {r?.devs?.length ? <div className="ligne entre"><span>Studio (RAWG)</span><span style={{ textAlign: 'right' }}>{r.devs.join(', ')}</span></div> : null}
+            {r?.genres?.length ? <div className="ligne entre"><span>Genres (RAWG)</span><span style={{ textAlign: 'right' }}>{r.genres.join(', ')}</span></div> : null}
             {estDecouverte(jeu) && <span>Jeu ajouté depuis RAWG : niveau déduit de la note, pas de description.</span>}
           </div>
 

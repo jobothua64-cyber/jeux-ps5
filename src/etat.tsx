@@ -113,7 +113,8 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   }, []);
 
   const nettoie = (c: Choix) => {
-    const garde = c.statut || c.prix != null || c.prio || c.cible != null || c.perso || c.note || c.support || c.tags?.length || c.corr || c.achat || c.heures != null || c.avance != null || c.revente != null || c.pretA;
+    const vide = (v: unknown) => v == null || v === '' || (Array.isArray(v) && !v.length);
+    const garde = c.statut || Object.entries(c).some(([k, v]) => !['statut', 'maj', 'debut', 'fin', 'pretLe'].includes(k) && !vide(v));
     return garde ? c : null;
   };
 
