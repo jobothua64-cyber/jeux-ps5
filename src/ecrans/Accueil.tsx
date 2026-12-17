@@ -7,7 +7,8 @@ import { actusPourMoi, compteurs, euros, franchises, gid, miensATrier, niveau, p
 import { CLE_OBJECTIF, jourLocal, lireJournal, lireJours, rappelExport, serie } from '../sauvegarde';
 import type { Jeu } from '../types';
 import type { Ecran } from '../App';
-import { argent, conseils, records, rythme, tempsPile, variete } from '../analyse';
+import { argent, conseils, derniereActivite, records, rythme, tempsPile, variete } from '../analyse';
+import { Ico, type NomIcone } from '../icones';
 
 export function Rangee({ jeux, ouvrir, legende }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void; legende?: (j: Jeu) => ReactNode }) {
   return (
@@ -69,33 +70,53 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
   const decouvertes = c.trier - mesATrier;
 
   const voir = (e: Ecran) => aller(e);
-  const NOUV: [string, string, () => void][] = [
-    ['🧪', 'Labo', () => voir('labo')],
-    ['🧭', 'Explorer', () => voir('explorer')],
-    ['🏛️', 'Musée 3D', () => voir('mur')],
-    ['🔍', 'Chercher en phrase', () => window.dispatchEvent(new Event('ouvrir-recherche'))],
-    ...((catalogue?.jeux?.length ?? 0) > 0 ? [['🃏', `${catalogue!.jeux.length.toLocaleString('fr-FR')} découvertes`, () => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); voir('swipe'); }] as [string, string, () => void]] : []),
-    ['🎲', 'Quel jeu jouer', () => voir('jouer')],
-    ['📰', 'Actus', () => voir('actus')],
-    ['👥', 'Avec un pote', () => voir('pote')],
+  const NOUV: [NomIcone, string, () => void][] = [
+    ['manette', 'Jouer', () => voir('jouer')],
+    ['explorer', 'Explorer', () => voir('explorer')],
+    ['labo', 'Labo', () => voir('labo')],
+    ['musee', 'Musée', () => voir('mur')],
+    ['actus', 'Actus', () => voir('actus')],
+    ['series', 'Séries', () => voir('series')],
+    ['pote', 'Pote', () => voir('pote')],
+    ['chercher', 'Chercher', () => window.dispatchEvent(new Event('ouvrir-recherche'))],
   ];
+  // À la une : le jeu à reprendre, sinon le prochain achat, sinon un conseil pour toi
+  const une = useMemo(() => {
+    const ch = (j: Jeu) => ctx.choix[gid(j.n)] ?? {};
+    const actif = enCours.filter((j) => !ch(j).pause).sort((x, y) => (derniereActivite(ch(y)) ?? '').localeCompare(derniereActivite(ch(x)) ?? ''))[0];
+    if (actif) { const c = ch(actif); return { jeu: actif, sur: 'Reprendre', detail: c.reprise ?? (c.avance ? `${c.avance} % fait` : 'En cours'), action: 'jouer' as const }; }
+    if (achat[0]) return { jeu: achat[0].jeu, sur: 'Prochain achat', detail: '', action: 'fiche' as const };
+    if (reco[0]) return { jeu: reco[0].jeu, sur: 'Pour toi', detail: reco[0].raisons[0] ?? '', action: 'fiche' as const };
+    return null;
+  }, [ctx, enCours, achat, reco]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocs: Record<Widget, ReactNode> = {
-    nouveautes: (
-      <Section titre="Nouveautés" className="accent" action={<button className="btn mini gris" onClick={() => maj({ widgets: r.widgets.map((w) => (w.id === 'nouveautes' ? { ...w, visible: false } : w)) })}>J’ai vu</button>}>
-        <div className="grille2" style={{ gap: 8 }}>
-          {NOUV.map(([i, t, f]) => (
-            <button key={t} className="btn gris" style={{ justifyContent: 'flex-start', textAlign: 'left', gap: 8 }} onClick={f}><span aria-hidden>{i}</span>{t}</button>
-          ))}
+    une: une ? (
+      <section className="une cliquable" onClick={() => setFiche(une.jeu)} aria-label={`À la une : ${une.jeu.n}`} data-testid="une">
+        <Jaquette jeu={une.jeu} titre={false} priorite />
+        <div className="une-texte">
+          <span className="une-sur">{une.sur}</span>
+          <b className="une-titre">{une.jeu.n}</b>
+          {une.detail && <span className="une-detail">{une.detail}</span>}
+          {une.action === 'fiche' && <AffichePrix jeu={une.jeu} compact />}
+          <div className="ligne" style={{ marginTop: 6 }}>
+            <button className="btn mini" onClick={(e) => { e.stopPropagation(); setFiche(une.jeu); }}>{une.action === 'jouer' ? <><Ico n="carnet" taille={16} /> Carnet</> : 'Voir'}</button>
+          </div>
         </div>
-        <p className="petit" style={{ margin: '8px 0 0' }}>Nouveau dans la fiche d’un jeu : 📓 le carnet (sessions, « la prochaine fois », souvenirs) et ton avis d’achat. Recherche : « ps5 coop sous 20 € ».</p>
-      </Section>
+      </section>
+    ) : null,
+    nouveautes: (
+      <nav className="raccourcis" aria-label="Raccourcis">
+        {NOUV.map(([i, t, f]) => (
+          <button key={t} className="raccourci" onClick={f}><span className="rond-ico"><Ico n={i} taille={22} /></span>{t}</button>
+        ))}
+      </nav>
     ),
     conseil: lesConseils.length ? (
-      <Section titre="Conseil du jour" action={<button className="btn mini gris" onClick={() => aller('labo')}>Labo ›</button>}>
+      <Section titre="Conseil du jour" icone="ampoule" action={<button className="btn mini gris" onClick={() => aller('labo')}>Labo ›</button>}>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile">
           {lesConseils.slice(0, 3).map((x) => (
             <li key={x.id} className="ligne entre cliquable" style={{ flexWrap: 'nowrap' }} onClick={() => aller('labo')}>
-              <span><span aria-hidden>{x.icone}</span> {x.titre}</span>
+              <span className="ligne" style={{ gap: 8, flexWrap: 'nowrap' }}><Ico n={x.icone} taille={18} className={`ton-${x.ton}`} />{x.titre}</span>
               <span className="pastille">{x.jeux.length}</span>
             </li>
           ))}
@@ -104,7 +125,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
     ) : null,
     savais: savais ? (
       <div className="panneau plat ligne" style={{ flexWrap: 'nowrap' }} data-testid="savais">
-        <span aria-hidden style={{ fontSize: '1.4rem' }}>💡</span>
+        <Ico n="etincelle" taille={22} className="ton-info" />
         <span><b>Le savais-tu ?</b><div className="petit">{savais}</div></span>
       </div>
     ) : null,
@@ -115,7 +136,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
             <div className="mono" style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent)' }}>{niv}</div>
             <div><b>{rang(niv)}</b><div className="petit mono">{xp} XP</div></div>
           </div>
-          <button className="btn mini gris" onClick={() => aller('profil')}><span className="mono">{faits}/{trophees.length}</span> 🏆</button>
+          <button className="btn mini gris" onClick={() => aller('profil')}><span className="mono">{faits}/{trophees.length}</span> <Ico n="trophee" taille={15} /></button>
         </div>
         <div className="barre" role="progressbar" aria-label="XP vers le niveau suivant" aria-valuenow={dans} aria-valuemin={0} aria-valuemax={XP_PAR_NIVEAU} style={{ marginTop: 10 }}><i style={{ width: `${(dans / XP_PAR_NIVEAU) * 100}%` }} /></div>
         {prochain && (
@@ -145,12 +166,12 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
     ),
     jouer: (
       <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => aller('jouer')}>
-        <span><b style={{ fontSize: '1.05rem' }}>🎮 Quel jeu jouer maintenant ?</b><div className="petit">Selon ton temps et ton envie</div></span>
+        <span className="ligne" style={{ gap: 10, flexWrap: 'nowrap' }}><span className="rond-ico"><Ico n="manette" taille={22} /></span><span><b style={{ fontSize: '1.02rem' }}>Quel jeu jouer maintenant ?</b><div className="petit">Selon ton temps et ton envie</div></span></span>
         <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
       </button>
     ),
     encours: enCours.length ? (
-      <Section titre="En cours"><Rangee jeux={enCours} ouvrir={setFiche} legende={(j) => { const c = ctx.choix[gid(j.n)] ?? {}; return c.pause ? '⏸️ en pause' : c.reprise ? `↪ ${c.reprise}` : c.avance ? `${c.avance} %` : c.installe ? `installé ${c.installe.toUpperCase()}` : null; }} /></Section>
+      <Section titre="En cours"><Rangee jeux={enCours} ouvrir={setFiche} legende={(j) => { const c = ctx.choix[gid(j.n)] ?? {}; return c.pause ? 'en pause' : c.reprise ? c.reprise : c.avance ? `${c.avance} %` : c.installe ? `installé ${c.installe.toUpperCase()}` : null; }} /></Section>
     ) : null,
     soldes: soldes ? (
       <Section titre="Soldes PS Store" className="alerte">
@@ -230,10 +251,10 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       <Section titre="Objectif du jour" action={<select className="champ" style={{ width: 'auto', minHeight: 30, padding: '2px 8px' }} aria-label="Objectif de tri par jour" value={objectif} onChange={(e) => { const v = Number(e.target.value); setObjectif(v); localStorage.setItem(CLE_OBJECTIF, String(v)); }}>{[10, 20, 30, 50, 100].map((n) => <option key={n} value={n}>{n} / jour</option>)}</select>}>
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
           <div style={{ flex: 1 }}>
-            <div className="ligne entre petit"><span><b className="mono" style={{ color: 'var(--texte)' }}>{Math.min(auj, objectif)}</b> / {objectif} jeux triés</span><span>{suite > 0 ? `🔥 ${suite} jour${suite > 1 ? 's' : ''} d’affilée` : 'Lance ta série !'}</span></div>
+            <div className="ligne entre petit"><span><b className="mono" style={{ color: 'var(--texte)' }}>{Math.min(auj, objectif)}</b> / {objectif} jeux triés</span><span>{suite > 0 ? `${suite} jour${suite > 1 ? 's' : ''} d’affilée` : 'Lance ta série !'}</span></div>
             <div className="barre" role="progressbar" aria-label="Objectif du jour" aria-valuenow={Math.min(auj, objectif)} aria-valuemin={0} aria-valuemax={objectif} style={{ marginTop: 6 }}><i style={{ width: `${Math.min(100, (auj / objectif) * 100)}%` }} /></div>
           </div>
-          <button className="btn mini" onClick={() => aller('swipe')} style={{ flex: 'none' }}>{auj >= objectif ? '✓ Fait' : 'Trier'}</button>
+          <button className="btn mini" onClick={() => aller('swipe')} style={{ flex: 'none' }}>{auj >= objectif ? 'Fait' : 'Trier'}</button>
         </div>
       </Section>
     ),
@@ -243,7 +264,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </Section>
     ) : (
       <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => aller('actus')}>
-        <span><b style={{ fontSize: '1.05rem' }}>📰 Actus</b><div className="petit">Les nouvelles de tes jeux, chaque matin</div></span>
+        <span className="ligne" style={{ gap: 10, flexWrap: 'nowrap' }}><span className="rond-ico"><Ico n="actus" taille={22} /></span><span><b style={{ fontSize: '1.02rem' }}>Actus</b><div className="petit">Les nouvelles de tes jeux, chaque matin</div></span></span>
         <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
       </button>
     ),
@@ -277,7 +298,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
     ) : null,
     franchises: series.length ? (
       <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => aller('series')}>
-        <span><b style={{ fontSize: '1.05rem' }}>📚 Mes séries</b><div className="petit"><span className="mono">{series.length}</span> séries repérées dans tes jeux</div></span>
+        <span className="ligne" style={{ gap: 10, flexWrap: 'nowrap' }}><span className="rond-ico"><Ico n="series" taille={22} /></span><span><b style={{ fontSize: '1.02rem' }}>Mes séries</b><div className="petit"><span className="mono">{series.length}</span> séries repérées dans tes jeux</div></span></span>
         <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
       </button>
     ) : null,

@@ -18,4 +18,7 @@
 | 14 | Pas de score de compatibilité en %, même proposé 3 fois par ChatGPT : avis en mots + raisons | Décision du 16/12 maintenue | Rien d'affiché qui se tromperait 4 fois sur 10 |
 | 15 | Durée, genres et studios RAWG ajoutés à tes 373 jeux (1 appel par jeu, une seule fois) | Claude (évident) | Labo, Explorer, « Quel jeu jouer » plus justes |
 | 16 | Accueil : « Nouveautés » réaffiché en haut une fois, suivi de « Conseil du jour » | Claude (suite à « rien n'a bougé ») | Les nouveautés se voient |
-
+| 17 | Style « Vitrine jaquettes » : fond flouté avec la jaquette du jeu du moment, panneaux en verre, peu de texte | Joakim (« trop brouillon », choix 1) | Appli plus propre, jaquettes mises en avant |
+| 18 | Accueil : contenu gardé tel quel, seulement restylé ; « À la une » ajouté en haut (masquable dans Personnaliser) | Joakim (« comme c'est là ») + Claude (à la une) | Rien de perdu, 1 bloc en plus |
+| 19 | 5 onglets : Accueil · Swipe · Collection (Liste, Mur, Séries) · Panier · Moi (Profil, Labo, Pote) ; Explorer, Actus, Jouer en raccourcis | Joakim (option 1, « modifie pas tout ») | Fonctions regroupées, 2 onglets renommés seulement |
+| 20 | Icônes dessinées à la place des émojis, partout (même trait, couleur du thème) | Joakim | Rendu homogène sur tous les téléphones |

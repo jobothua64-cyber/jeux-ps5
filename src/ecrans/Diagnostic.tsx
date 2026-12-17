@@ -1,6 +1,7 @@
 import { useEtat } from '../etat';
 import { CreditRawg, Section, useCopier } from '../composants';
 import { gid, santeDonnees } from '../logique';
+import { Ico } from '../icones';
 
 export function Diagnostic({ fermer }: { fermer: () => void }) {
   const { rawg, ctx, infoRawg } = useEtat();
@@ -33,7 +34,7 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
             ['Jeux corrigés par toi', sante.corriges.map((j) => j.n)],
           ] as [string, string[]][]).map(([t, l]) => (
             <details key={t} className="repli" data-testid="sante">
-              <summary>{l.length ? '⚠️' : '✅'} {t} : <span className="mono">{l.length}</span></summary>
+              <summary><Ico n={l.length ? 'alerte' : 'coche'} taille={16} /> {t} : <span className="mono">{l.length}</span></summary>
               {l.length > 0 && <ul className="petit" style={{ margin: 0, paddingLeft: 18 }}>{l.slice(0, 60).map((x) => <li key={x}>{x}</li>)}{l.length > 60 && <li>… et {l.length - 60} autres</li>}</ul>}
             </details>
           ))}

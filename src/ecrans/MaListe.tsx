@@ -4,6 +4,7 @@ import { AffichePrix, BoutonsStatut, ChampPrix, CreditRawg, EtatVide, Fiche, Jaq
 import { compareNom, compteurs, dansOnglet, estDecouverte, filtreOk, gid, MODES, noteSur100, ONGLETS, prixNombre, statutDe, STATUTS, type Onglet } from '../logique';
 import type { Jeu, Statut } from '../types';
 import { AjoutJeu } from './AjoutJeu';
+import { Ico } from '../icones';
 
 const TRIS = [
   { id: 'meilleurs', label: 'Les meilleurs' },
@@ -133,8 +134,8 @@ export function MaListe() {
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
           <h1 className="titre-neon" style={{ fontSize: '1.45rem' }}>Ma liste</h1>
           <div className="segment" role="group" aria-label="Affichage" style={{ flex: 'none' }}>
-            {([['grille', '▦', 'Grille'], ['lignes', '☰', 'Lignes'], ['grandes', '▭', 'Grandes cartes']] as const).map(([v, i, l]) => (
-              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v })} style={{ padding: '0 12px' }}>{i}</button>
+            {([['grille', 'collection', 'Grille'], ['lignes', 'liste', 'Lignes'], ['grandes', 'cartes', 'Grandes cartes']] as const).map(([v, i, l]) => (
+              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v })} style={{ padding: '0 12px' }}><Ico n={i} taille={18} /></button>
             ))}
           </div>
         </div>
@@ -194,7 +195,7 @@ export function MaListe() {
       </div>
 
       {ajout && <AjoutJeu fermer={() => setAjout(false)} />}
-      {liste.length === 0 && <EtatVide icone="∅" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
+      {liste.length === 0 && <EtatVide icone="vide" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
 
       <div className={`liste-jeux ${r.vue}`}>
         {liste.slice(0, limite).map((j) => {
@@ -203,7 +204,7 @@ export function MaListe() {
             return (
               <article key={j.n} className={`panneau tuile${sel(j)}`} data-testid="carte-jeu" onClick={() => ouvrir(j)} role="button" tabIndex={0} aria-label={j.n} aria-pressed={lot ? lot.has(j.n) : undefined} onKeyDown={(e) => e.key === 'Enter' && ouvrir(j)}>
                 <Jaquette jeu={j} titre={false} enfants={<>
-                  {st && <span className="coin pastille" style={{ background: 'rgba(0,0,0,.6)', color: '#fff', borderColor: 'transparent' }}>{STATUTS[st as Exclude<Statut, ''>].icone}</span>}
+                  {st && <span className="coin pastille" style={{ background: 'rgba(0,0,0,.6)', color: '#fff', borderColor: 'transparent' }}><Ico n={STATUTS[st as Exclude<Statut, ''>].icone} taille={14} /></span>}
                   <div className="bas"><h3 style={{ margin: 0, fontSize: '0.86rem' }}>{j.n}</h3><span className="petit" style={{ color: '#ddd' }}>{j.y || ''}</span></div>
                 </>} />
               </article>

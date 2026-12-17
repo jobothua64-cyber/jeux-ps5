@@ -1,3 +1,4 @@
+import type { NomIcone } from './icones';
 import type { Donnees, Jeu, MesChoix, Statut } from './types';
 
 /* =========================================================
@@ -36,19 +37,19 @@ export const DRAPEAUX: Record<string, string> = {
   w: 'Connexion obligatoire',
 };
 
-export interface InfoStatut { label: string; court: string; icone: string; famille: 'envie' | 'possede' | 'ecarte' | 'attente' }
+export interface InfoStatut { label: string; court: string; icone: NomIcone; famille: 'envie' | 'possede' | 'ecarte' | 'attente' }
 
 export const STATUTS: Record<Exclude<Statut, ''>, InfoStatut> = {
-  veux: { label: 'Je veux', court: 'Veux', icone: '♥', famille: 'envie' },
-  non: { label: 'Je prends pas', court: 'Non', icone: '✕', famille: 'ecarte' },
-  plustard: { label: 'Plus tard', court: 'Plus tard', icone: '⏸', famille: 'attente' },
-  aie: { label: "Je l'ai", court: "L'ai", icone: '✓', famille: 'possede' },
-  encours: { label: "J'y joue", court: 'En cours', icone: '▶', famille: 'possede' },
-  fini: { label: 'Fini', court: 'Fini', icone: '★', famille: 'possede' },
-  abandon: { label: 'Abandonné', court: 'Abandon', icone: '⨯', famille: 'possede' },
-  rejouer: { label: 'À rejouer', court: 'Rejouer', icone: '↻', famille: 'possede' },
-  vendre: { label: 'À vendre', court: 'Vendre', icone: '€', famille: 'possede' },
-  prete: { label: 'Prêté', court: 'Prêté', icone: '⇄', famille: 'possede' },
+  veux: { label: 'Je veux', court: 'Veux', icone: 'coeur', famille: 'envie' },
+  non: { label: 'Je prends pas', court: 'Non', icone: 'croix', famille: 'ecarte' },
+  plustard: { label: 'Plus tard', court: 'Plus tard', icone: 'pause', famille: 'attente' },
+  aie: { label: "Je l'ai", court: "L'ai", icone: 'coche', famille: 'possede' },
+  encours: { label: "J'y joue", court: 'En cours', icone: 'lecture', famille: 'possede' },
+  fini: { label: 'Fini', court: 'Fini', icone: 'etoile', famille: 'possede' },
+  abandon: { label: 'Abandonné', court: 'Abandon', icone: 'stop', famille: 'possede' },
+  rejouer: { label: 'À rejouer', court: 'Rejouer', icone: 'reprendre', famille: 'possede' },
+  vendre: { label: 'À vendre', court: 'Vendre', icone: 'euro', famille: 'possede' },
+  prete: { label: 'Prêté', court: 'Prêté', icone: 'echange', famille: 'possede' },
 };
 
 export const POSSEDES: Statut[] = ['aie', 'encours', 'fini', 'abandon', 'rejouer', 'vendre', 'prete'];

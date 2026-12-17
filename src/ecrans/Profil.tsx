@@ -10,6 +10,7 @@ import { STATUTS } from '../logique';
 const STATUTS_LIB = (s: string) => (s ? STATUTS[s as keyof typeof STATUTS]?.label ?? s : 'sans statut');
 import type { Jeu, MesChoix } from '../types';
 import { Diagnostic } from './Diagnostic';
+import { Ico } from '../icones';
 
 export function ProfilEcran() {
   const { ctx, choix, profil: p, trophees, xp, remplacerChoix, remplacerAjouts, notifier, catalogue, infoRawg, journalVersion } = useEtat();
@@ -105,9 +106,9 @@ export function ProfilEcran() {
       </section>
 
       <div className="grille3 large" style={{ gap: 8 }}>
-        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'labo'; }}><span aria-hidden>🧪</span><b>Labo</b><span className="petit">Conseils, temps, argent, goûts</span></button>
-        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'mur'; }}><span aria-hidden>🏛️</span><b>Ma collection</b><span className="petit">Mur, musée 3D, finis</span></button>
-        <button className="panneau cliquable pile tuile" onClick={partagerCarte}><span aria-hidden>🪪</span><b>Ma carte joueur</b><span className="petit">Image à partager</span></button>
+        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'labo'; }}><Ico n="labo" taille={26} /><b>Labo</b><span className="petit">Conseils, temps, argent, goûts</span></button>
+        <button className="panneau cliquable pile tuile" onClick={() => { location.hash = 'mur'; }}><Ico n="musee" taille={26} /><b>Musée 3D</b><span className="petit">Mur, musée, finis</span></button>
+        <button className="panneau cliquable pile tuile" onClick={partagerCarte}><Ico n="carteId" taille={26} /><b>Ma carte joueur</b><span className="petit">Image à partager</span></button>
       </div>
 
       <Section titre="Apparence">
@@ -150,6 +151,10 @@ export function ProfilEcran() {
             <span>Choisir sans influence<div className="petit">Cache les notes de la presse et des joueurs</div></span>
             <input type="checkbox" checked={r.sansNotes} onChange={(e) => maj({ sansNotes: e.target.checked })} />
           </label>
+          <label className="interrupteur">
+            <span>Fond jaquette<div className="petit">La jaquette de ton jeu du moment, floutée derrière l’appli</div></span>
+            <input type="checkbox" checked={r.vitrine} onChange={(e) => maj({ vitrine: e.target.checked })} />
+          </label>
         </div>
       </Section>
 
@@ -157,7 +162,7 @@ export function ProfilEcran() {
         <div className="pile">
           {lesDefis.map((d) => (
             <div key={d.id} className="pile" style={{ gap: 3 }}>
-              <div className="ligne entre petit"><span style={{ color: 'var(--texte)' }}>{d.reussi ? '✅' : '⬜'} {d.nom}</span><span className="mono">{d.actuel}/{d.cible}</span></div>
+              <div className="ligne entre petit"><span style={{ color: 'var(--texte)' }}><Ico n={d.reussi ? 'coche' : 'vide'} taille={15} /> {d.nom}</span><span className="mono">{d.actuel}/{d.cible}</span></div>
               <div className="barre cyan" style={{ height: 5 }}><i style={{ width: `${(d.actuel / d.cible) * 100}%` }} /></div>
             </div>
           ))}
@@ -182,7 +187,7 @@ export function ProfilEcran() {
       </Section>
 
       <button className="panneau cliquable ligne entre" style={{ textAlign: 'left', width: '100%', color: 'inherit', font: 'inherit' }} onClick={() => { location.hash = 'pote'; }}>
-        <span><b style={{ fontSize: '1.05rem' }}>👥 Avec un pote</b><div className="petit">Jeux en commun, coops pour jouer à deux, prêts possibles</div></span>
+        <span><b style={{ fontSize: '1.05rem' }}>Avec un pote</b><div className="petit">Jeux en commun, coops pour jouer à deux, prêts possibles</div></span>
         <span aria-hidden style={{ fontSize: '1.4rem' }}>›</span>
       </button>
 

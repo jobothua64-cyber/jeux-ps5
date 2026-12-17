@@ -34,5 +34,6 @@
 |---|---|
 | `src/analyse.ts` | Calculs du Labo, d'Explorer, de l'avis d'achat, de la recherche en phrase, de la frise, de l'archive HTML (fonctions pures, testées) |
 | `src/carnet.tsx` | Carnet et avis d'achat dans la fiche |
+| `src/icones.tsx` | Les icônes dessinées (un seul trait, couleur du thème) utilisées partout à la place des émojis |
 | `src/ecrans/Labo.tsx`, `Explorer.tsx`, `Mur.tsx` | Les 3 nouveaux écrans (`#labo`, `#explorer`, `#mur`) |
 | `src/sauvegarde.ts` | + empreinte et différences avant restauration |

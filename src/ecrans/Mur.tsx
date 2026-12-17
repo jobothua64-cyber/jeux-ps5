@@ -35,10 +35,10 @@ export function Mur({ retour }: { retour: () => void }) {
 
   return (
     <div className="ecran">
-      <button className="btn mini gris rond" style={{ alignSelf: 'flex-start' }} onClick={retour}>‹ Retour</button>
+      <button className="btn mini gris rond retour-doublon" style={{ alignSelf: 'flex-start' }} onClick={retour}>‹ Retour</button>
       <h1 className="titre-neon">Ma collection</h1>
       <div className="segment" role="tablist" aria-label="Vue">
-        {([['mur', '🧱 Mur'], ['musee', '🏛️ Musée 3D'], ['finis', '🏁 Finis']] as [Vue, string][]).map(([v, l]) => <button key={v} role="tab" aria-selected={vue === v} aria-pressed={vue === v} onClick={() => setVue(v)}>{l}</button>)}
+        {([['mur', 'Mur'], ['musee', 'Musée 3D'], ['finis', 'Finis']] as [Vue, string][]).map(([v, l]) => <button key={v} role="tab" aria-selected={vue === v} aria-pressed={vue === v} onClick={() => setVue(v)}>{l}</button>)}
       </div>
 
       {vue !== 'finis' && (
@@ -62,7 +62,7 @@ export function Mur({ retour }: { retour: () => void }) {
             </button>
           ))}
         </div>
-      ) : <EtatVide icone="🧱" texte="Aucun jeu dans cette vue." />)}
+      ) : <EtatVide icone="cartes" texte="Aucun jeu dans cette vue." />)}
 
       {vue === 'musee' && <Musee jeux={jeux.slice(0, 24)} ouvrir={setFiche} />}
 
@@ -88,7 +88,7 @@ function Musee({ jeux, ouvrir }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void }) {
     const t = setInterval(() => { if (auto.current && !glisse.current) setAngle((a) => a - 0.25); }, 30);
     return () => clearInterval(t);
   }, []);
-  if (!jeux.length) return <EtatVide icone="🏛️" texte="Aucun jeu à exposer." />;
+  if (!jeux.length) return <EtatVide icone="musee" texte="Aucun jeu à exposer." />;
   const face = (((Math.round(-angle / pas) % n) + n) % n);
   return (
     <div className="pile" style={{ alignItems: 'center' }}>
@@ -122,7 +122,7 @@ function Musee({ jeux, ouvrir }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void }) {
 function GalerieFinis({ ouvrir }: { ouvrir: (j: Jeu) => void }) {
   const { ctx } = useEtat();
   const l = ctx.donnees.jeux.filter((j) => statutDe(ctx, j) === 'fini').map((j) => ({ j, c: ctx.choix[gid(j.n)] ?? {} })).sort((a, b) => (b.c.fin ?? '').localeCompare(a.c.fin ?? '') || compareNom(a.j.n, b.j.n));
-  if (!l.length) return <EtatVide icone="🏁" texte="Pas encore de jeu fini. Le premier ira ici." />;
+  if (!l.length) return <EtatVide icone="drapeau" texte="Pas encore de jeu fini. Le premier ira ici." />;
   return (
     <div className="galerie-finis" data-testid="galerie-finis">
       {l.map(({ j, c }) => (

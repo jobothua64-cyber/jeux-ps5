@@ -20,7 +20,8 @@ export const ACCENTS: { id: string; label: string; c: string; texte: string }[] 
 ];
 
 export const WIDGETS = [
-  { id: 'nouveautes', label: 'Nouveautés' },
+  { id: 'une', label: 'À la une' },
+  { id: 'nouveautes', label: 'Raccourcis' },
   { id: 'conseil', label: 'Conseil du jour' },
   { id: 'savais', label: 'Le savais-tu ?' },
   { id: 'niveau', label: 'Niveau et trophée suivant' },
@@ -55,6 +56,8 @@ export interface Reglages {
   uneMain: boolean;
   /** Cacher les notes (presse, joueurs) pour choisir sans influence */
   sansNotes: boolean;
+  /** Fond flouté avec la jaquette de ton jeu du moment */
+  vitrine: boolean;
   /** Version du rangement de l'accueil (3 = nouveaux blocs remontés, 4 = Labo, Explorer, Mur) */
   v?: number;
 }
@@ -70,7 +73,8 @@ const DEFAUT: Reglages = {
   accent: '',
   uneMain: false,
   sansNotes: false,
-  v: 4,
+  vitrine: true,
+  v: 5,
 };
 
 function lire(): Reglages {
@@ -96,6 +100,12 @@ function lire(): Reglages {
       const haut = ['nouveautes', 'conseil'].map((id) => ({ id: id as Widget, visible: true }));
       r.widgets = [...haut, ...r.widgets.filter((w) => !['nouveautes', 'conseil'].includes(w.id))];
       r.v = 4;
+    }
+    // v5 (vitrine) : « À la une » puis les raccourcis tout en haut
+    if ((r.v ?? 0) < 5) {
+      const haut = ['une', 'nouveautes'].map((id) => ({ id: id as Widget, visible: true }));
+      r.widgets = [...haut, ...r.widgets.filter((w) => !['une', 'nouveautes'].includes(w.id))];
+      r.v = 5;
     }
     return r;
   } catch {

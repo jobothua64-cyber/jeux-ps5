@@ -6,6 +6,7 @@ import { Rangee } from './Accueil';
 import { contraire, courts, mystere, parcours, passerelle } from '../analyse';
 import { estPossede, noteSur100, statutDe } from '../logique';
 import type { Jeu } from '../types';
+import { Ico } from '../icones';
 
 /** Explorer : des façons originales de trouver ton prochain jeu. */
 export function Explorer({ retour }: { retour: () => void }) {
@@ -38,7 +39,7 @@ export function Explorer({ retour }: { retour: () => void }) {
       </div>
       <h1 className="titre-neon">Explorer</h1>
 
-      <Section titre="🎁 Jeu mystère">
+      <Section titre="Jeu mystère" icone="cadeau">
         {mys ? (
           <div className="ligne" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }} data-testid="mystere">
             <div className={`mystere ${revele ? 'revele' : ''}`} onClick={() => revele && setFiche(mys)}><Jaquette jeu={mys} className="vignette" titre={false} /></div>
@@ -48,7 +49,7 @@ export function Explorer({ retour }: { retour: () => void }) {
               {info?.genres?.length ? <span className="petit">Genres RAWG : {info.genres.join(', ')}</span> : null}
               <span className="petit">Très bien noté ({Math.round(noteSur100({ ...mys, rawg: info }))}/100, RAWG), jamais trié par toi.</span>
               <div className="ligne">
-                {!revele ? <button className="btn mini" onClick={() => setRevele(true)}>Révéler</button> : <button className="btn mini" onClick={() => changer(mys, 'veux')}>♥ Je veux</button>}
+                {!revele ? <button className="btn mini" onClick={() => setRevele(true)}>Révéler</button> : <button className="btn mini" onClick={() => changer(mys, 'veux')}><Ico n="coeur" taille={16} /> Je veux</button>}
                 <button className="btn mini gris" onClick={() => { setGraine((g) => g + 7919); setRevele(false); }}>Un autre</button>
               </div>
             </div>
@@ -56,7 +57,7 @@ export function Explorer({ retour }: { retour: () => void }) {
         ) : <p className="petit">Les découvertes arrivent après la mise à jour RAWG du site.</p>}
       </Section>
 
-      <Section titre="🌉 Entre deux jeux">
+      <Section titre="Entre deux jeux" icone="lien">
         <p className="petit" style={{ margin: '0 0 6px' }}>Choisis deux jeux que tu aimes : voici ceux qui ont un peu des deux.</p>
         <div className="grille2">
           <input className="champ" list="ref-jeux" placeholder="1er jeu" aria-label="Premier jeu" value={nomA} onChange={(e) => setNomA(e.target.value)} />
@@ -66,7 +67,7 @@ export function Explorer({ retour }: { retour: () => void }) {
         {ja && jb && (pass.length ? <div style={{ marginTop: 8 }}><Rangee jeux={pass} ouvrir={setFiche} /></div> : <p className="petit">Rien en commun entre ces deux-là.</p>)}
       </Section>
 
-      <Section titre="⏱️ Jeux courts">
+      <Section titre="Jeux courts" icone="chrono">
         <div className="segment" role="group" aria-label="Durée maximale">
           {[5, 10, 15, 20].map((h) => <button key={h} aria-pressed={maxH === h} onClick={() => setMaxH(h)}>≤ {h} h</button>)}
         </div>
@@ -77,7 +78,7 @@ export function Explorer({ retour }: { retour: () => void }) {
         {crt.length ? <div style={{ marginTop: 8 }}><Rangee jeux={crt} ouvrir={setFiche} legende={(j) => `≈ ${infoRawg(j)?.duree} h`} /></div> : <p className="petit">Aucun jeu avec une durée RAWG connue sous {maxH} h.</p>}
       </Section>
 
-      <Section titre="🧭 Parcours en 3 jeux">
+      <Section titre="Parcours en 3 jeux" icone="route">
         <select className="champ" aria-label="Genre du parcours" value={genre} onChange={(e) => setGenre(e.target.value)}>
           {Object.entries(ctx.donnees.genres).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -91,13 +92,13 @@ export function Explorer({ retour }: { retour: () => void }) {
         </ol>
       </Section>
 
-      <Section titre="🔄 Le contraire de tes goûts">
+      <Section titre="Le contraire de tes goûts" icone="melanger">
         {ctr.jeux.length ? (
           <>
             <p className="petit" style={{ margin: '0 0 6px' }}>Les meilleurs jeux des genres que tu écartes le plus : {ctr.genres.join(', ')}.</p>
             <Rangee jeux={ctr.jeux} ouvrir={setFiche} />
           </>
-        ) : <EtatVide icone="🔄" texte="Trie encore quelques jeux pour que je repère ce que tu écartes." />}
+        ) : <EtatVide icone="melanger" texte="Trie encore quelques jeux pour que je repère ce que tu écartes." />}
       </Section>
       <CreditRawg />
       {fiche && <Fiche jeu={fiche} fermer={() => setFiche(null)} />}

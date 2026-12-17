@@ -409,8 +409,66 @@ details.repli[open] > summary::after { content: '⌃'; }
 .galerie-finis { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
 [data-sans-notes='oui'] .pastille.meta { display: none; }
 @media print {
-  .onglets-bas, .fab, .sans-impression, .fond-grille, .balayage, .credit { display: none !important; }
+  .onglets-bas, .fab, .sans-impression, .fond-grille, .fond-vitrine, .sous-nav, .balayage, .credit { display: none !important; }
   body, .appli { background: #fff !important; color: #000 !important; }
   .panneau { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; break-inside: avoid; }
   details.repli { display: block; }
 }
+
+/* =========================================================
+   v5 « Vitrine » : jaquette floutée en fond, panneaux en verre,
+   icônes dessinées, raccourcis ronds, sous-onglets
+   ========================================================= */
+.ico-svg { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+.ton-alerte { color: var(--alerte); }
+.ton-info { color: var(--accent2); }
+.ton-bien { color: var(--oui); }
+
+/* Fond : la jaquette du jeu du moment, très floutée, qui se fond vers le bas */
+.fond-vitrine { position: fixed; inset: -60px; z-index: -3; pointer-events: none; background-size: cover; background-position: center 20%; filter: blur(48px) saturate(1.35); opacity: 0.55; transform: translateZ(0); }
+.fond-vitrine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--fond) 55%, transparent) 35%, var(--fond) 80%); }
+[data-theme='clair'] .fond-vitrine { opacity: 0.35; filter: blur(56px) saturate(1.5); }
+[data-theme='oled'] .fond-vitrine { opacity: 0.4; }
+.fond-vitrine ~ .fond-grille { background: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 255, 0.12), transparent 60%) !important; }
+
+/* Panneaux en verre : on voit le fond à travers, bords fins */
+:root { --panneau-verre: color-mix(in srgb, var(--panneau) 72%, transparent); --r: 18px; }
+[data-theme='clair'] { --panneau-verre: color-mix(in srgb, var(--panneau) 82%, transparent); }
+.panneau { background: var(--panneau-verre); border-color: color-mix(in srgb, var(--ligne) 70%, transparent); }
+.panneau.accent, .panneau.rose, .panneau.cyan { background: var(--panneau-verre); }
+
+/* Titres : phrase normale, pas de majuscules partout */
+h2 { text-transform: none; letter-spacing: 0.01em; color: var(--texte); font-size: 1.08rem; }
+h2 .ico-titre, h2 .ico-svg { color: var(--accent); margin-right: 6px; }
+
+/* Raccourcis : une rangée de ronds à icônes, libellé court en dessous */
+.raccourcis { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.raccourcis::-webkit-scrollbar { display: none; }
+.raccourci { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; color: var(--doux); font-size: 0.74rem; font-weight: 600; cursor: pointer; scroll-snap-align: start; padding: 0; }
+.rond-ico { width: 54px; height: 54px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; background: var(--panneau-verre); border: 1px solid color-mix(in srgb, var(--ligne) 70%, transparent); color: var(--accent); transition: transform 0.15s, background 0.15s; }
+.raccourci:hover .rond-ico, .raccourci:focus-visible .rond-ico { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 16%, var(--panneau-verre)); }
+.raccourci:hover { color: var(--texte); }
+[data-theme='neon'] .rond-ico { box-shadow: var(--halo); }
+@media (min-width: 900px) { .raccourcis { justify-content: space-between; } .raccourci { width: 84px; } }
+
+/* À la une : grande jaquette + le geste à faire */
+.une { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: var(--r); background: var(--panneau-verre); border: 1px solid color-mix(in srgb, var(--ligne) 70%, transparent); box-shadow: var(--ombre); }
+.une .jaquette { aspect-ratio: 3 / 4; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.une-texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.une-sur { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.une-titre { font-family: var(--titre); font-size: 1.3rem; line-height: 1.15; }
+.une-detail { font-size: 0.85rem; color: var(--doux); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (min-width: 900px) { .une { grid-template-columns: 150px 1fr; } .une-titre { font-size: 1.6rem; } }
+
+/* Sous-onglets : Collection (Liste · Mur · Séries) et Moi (Profil · Labo · Pote) */
+.sous-nav { display: flex; gap: 6px; margin: 0 0 14px; padding: 4px; border-radius: var(--r-rond); background: var(--panneau-verre); border: 1px solid color-mix(in srgb, var(--ligne) 70%, transparent); width: fit-content; max-width: 100%; overflow-x: auto; }
+.sous-nav button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r-rond); border: 0; background: none; color: var(--doux); font-weight: 600; font-size: 0.86rem; cursor: pointer; white-space: nowrap; }
+.sous-nav button[aria-current='page'] { background: var(--accent); color: var(--accent-texte); }
+
+/* Tuiles du profil : icône dessinée en couleur */
+.tuile > .ico-svg { color: var(--accent); margin-bottom: 4px; }
+/* Compteurs plus compacts */
+.compteur { padding: 10px 6px; }
+.compteur b { font-size: 1.4rem; }
+/* Avec les sous-onglets, le bouton Retour de Mur, Séries, Labo et Pote fait doublon */
+.sous-nav ~ * .retour-doublon, .sous-nav ~ .retour-doublon { display: none; }

@@ -45,11 +45,11 @@ export function Actus({ retour }: { retour: () => void }) {
       <h1 className="titre-neon">Actus</h1>
       <Segment label="Quelles actus" valeur={vue} changer={(v) => setVue((v as Vue) || 'moi')} options={[{ v: 'moi', l: 'Tes jeux' }, { v: 'tout', l: 'Tout' }, { v: 'psplus', l: 'PS Plus' }, { v: 'deal', l: 'Bons plans' }]} />
       {!actus?.items?.length ? (
-        <EtatVide icone="📰" texte="Pas encore d’actus : elles arrivent à la prochaine publication du site (chaque matin)." />
+        <EtatVide icone="actus" texte="Pas encore d’actus : elles arrivent à la prochaine publication du site (chaque matin)." />
       ) : liste.length ? (
         <section className="panneau">{liste.slice(0, 80).map((a) => <LigneActu key={a.lien} a={a} ouvrir={ouvrir} />)}</section>
       ) : (
-        <EtatVide icone="🔎" texte={vue === 'moi' ? 'Aucune actu ne cite tes jeux en ce moment.' : 'Rien dans cette rubrique pour l’instant.'} />
+        <EtatVide icone="chercher" texte={vue === 'moi' ? 'Aucune actu ne cite tes jeux en ce moment.' : 'Rien dans cette rubrique pour l’instant.'} />
       )}
       {actus?.genere && (
         <details className="repli">

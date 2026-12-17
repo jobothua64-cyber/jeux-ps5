@@ -12,18 +12,18 @@ test.afterEach(() => {
   expect(erreurs, 'erreurs dans la console').toEqual([]);
 });
 
-const nav = (page: Page, nom: string) => page.getByRole('navigation').getByRole('button', { name: nom }).click();
+const nav = (page: Page, nom: string) => page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: new RegExp(`^${nom}\\b`) }).click();
 
 test('navigation entre les 5 onglets', async ({ page }) => {
   await nav(page, 'Swipe');
   await expect(page.getByTestId('carte-swipe')).toBeVisible();
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await expect(page.getByRole('heading', { name: 'Ma liste' })).toBeVisible();
   await nav(page, 'Panier');
   await expect(page.getByRole('heading', { name: 'Mon panier' })).toBeVisible();
   // Le panier = mes « Je veux »
   await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
-  await nav(page, 'Profil');
+  await nav(page, 'Moi');
   await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible();
   await expect(page.getByTestId('trophee')).toHaveCount(15);
   await nav(page, 'Accueil');
@@ -56,7 +56,7 @@ test('5 swipes puis « Annuler »', async ({ page }) => {
 });
 
 test('« Remettre en jeu »', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
   await expect(onglet).toContainText('120');
@@ -68,7 +68,7 @@ test('« Remettre en jeu »', async ({ page }) => {
 });
 
 test('annuler un changement de statut depuis la notification', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Je veux/ });
   await expect(onglet).toContainText('56');
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Je prends pas' }).click();
@@ -78,24 +78,24 @@ test('annuler un changement de statut depuis la notification', async ({ page }) 
 });
 
 test('les réglages de la liste sont gardés', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByRole('button', { name: 'Grandes cartes' }).click();
   await page.reload();
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await expect(page.getByRole('tab', { name: /Écartés/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('button', { name: 'Grandes cartes' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('recherche globale depuis l’onglet Je veux', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Je veux/ }).click();
   await page.getByRole('searchbox', { name: 'Chercher un jeu' }).fill('doom');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: /doom/i }).first()).toBeVisible();
 });
 
 test('exportation puis restauration de la sauvegarde', async ({ page }) => {
-  await nav(page, 'Profil');
+  await nav(page, 'Moi');
   const [dl] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Exporter ma sauvegarde' }).click(),
@@ -104,12 +104,12 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   const chemin = await dl.path();
 
   // On change un choix, puis on restaure.
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
   await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('119');
 
-  await nav(page, 'Profil');
+  await nav(page, 'Moi');
   await page.getByText('Restaurer', { exact: true }).click();
   await page.getByLabel('Fichier de sauvegarde').setInputFiles(chemin);
   const apercu = page.getByTestId('apercu-restauration');
@@ -117,13 +117,13 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await apercu.getByRole('button', { name: 'Restaurer' }).click();
   await expect(page.getByText('186 choix restaurés')).toBeVisible();
 
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('120');
 });
 
 test('changer de style et garder le choix', async ({ page }) => {
-  await nav(page, 'Profil');
+  await nav(page, 'Moi');
   for (const [nom, id] of [['Clair', 'clair'], ['Néon', 'neon'], ['Noir OLED', 'oled'], ['Sobre', 'sobre']]) {
     await page.getByRole('group', { name: 'Style' }).getByRole('button', { name: nom }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', id);
@@ -191,7 +191,7 @@ test('recherche globale (bouton loupe et touche /)', async ({ page }) => {
 });
 
 test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('button', { name: 'Lot' }).click();
   const cartes = page.getByTestId('carte-jeu');
   await cartes.nth(0).getByRole('button', { name: /^Choisir / }).click();
@@ -206,13 +206,13 @@ test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
 });
 
 test('ajouter un jeu soi-même', async ({ page }) => {
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await page.getByRole('button', { name: 'Ajouter un jeu' }).click();
   await page.getByLabel('Nom du jeu').fill('Mon Jeu Perso Test');
   await page.getByRole('region', { name: 'Ajouter un jeu' }).getByRole('button', { name: 'Ajouter', exact: true }).click();
   await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
   await page.reload();
-  await nav(page, 'Ma liste');
+  await nav(page, 'Collection');
   await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
 });
 
@@ -248,7 +248,7 @@ test('panier : tri prix par heure, budget du mois', async ({ page }) => {
 });
 
 test('profil : bilan, défis, avec un pote, une main', async ({ page }) => {
-  await nav(page, 'Profil');
+  await nav(page, 'Moi');
   await expect(page.getByTestId('profil-joueur')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Bilan 20/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Défis du moment' })).toBeVisible();
@@ -272,15 +272,29 @@ test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page 
   await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
 });
 
-test('ancien accueil : « Nouveautés » en haut, nouveaux blocs remontés', async ({ page }) => {
+test('ancien accueil : « À la une » puis les raccourcis en haut, nouveaux blocs remontés', async ({ page }) => {
   const anciens = ['niveau', 'compteurs', 'swipe', 'jouer', 'encours', 'soldes', 'achat', 'reco', 'sorties', 'activite', 'franchises', 'decouvertes', 'sauvegarde', 'objectif', 'actus', 'prets'];
   await page.evaluate((w) => localStorage.setItem('ta-liste-ps5:reglages', JSON.stringify({ theme: 'neon', widgets: w.map((id) => ({ id, visible: true })) })), anciens);
   await page.reload();
-  await expect(page.locator('h2').first()).toHaveText(/Nouveautés/i);
+  const raccourcis = page.getByRole('navigation', { name: 'Raccourcis' });
+  await expect(raccourcis).toBeVisible();
   const ordre = await page.locator('h2').allTextContents();
   expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeLessThan(ordre.findIndex((t) => /soldes/i.test(t)));
-  await page.getByRole('button', { name: /Chercher en phrase/ }).click();
+  await raccourcis.getByRole('button', { name: 'Chercher' }).click();
   await expect(page.getByLabel('Rechercher partout')).toBeVisible();
+});
+
+test('sous-onglets : Collection (Liste · Mur · Séries) et Moi (Profil · Labo · Pote)', async ({ page }) => {
+  await nav(page, 'Collection');
+  const sous = page.getByRole('navigation', { name: 'Sous-rubriques' });
+  await sous.getByRole('button', { name: 'Mur' }).click();
+  await expect(page.getByRole('tab', { name: /Musée 3D/ })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Collection' })).toHaveAttribute('aria-current', 'page');
+  await sous.getByRole('button', { name: 'Séries' }).click();
+  await expect(page.getByRole('heading', { name: /séries/i }).first()).toBeVisible();
+  await nav(page, 'Moi');
+  await sous.getByRole('button', { name: 'Labo' }).click();
+  await expect(page.getByRole('heading', { name: 'Labo' })).toBeVisible();
 });
 
 /* ---------- v4 ---------- */

@@ -4,6 +4,7 @@ import { useEtat } from '../etat';
 import { AffichePrix, CreditRawg, Fiche, Jaquette, Metacritic, NiveauPastille, Pastilles, fondSecours, nomStatut, vibrer } from '../composants';
 import { gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, ORDRES_PIOCHE, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
 import type { Choix, Jeu, Statut } from '../types';
+import { Ico } from '../icones';
 
 interface Coup { index: number; jeu: Jeu; avant: Choix | undefined; statut: Statut | null }
 const CLE = 'ta-liste-ps5:swipe';
@@ -194,7 +195,7 @@ export function Swipe() {
         )}
         {!jeu ? (
           <div className="panneau vide-etat" style={{ marginTop: 40 }}>
-            <span className="gros-ico" aria-hidden>✓</span>
+            <span className="gros-ico" aria-hidden><Ico n="coche" taille={40} /></span>
             <p style={{ margin: '0 0 10px' }}>{deck.length ? 'Tout est trié ici. Bravo !' : 'Rien à trier dans cette catégorie.'}</p>
             <button className="btn rose" onClick={() => changer('tout', {})}>Tout le reste</button>
           </div>
@@ -266,12 +267,12 @@ export function Swipe() {
       </div>
 
       <div className="actions-swipe">
-        <button className="btn icone gris" onClick={annuler} disabled={!hist.length} aria-label="Annuler le dernier" title="Annuler le dernier (retour arrière)">↺</button>
-        <button className="btn icone gros-non" onClick={() => decider('non')} disabled={!jeu} aria-label="Je prends pas" title="Je prends pas (←)">✕</button>
-        <button className="btn icone" onClick={() => decider('plustard')} disabled={!jeu} aria-label="Plus tard" title="Plus tard (↑)">⏸</button>
-        <button className="btn icone" onClick={() => decider('aie')} disabled={!jeu} aria-label="Je l'ai" title="Je l'ai">✓</button>
-        <button className="btn icone gros-oui" onClick={() => decider('veux')} disabled={!jeu} aria-label="Je veux" title="Je veux (→)">♥</button>
-        <button className="btn icone gris" onClick={() => decider(null)} disabled={!jeu} aria-label="Passer" title="Passer (↓)">⏭</button>
+        <button className="btn icone gris" onClick={annuler} disabled={!hist.length} aria-label="Annuler le dernier" title="Annuler le dernier (retour arrière)"><Ico n="annuler" taille={24} /></button>
+        <button className="btn icone gros-non" onClick={() => decider('non')} disabled={!jeu} aria-label="Je prends pas" title="Je prends pas (←)"><Ico n="croix" taille={24} /></button>
+        <button className="btn icone" onClick={() => decider('plustard')} disabled={!jeu} aria-label="Plus tard" title="Plus tard (↑)"><Ico n="pause" taille={24} /></button>
+        <button className="btn icone" onClick={() => decider('aie')} disabled={!jeu} aria-label="Je l'ai" title="Je l'ai"><Ico n="coche" taille={24} /></button>
+        <button className="btn icone gros-oui" onClick={() => decider('veux')} disabled={!jeu} aria-label="Je veux" title="Je veux (→)"><Ico n="coeur" taille={24} /></button>
+        <button className="btn icone gris" onClick={() => decider(null)} disabled={!jeu} aria-label="Passer" title="Passer (↓)"><Ico n="suivant" taille={24} /></button>
       </div>
       <div className="petit" style={{ textAlign: 'center', marginTop: 6 }}>
         <span className="mono">{Math.min(i + 1, deck.length)}</span> / <span className="mono">{deck.length}</span>

@@ -4,6 +4,7 @@ import { Rangee } from './Accueil';
 import { EtatVide, Fiche, Jaquette, NiveauPastille, Section, telecharger, useCopier } from '../composants';
 import { budget, BUDGET_MAX, dateFr, depensesMois, estDecouverte, euros, prixParHeure, statutDe, texteCadeaux, texteICS, panier, prixDe, SOURCES_BUDGET, texteJeVeux, veuxEnSoldes, type SourceBudget, type TriPanier } from '../logique';
 import type { Jeu } from '../types';
+import { Ico } from '../icones';
 
 const PRIO = { 1: 'Vite', 2: 'Normal', 3: 'Un jour' } as const;
 
@@ -55,8 +56,8 @@ export function Panier() {
         <div className="ligne">
           <button className="btn mini" onClick={swiperPanier} disabled={!lignes.length}>Revoir en swipe</button>
           <button className="btn mini gris" onClick={() => copier(texteJeVeux(ctx), 'Ton panier est copié.')} disabled={!lignes.length}>Copier</button>
-          <button className="btn mini gris" onClick={() => copier(texteCadeaux(ctx), 'Ta liste de cadeaux est copiée : colle-la dans un message.')} disabled={!lignes.length}>🎁 Cadeaux</button>
-          <button className="btn mini gris" onClick={calendrier}>📅 Sorties</button>
+          <button className="btn mini gris" onClick={() => copier(texteCadeaux(ctx), 'Ta liste de cadeaux est copiée : colle-la dans un message.')} disabled={!lignes.length}><Ico n="cadeau" taille={16} /> Cadeaux</button>
+          <button className="btn mini gris" onClick={calendrier}><Ico n="calendrier" taille={16} /> Sorties</button>
         </div>
       </div>
 
@@ -91,7 +92,7 @@ export function Panier() {
           </div>
         </div>
         {lignes.length === 0 ? (
-          <EtatVide icone="♥" texte="Ton panier est vide. Glisse des jeux à droite dans le swipe." />
+          <EtatVide icone="coeur" texte="Ton panier est vide. Glisse des jeux à droite dans le swipe." />
         ) : (
           <div className="pile" style={{ gap: 0 }}>
             {lignes.map((l) => {
