@@ -12,11 +12,11 @@ export function Series({ retour }: { retour: () => void }) {
   const liste = useMemo(() => franchises(ctx).filter((f) => f.nom.toLowerCase().includes(q.toLowerCase())), [ctx, q]);
   return (
     <div className="ecran">
-      <button className="btn mini gris rond" style={{ alignSelf: 'flex-start' }} onClick={retour}>‹ Accueil</button>
+      <button className="btn mini gris rond retour-doublon" style={{ alignSelf: 'flex-start' }} onClick={retour}>‹ Accueil</button>
       <h1 className="titre-neon">Mes séries</h1>
       <p className="petit" style={{ margin: 0 }}>Regroupées d'après le nom des jeux, par ordre de sortie. Approché : une série peut manquer ou être coupée en deux.</p>
       <input className="champ" type="search" placeholder="Chercher une série" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Chercher une série" />
-      {liste.length === 0 && <EtatVide icone="📚" texte="Aucune série trouvée." />}
+      {liste.length === 0 && <EtatVide icone="series" texte="Aucune série trouvée." />}
       {liste.slice(0, 80).map((f) => (
         <section key={f.cle} className="panneau">
           <div className="ligne entre">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ico, type NomIcone } from './icones';
 import { useEtat } from './etat';
 import { Segment } from './composants';
 import { CourbePrix } from './fiche-extras';
@@ -7,7 +8,7 @@ import { HUMEURS, ORIGINES, statsSessions, verdict } from './analyse';
 import type { Choix, Jeu } from './types';
 
 const nombre = (t: string) => { const n = parseFloat(t.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
-const RESSENTIS: [number, string, string][] = [[1, '😩', 'Bof'], [2, '🙂', 'Bien'], [3, '🤩', 'Génial']];
+const RESSENTIS: [number, NomIcone, string][] = [[1, 'triste', 'Bof'], [2, 'bof', 'Bien'], [3, 'super', 'Génial']];
 
 /** Avis d'achat expliqué (jamais de pourcentage : décision du 16/12/2026). */
 export function BlocVerdict({ jeu }: { jeu: Jeu }) {
@@ -58,7 +59,7 @@ export function Carnet({ jeu, c }: { jeu: Jeu; c: Choix }) {
   const cout = (c.achat?.[1] ?? 0) + (c.frais ?? 0) - (c.vendu?.[1] ?? 0);
   return (
     <div className="panneau plat pile carnet" data-testid="carnet">
-      <div className="ligne entre"><b>📓 Carnet</b>{s.n > 0 && <span className="petit mono">{s.n} sessions · {Math.round(s.minutes / 6) / 10} h</span>}</div>
+      <div className="ligne entre"><b className="ligne" style={{ gap: 6 }}><Ico n="carnet" taille={18} />Carnet</b>{s.n > 0 && <span className="petit mono">{s.n} sessions · {Math.round(s.minutes / 6) / 10} h</span>}</div>
 
       <label className="petit pile" style={{ gap: 4 }}>
         La prochaine fois
@@ -71,15 +72,15 @@ export function Carnet({ jeu, c }: { jeu: Jeu; c: Choix }) {
           {[15, 30, 60, 120, 180].map((m) => <button key={m} aria-pressed={min === m} onClick={() => setMin(m)}>{m < 60 ? `${m} min` : `${m / 60} h`}</button>)}
         </div>
         <div className="grille3" style={{ gap: 6 }}>
-          {RESSENTIS.map(([v, e, l]) => <button key={v} className="btn gris" onClick={() => session(v)} aria-label={`Noter la session : ${l}`}>{e} {l}</button>)}
+          {RESSENTIS.map(([v, e, l]) => <button key={v} className="btn gris" onClick={() => session(v)} aria-label={`Noter la session : ${l}`}><Ico n={e} /> {l}</button>)}
         </div>
-        {s.ressenti != null && <span className="petit">Ressenti moyen : {s.ressenti >= 2.5 ? '🤩' : s.ressenti >= 1.5 ? '🙂' : '😩'} · session moyenne {s.moyenne} min{s.derniere ? ` · dernière le ${new Date(s.derniere).toLocaleDateString('fr-FR')}` : ''}</span>}
+        {s.ressenti != null && <span className="petit">Ressenti moyen : {s.ressenti >= 2.5 ? 'génial' : s.ressenti >= 1.5 ? 'bien' : 'bof'} · session moyenne {s.moyenne} min{s.derniere ? ` · dernière le ${new Date(s.derniere).toLocaleDateString('fr-FR')}` : ''}</span>}
         {s.progression.length > 1 && <CourbePrix points={s.progression} titre="Avancement à chaque session" unite="%" />}
       </div>
 
       {st === 'encours' && (
         <button className={`btn mini ${c.pause ? 'actif-cyan' : 'gris'}`} onClick={() => modifierChoix(jeu, { pause: c.pause ? undefined : new Date().toISOString() })}>
-          {c.pause ? `⏸️ En pause depuis le ${new Date(c.pause).toLocaleDateString('fr-FR')} · reprendre` : '⏸️ Mettre en pause'}
+          <Ico n="pause" taille={16} />{c.pause ? `En pause depuis le ${new Date(c.pause).toLocaleDateString('fr-FR')} · reprendre` : 'Mettre en pause'}
         </button>
       )}
 
@@ -89,7 +90,7 @@ export function Carnet({ jeu, c }: { jeu: Jeu; c: Choix }) {
       <div className="puces">
         {HUMEURS.map((h) => {
           const on = c.humeurs?.includes(h.id);
-          return <button key={h.id} className={`btn mini ${on ? 'actif-cyan' : 'gris'}`} aria-pressed={!!on} onClick={() => modifierChoix(jeu, { humeurs: on ? c.humeurs!.filter((x) => x !== h.id) : [...(c.humeurs ?? []), h.id] })}>{h.icone} {h.label}</button>;
+          return <button key={h.id} className={`btn mini ${on ? 'actif-cyan' : 'gris'}`} aria-pressed={!!on} onClick={() => modifierChoix(jeu, { humeurs: on ? c.humeurs!.filter((x) => x !== h.id) : [...(c.humeurs ?? []), h.id] })}><Ico n={h.icone} taille={16} /> {h.label}</button>;
         })}
       </div>
 
@@ -97,7 +98,7 @@ export function Carnet({ jeu, c }: { jeu: Jeu; c: Choix }) {
       {(c.souvenirs ?? []).map((x, i) => (
         <div key={i} className="ligne entre" style={{ flexWrap: 'nowrap' }}>
           <span>★ {x}</span>
-          <button className="btn icone gris" aria-label={`Retirer le souvenir ${x}`} onClick={() => modifierChoix(jeu, { souvenirs: c.souvenirs!.filter((_, k) => k !== i) })}>✕</button>
+          <button className="btn icone gris" aria-label={`Retirer le souvenir ${x}`} onClick={() => modifierChoix(jeu, { souvenirs: c.souvenirs!.filter((_, k) => k !== i) })}><Ico n="croix" taille={16} /></button>
         </div>
       ))}
       <div className="ligne" style={{ flexWrap: 'nowrap' }}>

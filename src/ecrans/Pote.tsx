@@ -32,7 +32,7 @@ export function Pote({ retour }: { retour: () => void }) {
   );
   return (
     <div className="ecran">
-      <div className="ligne entre"><button className="btn mini gris rond" onClick={retour} aria-label="Retour">‹ Profil</button></div>
+      <div className="ligne entre"><button className="btn mini gris rond retour-doublon" onClick={retour} aria-label="Retour">‹ Profil</button></div>
       <h1 className="titre-neon">Avec un pote</h1>
       <section className="panneau pile">
         <p className="petit" style={{ margin: 0 }}>Ton pote ouvre l’appli → Profil → <b>Copier ma sauvegarde</b>, et te l’envoie. Colle-la ici : rien n’est envoyé nulle part.</p>
@@ -46,7 +46,7 @@ export function Pote({ retour }: { retour: () => void }) {
       </section>
       {r && (
         <>
-          {bloc('🎮 Soirée à deux : coop que vous avez tous les deux', r.coop, 'Aucun jeu coop en commun pour l’instant.')}
+          {bloc('Soirée à deux : coop que vous avez tous les deux', r.coop, 'Aucun jeu coop en commun pour l’instant.')}
           {bloc('Vous avez tous les deux', r.enCommun, 'Aucun jeu en commun.')}
           {bloc(`Vous voulez tous les deux`, r.vousVoulez, 'Rien en commun dans vos envies.')}
           {bloc(`${qui} l’a, tu le veux (à emprunter ?)`, r.ilATuVeux, 'Rien à lui emprunter.')}

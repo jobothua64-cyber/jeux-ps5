@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { FournisseurEtat, useEtat } from './etat';
 import { FournisseurReglages, useReglages } from './reglages';
@@ -16,26 +16,26 @@ import { Recherche } from './ecrans/Recherche';
 import { Labo } from './ecrans/Labo';
 import { Explorer } from './ecrans/Explorer';
 import { Mur } from './ecrans/Mur';
-import { compteurs } from './logique';
+import { compteurs, gid, statutDe } from './logique';
+import { derniereActivite } from './analyse';
+import { Ico, type NomIcone } from './icones';
+import { accentDeJaquette, accentDeTeinte } from './couleur';
 
 export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote' | 'labo' | 'explorer' | 'mur';
-const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'accueil', actus: 'accueil', pote: 'profil', labo: 'profil', explorer: 'accueil', mur: 'profil' };
+const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'liste', actus: 'accueil', pote: 'profil', labo: 'profil', explorer: 'accueil', mur: 'liste' };
 
-const ICONES: Record<string, ReactElement> = {
-  accueil: <path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" />,
-  swipe: <><rect x="6" y="3" width="12" height="17" rx="2.5" /><path d="M2 8l2 3-2 3M22 8l-2 3 2 3" /></>,
-  liste: <path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" />,
-  panier: <><path d="M3 4h3l2 11h11l2-8H7" /><circle cx="9" cy="19" r="1.5" /><circle cx="18" cy="19" r="1.5" /></>,
-  profil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
-};
-
-const ONGLETS: { id: Ecran; label: string }[] = [
-  { id: 'accueil', label: 'Accueil' },
-  { id: 'swipe', label: 'Swipe' },
-  { id: 'liste', label: 'Ma liste' },
-  { id: 'panier', label: 'Panier' },
-  { id: 'profil', label: 'Profil' },
+const ONGLETS: { id: Ecran; label: string; icone: NomIcone }[] = [
+  { id: 'accueil', label: 'Accueil', icone: 'accueil' },
+  { id: 'swipe', label: 'Swipe', icone: 'swipe' },
+  { id: 'liste', label: 'Collection', icone: 'collection' },
+  { id: 'panier', label: 'Panier', icone: 'panier' },
+  { id: 'profil', label: 'Moi', icone: 'profil' },
 ];
+// Sous-onglets : tout ce qui touche ta collection, et tout ce qui te concerne, au même endroit
+const SOUS: Partial<Record<Ecran, { id: Ecran; label: string; icone: NomIcone }[]>> = {
+  liste: [{ id: 'liste', label: 'Liste', icone: 'liste' }, { id: 'mur', label: 'Mur', icone: 'musee' }, { id: 'series', label: 'Séries', icone: 'series' }],
+  profil: [{ id: 'profil', label: 'Profil', icone: 'profil' }, { id: 'labo', label: 'Labo', icone: 'labo' }, { id: 'pote', label: 'Pote', icone: 'pote' }],
+};
 const TOUS: Ecran[] = ['accueil', 'swipe', 'liste', 'panier', 'profil', 'jouer', 'series', 'actus', 'pote', 'labo', 'explorer', 'mur'];
 
 function lireHash(): Ecran {
@@ -44,9 +44,9 @@ function lireHash(): Ecran {
 }
 
 function Coquille() {
-  const { ctx, annuler, notifier } = useEtat();
+  const { ctx, annuler, notifier, infoRawg } = useEtat();
   const [cherche, setCherche] = useState(false);
-  const { r } = useReglages();
+  const { r, themeActif, setAccentJaquette } = useReglages();
   const [ecran, setEcran] = useState<Ecran>(lireHash);
   useEffect(() => {
     const f = () => setEcran(lireHash());
@@ -85,35 +85,71 @@ function Coquille() {
   }, [annuler, notifier]);
   const veux = compteurs(ctx).veux;
   const actif = PARENT[ecran] ?? ecran;
+  // Fond vitrine : la jaquette du jeu en cours le plus récent, sinon du premier jeu du panier
+  const vitrine = useMemo(() => {
+    const avecImage = ctx.donnees.jeux.filter((j) => infoRawg(j)?.image);
+    const enCours = avecImage.filter((j) => statutDe(ctx, j) === 'encours');
+    enCours.sort((x, y) => (derniereActivite(ctx.choix[gid(y.n)] ?? {}) ?? '').localeCompare(derniereActivite(ctx.choix[gid(x.n)] ?? {}) ?? ''));
+    const j = enCours[0] ?? avecImage.find((x) => statutDe(ctx, x) === 'veux') ?? avecImage.find((x) => statutDe(ctx, x) === 'fini');
+    return j ? { image: infoRawg(j)!.image!, teinte: infoRawg(j)?.teinte ?? null } : null;
+  }, [ctx, infoRawg]);
+  // Sur le Swipe, la couleur suit la carte affichée
+  const [carte, setCarte] = useState<{ image: string | null; teinte: number | null } | null>(null);
+  useEffect(() => {
+    const f = (e: Event) => setCarte((e as CustomEvent).detail ?? null);
+    window.addEventListener('jaquette-swipe', f);
+    return () => window.removeEventListener('jaquette-swipe', f);
+  }, []);
+  const source = ecran === 'swipe' && carte ? carte : vitrine;
+  const sous = SOUS[actif];
+  // Couleur d'accent tirée de la jaquette du moment (réglage « Jaquette du moment »)
+  useEffect(() => {
+    if (r.accent !== 'auto' || !source) { setAccentJaquette(null); return; }
+    const clair = themeActif === 'clair';
+    // Couleur calculée à la publication si possible, sinon lue dans le navigateur
+    if (source.teinte != null) { setAccentJaquette(accentDeTeinte(source.teinte, clair)); return; }
+    if (!source.image) { setAccentJaquette(null); return; }
+    let fini = false;
+    accentDeJaquette(source.image, clair).then((a) => { if (!fini) setAccentJaquette(a); });
+    return () => { fini = true; };
+  }, [r.accent, source?.image, source?.teinte, themeActif, setAccentJaquette]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MotionConfig reducedMotion={r.animations === 'non' ? 'always' : r.animations === 'oui' ? 'never' : 'user'}>
+      {r.vitrine && vitrine && ecran !== 'swipe' && <div key={vitrine.image} className="fond-vitrine" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(vitrine.image)})` }} />}
       <div className="fond-grille" aria-hidden />
       <div className="balayage" aria-hidden />
       <Toasts />
       <main className={`appli ${ecran === 'accueil' ? 'large-ecran' : ''}`}>
+        {sous && (
+          <nav className="sous-nav" aria-label="Sous-rubriques">
+            {sous.map((o) => (
+              <button key={o.id} aria-current={ecran === o.id ? 'page' : undefined} onClick={() => aller(o.id)}><Ico n={o.icone} taille={16} />{o.label}</button>
+            ))}
+          </nav>
+        )}
         {ecran === 'accueil' && <Accueil aller={aller} />}
         {ecran === 'swipe' && <Swipe />}
         {ecran === 'liste' && <MaListe />}
         {ecran === 'panier' && <Panier />}
         {ecran === 'profil' && <ProfilEcran />}
         {ecran === 'jouer' && <Jouer retour={() => aller('accueil')} />}
-        {ecran === 'series' && <Series retour={() => aller('accueil')} />}
+        {ecran === 'series' && <Series retour={() => aller('liste')} />}
         {ecran === 'actus' && <Actus retour={() => aller('accueil')} />}
         {ecran === 'pote' && <Pote retour={() => aller('profil')} />}
         {ecran === 'labo' && <Labo retour={() => aller('profil')} />}
         {ecran === 'explorer' && <Explorer retour={() => aller('accueil')} />}
-        {ecran === 'mur' && <Mur retour={() => aller('profil')} />}
+        {ecran === 'mur' && <Mur retour={() => aller('liste')} />}
       </main>
       {ecran !== 'swipe' && (
         <button className="fab" aria-label="Rechercher" title="Rechercher (touche /)" onClick={() => setCherche(true)}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <Ico n="chercher" taille={22} />
         </button>
       )}
       {cherche && <Recherche fermer={() => setCherche(false)} />}
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ONGLETS.map((o) => (
           <button key={o.id} aria-current={actif === o.id ? 'page' : undefined} onClick={() => aller(o.id)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONES[o.id]}</svg>
+            <Ico n={o.icone} taille={22} />
             {o.label}
             {o.id === 'panier' && veux > 0 && <span className="badge" aria-label={`${veux} jeux`}>{veux}</span>}
           </button>

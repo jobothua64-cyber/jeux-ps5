@@ -1,5 +1,22 @@
 # Journal des versions
 
+## v5 « Vitrine » — 17/12/2026
+- Fond : la jaquette de ton jeu du moment, floutée derrière l'appli (interrupteur « Fond jaquette » dans Moi).
+- Panneaux en verre, titres en phrase normale, toutes les émojis remplacées par des icônes dessinées (même trait partout).
+- Accueil : même contenu, mais « À la une » (jeu à reprendre, sinon prochain achat) + une rangée de raccourcis ronds
+  (Jouer, Explorer, Labo, Musée, Actus, Séries, Pote, Chercher) à la place de la grille « Nouveautés ».
+- Navigation : 5 onglets Accueil · Swipe · Collection · Panier · Moi. Sous-onglets Collection (Liste · Mur · Séries)
+  et Moi (Profil · Labo · Pote) ; le bouton Retour en double disparaît.
+- Couleur « Jaquette du moment » (par défaut si aucune couleur choisie) : boutons et titres prennent la teinte
+  dominante de la jaquette du fond. Si l'image ne se lit pas, la couleur du style reste.
+- Étagères : « En cours », « Soldes », « Pour toi » et « Prochain achat » (numérotés) en jaquettes qui défilent.
+- Le fond dérive très lentement et apparaît en fondu (coupé avec « moins d'animations »).
+- Swipe : la couleur de l'appli suit la jaquette de chaque carte.
+- Fiche d'un jeu : grande bannière floutée de sa jaquette, titre plus grand, couleur du jeu.
+- PC : l’accueil ne déborde plus à droite (rangées qui défilent), raccourcis sur 2 lignes.
+- Couleur de chaque jaquette calculée à la publication (GitHub Actions, image 80 px, gardée en cache) :
+  marche même si le navigateur ne peut pas lire l'image. Sans module ou sans réseau, étape sautée, le site se publie.
+
 ## v4 — 17/12/2026
 - Labo (conseils, temps, argent, goûts, frise), Explorer (jeu mystère, entre deux jeux, jeux courts, parcours, contraire),
   Ma collection (mur, musée 3D, finis), carnet dans la fiche (sessions, « la prochaine fois », souvenirs, ambiances,

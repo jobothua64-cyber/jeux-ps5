@@ -5,6 +5,7 @@ import { Rangee } from './Accueil';
 import { aLaDate, anglesMorts, argent, conseils, divergences, frise, projection, ps4ps5, records, rythme, studios, tempsPile, texteArchive, variete, zeroAchat, type Conseil } from '../analyse';
 import { euros, pourcent } from '../logique';
 import type { Jeu } from '../types';
+import { Ico } from '../icones';
 
 type Onglet = 'conseils' | 'temps' | 'argent' | 'gouts' | 'frise';
 const ONGLETS: [Onglet, string][] = [['conseils', 'Conseils'], ['temps', 'Temps'], ['argent', 'Argent'], ['gouts', 'Goûts'], ['frise', 'Frise']];
@@ -29,7 +30,7 @@ function Radar({ axes }: { axes: { label: string; n: number }[] }) {
 function ListeConseil({ c, ouvrir }: { c: Conseil; ouvrir: (j: Jeu) => void }) {
   return (
     <details className={`repli conseil ${c.ton}`} data-testid="conseil">
-      <summary><span aria-hidden>{c.icone}</span> <b>{c.titre}</b> <span className="pastille">{c.jeux.length}</span></summary>
+      <summary><Ico n={c.icone} taille={18} className={`ton-${c.ton}`} /> <b>{c.titre}</b> <span className="pastille">{c.jeux.length}</span></summary>
       <p className="petit" style={{ margin: '0 0 6px' }}>{c.detail}</p>
       <Rangee jeux={c.jeux.slice(0, 20)} ouvrir={ouvrir} />
     </details>
@@ -54,10 +55,10 @@ export function Labo({ retour }: { retour: () => void }) {
   return (
     <div className="ecran labo">
       <div className="ligne entre sans-impression">
-        <button className="btn mini gris rond" onClick={retour}>‹ Retour</button>
+        <button className="btn mini gris rond retour-doublon" onClick={retour}>‹ Retour</button>
         <div className="ligne" style={{ gap: 6 }}>
-          <button className="btn mini gris" onClick={() => window.print()} title="Imprimer ou enregistrer en PDF">🖨️ PDF</button>
-          <button className="btn mini gris" onClick={() => telecharger(`ma-collection-${new Date().toISOString().slice(0, 10)}.html`, texteArchive(ctx, infoRawg), 'text/html;charset=utf-8')} title="Fichier qui s'ouvre sans l'appli">📦 Archive</button>
+          <button className="btn mini gris" onClick={() => window.print()} title="Imprimer ou enregistrer en PDF"><Ico n="imprimer" taille={16} /> PDF</button>
+          <button className="btn mini gris" onClick={() => telecharger(`ma-collection-${new Date().toISOString().slice(0, 10)}.html`, texteArchive(ctx, infoRawg), 'text/html;charset=utf-8')} title="Fichier qui s'ouvre sans l'appli"><Ico n="archive" taille={16} /> Archive</button>
         </div>
       </div>
       <h1 className="titre-neon">Labo</h1>
@@ -67,7 +68,7 @@ export function Labo({ retour }: { retour: () => void }) {
 
       {onglet === 'conseils' && (
         <Section titre="Conseils de la semaine">
-          {lesConseils.length === 0 ? <EtatVide icone="✨" texte="Rien à signaler : ta collection est nickel." /> : <div className="pile">{lesConseils.map((c) => <ListeConseil key={c.id} c={c} ouvrir={setFiche} />)}</div>}
+          {lesConseils.length === 0 ? <EtatVide icone="etincelle" texte="Rien à signaler : ta collection est nickel." /> : <div className="pile">{lesConseils.map((c) => <ListeConseil key={c.id} c={c} ouvrir={setFiche} />)}</div>}
           <p className="petit" style={{ margin: '8px 0 0' }}>Calculé sur tes dates, prix et statuts notés dans l’appli.</p>
         </Section>
       )}
@@ -187,7 +188,7 @@ function Frise({ ouvrir }: { ouvrir: (j: Jeu) => void }) {
       {f.slice(0, 24).map((m) => (
         <li key={m.mois}>
           <b>{new Date(`${m.mois}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b>
-          <ul>{m.moments.map((x, i) => <li key={i}><button className="lien" onClick={() => ouvrir(x.jeu)}>{x.icone} {x.jeu.n}</button> <span className="petit">{x.quoi}</span></li>)}</ul>
+          <ul>{m.moments.map((x, i) => <li key={i}><button className="lien" onClick={() => ouvrir(x.jeu)}><Ico n={x.icone} taille={15} /> {x.jeu.n}</button> <span className="petit">{x.quoi}</span></li>)}</ul>
         </li>
       ))}
     </ol>

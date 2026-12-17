@@ -18,4 +18,11 @@
 | 14 | Pas de score de compatibilité en %, même proposé 3 fois par ChatGPT : avis en mots + raisons | Décision du 16/12 maintenue | Rien d'affiché qui se tromperait 4 fois sur 10 |
 | 15 | Durée, genres et studios RAWG ajoutés à tes 373 jeux (1 appel par jeu, une seule fois) | Claude (évident) | Labo, Explorer, « Quel jeu jouer » plus justes |
 | 16 | Accueil : « Nouveautés » réaffiché en haut une fois, suivi de « Conseil du jour » | Claude (suite à « rien n'a bougé ») | Les nouveautés se voient |
-
+| 17 | Style « Vitrine jaquettes » : fond flouté avec la jaquette du jeu du moment, panneaux en verre, peu de texte | Joakim (« trop brouillon », choix 1) | Appli plus propre, jaquettes mises en avant |
+| 18 | Accueil : contenu gardé tel quel, seulement restylé ; « À la une » ajouté en haut (masquable dans Personnaliser) | Joakim (« comme c'est là ») + Claude (à la une) | Rien de perdu, 1 bloc en plus |
+| 19 | 5 onglets : Accueil · Swipe · Collection (Liste, Mur, Séries) · Panier · Moi (Profil, Labo, Pote) ; Explorer, Actus, Jouer en raccourcis | Joakim (option 1, « modifie pas tout ») | Fonctions regroupées, 2 onglets renommés seulement |
+| 20 | Icônes dessinées à la place des émojis, partout (même trait, couleur du thème) | Joakim | Rendu homogène sur tous les téléphones |
+| 21 | Couleur d'accent « Jaquette du moment » par défaut ; une couleur déjà choisie est gardée | Joakim (« oui fais ça ») | L'appli prend l'ambiance du jeu en cours |
+| 22 | Prochain achat, En cours, Soldes, Pour toi en étagères de jaquettes | Joakim (« oui fais ça ») | Plus visuel, moins de texte |
+| 23 | Couleur suit la carte du Swipe ; bannière floutée dans la fiche ; couleur calculée à la publication | Joakim (« je veux tout d'un coup ») | Effet garanti même si RAWG bloque la lecture dans le navigateur |
+| 24 | Claude fait d'office tout ce qu'il proposerait ; « Encore possible » seulement pour ce qui demande une décision de Joakim ou qu'il ne peut pas faire | Joakim (« j'en ai marre de répéter ») | Plus d'aller-retour pour des idées évidentes |

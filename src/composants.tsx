@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useReglages } from './reglages';
+import { accentDeTeinte } from './couleur';
+import { Ico, type NomIcone } from './icones';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Jeu, MesChoix, Statut } from './types';
@@ -141,7 +144,7 @@ export function BoutonsStatut({ jeu, compact = false, tous = false }: { jeu: Jeu
     const on = actuel === s;
     return (
       <button key={s} className={`btn mini ${on ? (s === 'non' ? 'actif-gris' : s === 'veux' ? 'actif' : 'actif-cyan') : 'gris'}`} aria-pressed={on} aria-label={i.label} title={i.label} onClick={() => changer(jeu, on ? '' : s)}>
-        <span className="ico" aria-hidden>{i.icone}</span>{compact ? i.court : i.label}
+        <Ico n={i.icone} taille={16} />{compact ? i.court : i.label}
       </button>
     );
   };
@@ -206,6 +209,10 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
   const [autre, setAutre] = useState<Jeu | null>(null);
   const [note, setNote] = useState(c.note ?? '');
   const [cible, setCible] = useState(c.cible != null ? String(c.cible).replace('.', ',') : '');
+  // La fiche prend la couleur de sa jaquette (réglage « Jaquette du moment »)
+  const { r: reg, themeActif } = useReglages();
+  const teinteFiche = reg.accent === 'auto' && r?.teinte != null ? accentDeTeinte(r.teinte, themeActif === 'clair') : null;
+  const styleFiche = (teinteFiche ? { '--accent': teinteFiche.c, '--accent-texte': teinteFiche.texte } : {}) as CSSProperties;
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
     window.addEventListener('keydown', k);
@@ -220,11 +227,12 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
   };
   return createPortal(
     <div className="voile-modal" onClick={fermer} role="dialog" aria-modal="true" aria-label={`Fiche de ${jeu.n}`}>
-      <motion.div className="modal" onClick={(e) => e.stopPropagation()} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+      <motion.div className="modal modal-fiche" style={styleFiche} onClick={(e) => e.stopPropagation()} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+        {r?.image && <div className="fiche-banniere" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(r.image)})` }} />}
         <div className="poignee" aria-hidden />
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
-          <h2 style={{ margin: 0, color: 'var(--texte)', textTransform: 'none', letterSpacing: 0, fontSize: '1.3rem' }}>{jeu.n}</h2>
-          <button className="btn icone gris" onClick={fermer} aria-label="Fermer la fiche">✕</button>
+          <h2 className="fiche-titre" style={{ margin: 0, color: 'var(--texte)', textTransform: 'none', letterSpacing: 0 }}>{jeu.n}</h2>
+          <button className="btn icone gris" onClick={fermer} aria-label="Fermer la fiche"><Ico n="croix" /></button>
         </div>
         <div className="carrousel" style={{ margin: '10px 0' }}>
           {captures.length ? captures.map((u, i) => <Jaquette key={u} src={u} nom={`${jeu.n} ${i + 1}`} titre={false} />) : <Jaquette src={null} nom={jeu.n} />}
@@ -456,11 +464,11 @@ export function Toasts() {
 
 /* ---------- Blocs ---------- */
 
-export function Section({ titre, children, className = '', action }: { titre: string; children: ReactNode; className?: string; action?: ReactNode }) {
+export function Section({ titre, children, className = '', action, icone }: { titre: string; children: ReactNode; className?: string; action?: ReactNode; icone?: NomIcone }) {
   return (
     <section className={`panneau ${className}`}>
       <div className="ligne entre" style={{ marginBottom: 8 }}>
-        <h2 style={{ margin: 0 }}>{titre}</h2>
+        <h2 style={{ margin: 0 }}>{icone && <Ico n={icone} taille={18} className="ico-titre" />}{titre}</h2>
         {action}
       </div>
       {children}
@@ -468,10 +476,10 @@ export function Section({ titre, children, className = '', action }: { titre: st
   );
 }
 
-export function EtatVide({ icone, texte, children }: { icone: string; texte: string; children?: ReactNode }) {
+export function EtatVide({ icone, texte, children }: { icone: NomIcone; texte: string; children?: ReactNode }) {
   return (
     <div className="panneau vide-etat">
-      <span className="gros-ico" aria-hidden>{icone}</span>
+      <span className="gros-ico"><Ico n={icone} taille={34} /></span>
       <p style={{ margin: '0 0 8px' }}>{texte}</p>
       {children}
     </div>

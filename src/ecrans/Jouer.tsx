@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Ico } from '../icones';
 import { useEtat } from '../etat';
 import { CreditRawg, EtatVide, Fiche, Jaquette, NiveauPastille, useChangerStatut } from '../composants';
 import { quelJeuJouer, statutDe, type Envie, type Temps } from '../logique';
@@ -16,7 +17,7 @@ export function Jouer({ retour }: { retour: () => void }) {
   const bonus = useMemo(() => (humeur ? (j: Jeu) => {
     const h = HUMEURS.find((x) => x.id === humeur)!;
     const k = collerHumeur(j, ctx.choix[gid(j.n)] ?? {}, humeur);
-    return k === 2 ? { s: 6, raison: `${h.icone} Tu l’as noté « ${h.label} »` } : k === 1 ? { s: 2, raison: `${h.icone} Son genre colle à « ${h.label} »` } : { s: -3 };
+    return k === 2 ? { s: 6, raison: `Tu l’as noté « ${h.label} »` } : k === 1 ? { s: 2, raison: `Son genre colle à « ${h.label} »` } : { s: -3 };
   } : undefined), [humeur, ctx.choix]);
   const res = useMemo(() => quelJeuJouer(ctx, e, 3, bonus), [ctx, e, bonus]);
   // Double programme : un court pour ce soir + un long pour le week-end
@@ -47,7 +48,7 @@ export function Jouer({ retour }: { retour: () => void }) {
         </div>
         <div className="petit">Humeur</div>
         <div className="puces" role="group" aria-label="Humeur">
-          {HUMEURS.map((h) => <button key={h.id} className={`btn mini ${humeur === h.id ? 'actif-cyan' : 'gris'}`} aria-pressed={humeur === h.id} onClick={() => setHumeur(humeur === h.id ? '' : h.id)}>{h.icone} {h.label}</button>)}
+          {HUMEURS.map((h) => <button key={h.id} className={`btn mini ${humeur === h.id ? 'actif-cyan' : 'gris'}`} aria-pressed={humeur === h.id} onClick={() => setHumeur(humeur === h.id ? '' : h.id)}><Ico n={h.icone} taille={16} /> {h.label}</button>)}
         </div>
         <label className="ligne petit" style={{ gap: 6 }}><input type="checkbox" checked={!!e.installe} onChange={() => setE({ ...e, installe: !e.installe })} style={{ width: 20, height: 20, accentColor: 'var(--accent)' }} />Seulement les jeux installés</label>
         <div className="petit">Genre</div>
@@ -59,8 +60,8 @@ export function Jouer({ retour }: { retour: () => void }) {
         </div>
       </section>
       <div className="ligne" style={{ flexWrap: 'nowrap' }}>
-        <button className="btn" style={{ flex: 1 }} onClick={tirer} disabled={!pasFinis.length}>🎲 Au hasard parmi mes {pasFinis.length} jeux pas finis</button>
-        <button className="btn gris" onClick={() => { location.hash = 'pote'; }} title="Jeux coop en commun avec un pote">👥 À deux</button>
+        <button className="btn" style={{ flex: 1 }} onClick={tirer} disabled={!pasFinis.length}><Ico n="de" /> Au hasard parmi mes {pasFinis.length} jeux pas finis</button>
+        <button className="btn gris" onClick={() => { location.hash = 'pote'; }} title="Jeux coop en commun avec un pote"><Ico n="pote" /> À deux</button>
       </div>
       {tire && (
         <article className="panneau accent ligne" style={{ flexWrap: 'nowrap' }} data-testid="tirage">
@@ -77,12 +78,12 @@ export function Jouer({ retour }: { retour: () => void }) {
       )}
       {duo && (
         <div className="panneau plat ligne" style={{ flexWrap: 'nowrap', gap: 8 }} data-testid="double-programme">
-          <span aria-hidden style={{ fontSize: '1.3rem' }}>🎬</span>
+          <Ico n="film" taille={22} />
           <span className="petit">Double programme : <button className="lien" onClick={() => setFiche(duo[0])}><b>{duo[0].n}</b></button> pour une petite session, <button className="lien" onClick={() => setFiche(duo[1])}><b>{duo[1].n}</b></button> pour quand tu as du temps.</span>
         </div>
       )}
       {res.length === 0 ? (
-        <EtatVide icone="🎮" texte="Marque d'abord des jeux « Je l'ai » ou « En cours »." />
+        <EtatVide icone="manette" texte="Marque d'abord des jeux « Je l'ai » ou « En cours »." />
       ) : (
         res.map((s, i) => (
           <article key={s.jeu.n} className={`panneau ${i === 0 ? 'accent' : ''}`} data-testid="suggestion">

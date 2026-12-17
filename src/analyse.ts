@@ -3,6 +3,7 @@
  * et des données RAWG. Rien n'est inventé : une donnée absente reste absente.
  */
 import type { Choix, InfoRawg, Jeu, Statut } from './types';
+import type { NomIcone } from './icones';
 import { aTrier, compareNom, estPossede, gid, noteSur100, prixNombre, statutDe, STATUTS, type Contexte, type Profil } from './logique';
 
 export type Info = (j: Jeu) => InfoRawg | undefined;
@@ -16,13 +17,13 @@ const note = (j: Jeu, info: Info) => noteSur100({ ...j, rawg: info(j) ?? j.rawg 
 /* ---------- Ambiances ---------- */
 
 export const HUMEURS = [
-  { id: 'detente', label: 'Détente', icone: '😌', genres: ['course', 'inde', 'coop'] },
-  { id: 'intense', label: 'Intense', icone: '🔥', genres: ['tir', 'course', 'aventure'] },
-  { id: 'histoire', label: 'Histoire', icone: '📖', genres: ['aventure', 'rpg', 'sf'] },
-  { id: 'rire', label: 'Rigoler', icone: '😂', genres: ['coop', 'inde'] },
-  { id: 'frissons', label: 'Frissons', icone: '😱', genres: ['horreur', 'postapo'] },
-  { id: 'reflexion', label: 'Réfléchir', icone: '🧠', genres: ['inde', 'rpg'] },
-] as const;
+  { id: 'detente', label: 'Détente', icone: 'feuille', genres: ['course', 'inde', 'coop'] },
+  { id: 'intense', label: 'Intense', icone: 'flamme', genres: ['tir', 'course', 'aventure'] },
+  { id: 'histoire', label: 'Histoire', icone: 'livre', genres: ['aventure', 'rpg', 'sf'] },
+  { id: 'rire', label: 'Rigoler', icone: 'rire', genres: ['coop', 'inde'] },
+  { id: 'frissons', label: 'Frissons', icone: 'fantome', genres: ['horreur', 'postapo'] },
+  { id: 'reflexion', label: 'Réfléchir', icone: 'ampoule', genres: ['inde', 'rpg'] },
+] as const satisfies readonly { id: string; label: string; icone: NomIcone; genres: readonly string[] }[];
 
 /** 2 = tu as noté cette ambiance sur le jeu, 1 = son genre s'y prête (approché), 0 = non. */
 export function collerHumeur(j: Jeu, c: Choix, h: string): 0 | 1 | 2 {
@@ -40,7 +41,7 @@ export function derniereActivite(c: Choix): string | null {
 
 /* ---------- Conseils de la semaine ---------- */
 
-export interface Conseil { id: string; icone: string; titre: string; detail: string; jeux: Jeu[]; ton: 'alerte' | 'info' | 'bien' }
+export interface Conseil { id: string; icone: NomIcone; titre: string; detail: string; jeux: Jeu[]; ton: 'alerte' | 'info' | 'bien' }
 
 export function conseils(ctx: Contexte, info: Info): Conseil[] {
   const m = ctx.maintenant;
@@ -52,20 +53,20 @@ export function conseils(ctx: Contexte, info: Info): Conseil[] {
 
   const enCours = de('encours');
   const actifs = enCours.filter((j) => !ch(ctx, j).pause);
-  add({ id: 'oublies', icone: '🕸️', ton: 'alerte', titre: 'Achetés, jamais lancés', detail: 'Achetés il y a plus de 30 jours, toujours pas commencés.', jeux: de('aie').filter((j) => (joursDepuis(ch(ctx, j).achat?.[0], m) ?? -1) >= 30) });
-  add({ id: 'trainent', icone: '⏳', ton: 'info', titre: 'En cours… depuis longtemps', detail: 'Rien de noté depuis 45 jours : on reprend ou on met en pause ?', jeux: actifs.filter((j) => (joursDepuis(derniereActivite(ch(ctx, j)), m) ?? 0) >= 45) });
-  if (actifs.length > 4) add({ id: 'surcharge', icone: '🤹', ton: 'alerte', titre: `${actifs.length} jeux en cours en même temps`, detail: 'Au-delà de 4, on finit moins. Mets-en quelques-uns en pause.', jeux: actifs });
-  add({ id: 'pause', icone: '⏸️', ton: 'info', titre: 'En pause', detail: 'À reprendre quand tu veux.', jeux: enCours.filter((j) => ch(ctx, j).pause) });
-  add({ id: 'reprendre', icone: '↩️', ton: 'info', titre: 'Abandonnés qui méritent une 2e chance', detail: 'Tu les avais bien notés, ou ils sont très bons.', jeux: de('abandon').filter((j) => (ch(ctx, j).perso ?? 0) >= 7 || j.t >= 2) });
-  add({ id: 'cible', icone: '🎯', ton: 'bien', titre: 'Sous ton prix cible', detail: 'Le prix connu est sous le prix que tu t’es fixé.', jeux: de('veux').filter((j) => { const c = ch(ctx, j); const p = prixNombre(ctx, j); return c.cible != null && p != null && p <= c.cible; }) });
-  add({ id: 'sorties', icone: '📅', ton: 'info', titre: 'Sortent dans moins de 30 jours', detail: 'Dans ton panier, date RAWG.', jeux: de('veux').filter((j) => { const r = info(j)?.released; if (!r) return false; const d = (Date.parse(r) - m.getTime()) / JOUR; return d >= 0 && d <= 30; }) });
-  add({ id: 'prets', icone: '🤝', ton: 'alerte', titre: 'Prêtés depuis plus de 30 jours', detail: 'Pense à les récupérer.', jeux: de('prete').filter((j) => (joursDepuis(ch(ctx, j).pretLe, m) ?? 0) > 30) });
-  add({ id: 'incoherents', icone: '🧩', ton: 'alerte', titre: 'Fiches qui se contredisent', detail: 'Fini mais avancement sous 100 %, ou heures notées sur un jeu qui n’est pas à toi.', jeux: jeux.filter((j) => { const c = ch(ctx, j); const s = st.get(j)!; return (s === 'fini' && c.avance != null && c.avance < 100) || (!!c.heures && !estPossede(s)); }) });
-  add({ id: 'sansprix', icone: '🧾', ton: 'info', titre: 'Achats sans prix', detail: 'Ajoute le prix payé pour des bilans justes.', jeux: jeux.filter((j) => estPossede(st.get(j)!) && ch(ctx, j).achat && ch(ctx, j).achat![1] == null) });
-  add({ id: 'annonce', icone: '🏷️', ton: 'info', titre: 'À vendre sans prix', detail: 'Fixe ton prix de revente.', jeux: de('vendre').filter((j) => ch(ctx, j).revente == null) });
-  add({ id: 'noter', icone: '⭐', ton: 'info', titre: 'Finis sans ta note', detail: 'Ta note aide les conseils et le musée.', jeux: de('fini').filter((j) => !ch(ctx, j).perso) });
+  add({ id: 'oublies', icone: 'boite', ton: 'alerte', titre: 'Achetés, jamais lancés', detail: 'Achetés il y a plus de 30 jours, toujours pas commencés.', jeux: de('aie').filter((j) => (joursDepuis(ch(ctx, j).achat?.[0], m) ?? -1) >= 30) });
+  add({ id: 'trainent', icone: 'sablier', ton: 'info', titre: 'En cours… depuis longtemps', detail: 'Rien de noté depuis 45 jours : on reprend ou on met en pause ?', jeux: actifs.filter((j) => (joursDepuis(derniereActivite(ch(ctx, j)), m) ?? 0) >= 45) });
+  if (actifs.length > 4) add({ id: 'surcharge', icone: 'pile', ton: 'alerte', titre: `${actifs.length} jeux en cours en même temps`, detail: 'Au-delà de 4, on finit moins. Mets-en quelques-uns en pause.', jeux: actifs });
+  add({ id: 'pause', icone: 'pause', ton: 'info', titre: 'En pause', detail: 'À reprendre quand tu veux.', jeux: enCours.filter((j) => ch(ctx, j).pause) });
+  add({ id: 'reprendre', icone: 'reprendre', ton: 'info', titre: 'Abandonnés qui méritent une 2e chance', detail: 'Tu les avais bien notés, ou ils sont très bons.', jeux: de('abandon').filter((j) => (ch(ctx, j).perso ?? 0) >= 7 || j.t >= 2) });
+  add({ id: 'cible', icone: 'cible', ton: 'bien', titre: 'Sous ton prix cible', detail: 'Le prix connu est sous le prix que tu t’es fixé.', jeux: de('veux').filter((j) => { const c = ch(ctx, j); const p = prixNombre(ctx, j); return c.cible != null && p != null && p <= c.cible; }) });
+  add({ id: 'sorties', icone: 'calendrier', ton: 'info', titre: 'Sortent dans moins de 30 jours', detail: 'Dans ton panier, date RAWG.', jeux: de('veux').filter((j) => { const r = info(j)?.released; if (!r) return false; const d = (Date.parse(r) - m.getTime()) / JOUR; return d >= 0 && d <= 30; }) });
+  add({ id: 'prets', icone: 'echange', ton: 'alerte', titre: 'Prêtés depuis plus de 30 jours', detail: 'Pense à les récupérer.', jeux: de('prete').filter((j) => (joursDepuis(ch(ctx, j).pretLe, m) ?? 0) > 30) });
+  add({ id: 'incoherents', icone: 'alerte', ton: 'alerte', titre: 'Fiches qui se contredisent', detail: 'Fini mais avancement sous 100 %, ou heures notées sur un jeu qui n’est pas à toi.', jeux: jeux.filter((j) => { const c = ch(ctx, j); const s = st.get(j)!; return (s === 'fini' && c.avance != null && c.avance < 100) || (!!c.heures && !estPossede(s)); }) });
+  add({ id: 'sansprix', icone: 'recu', ton: 'info', titre: 'Achats sans prix', detail: 'Ajoute le prix payé pour des bilans justes.', jeux: jeux.filter((j) => estPossede(st.get(j)!) && ch(ctx, j).achat && ch(ctx, j).achat![1] == null) });
+  add({ id: 'annonce', icone: 'etiquette', ton: 'info', titre: 'À vendre sans prix', detail: 'Fixe ton prix de revente.', jeux: de('vendre').filter((j) => ch(ctx, j).revente == null) });
+  add({ id: 'noter', icone: 'etoile', ton: 'info', titre: 'Finis sans ta note', detail: 'Ta note aide les conseils et le musée.', jeux: de('fini').filter((j) => !ch(ctx, j).perso) });
   const mois = m.toISOString().slice(0, 7);
-  add({ id: 'bravo', icone: '🏆', ton: 'bien', titre: 'Finis ce mois-ci', detail: 'Bien joué.', jeux: jeux.filter((j) => ch(ctx, j).fin?.startsWith(mois)) });
+  add({ id: 'bravo', icone: 'trophee', ton: 'bien', titre: 'Finis ce mois-ci', detail: 'Bien joué.', jeux: jeux.filter((j) => ch(ctx, j).fin?.startsWith(mois)) });
   const ordre = { alerte: 0, info: 1, bien: 2 };
   return out.sort((x, y) => ordre[x.ton] - ordre[y.ton]);
 }
@@ -479,18 +480,18 @@ export function correspond(ctx: Contexte, info: Info, j: Jeu, r: Requete): boole
 
 /* ---------- Frise et machine à remonter le temps ---------- */
 
-export interface Moment { d: string; jeu: Jeu; quoi: string; icone: string }
+export interface Moment { d: string; jeu: Jeu; quoi: string; icone: NomIcone }
 
 export function frise(ctx: Contexte): { mois: string; moments: Moment[] }[] {
   const l: Moment[] = [];
   for (const j of ctx.donnees.jeux) {
     const c = ctx.choix[gid(j.n)];
     if (!c) continue;
-    if (c.achat) l.push({ d: c.achat[0], jeu: j, quoi: `Acheté${c.achat[1] != null ? ` ${c.achat[1]} €` : ''}`, icone: '🛒' });
-    if (c.debut) l.push({ d: c.debut, jeu: j, quoi: 'Commencé', icone: '▶️' });
-    if (c.fin) l.push({ d: c.fin, jeu: j, quoi: `Fini${c.perso ? ` · ${c.perso}/10` : ''}`, icone: '🏁' });
-    if (c.vendu) l.push({ d: c.vendu[0], jeu: j, quoi: `Vendu ${c.vendu[1]} €`, icone: '💸' });
-    if (c.pause) l.push({ d: c.pause, jeu: j, quoi: 'Mis en pause', icone: '⏸️' });
+    if (c.achat) l.push({ d: c.achat[0], jeu: j, quoi: `Acheté${c.achat[1] != null ? ` ${c.achat[1]} €` : ''}`, icone: 'panier' });
+    if (c.debut) l.push({ d: c.debut, jeu: j, quoi: 'Commencé', icone: 'lecture' });
+    if (c.fin) l.push({ d: c.fin, jeu: j, quoi: `Fini${c.perso ? ` · ${c.perso}/10` : ''}`, icone: 'drapeau' });
+    if (c.vendu) l.push({ d: c.vendu[0], jeu: j, quoi: `Vendu ${c.vendu[1]} €`, icone: 'billet' });
+    if (c.pause) l.push({ d: c.pause, jeu: j, quoi: 'Mis en pause', icone: 'pause' });
   }
   const m = new Map<string, Moment[]>();
   for (const x of l.sort((a, b) => b.d.localeCompare(a.d))) m.set(x.d.slice(0, 7), [...(m.get(x.d.slice(0, 7)) ?? []), x]);

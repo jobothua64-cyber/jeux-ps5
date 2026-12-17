@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Accent } from './couleur';
 
 export type Theme = 'sobre' | 'neon' | 'clair' | 'oled';
 export const THEMES: { id: Theme; label: string; apercu: [string, string, string] }[] = [
@@ -10,6 +11,7 @@ export const THEMES: { id: Theme; label: string; apercu: [string, string, string
 
 /** Couleurs d'accent : '' = celle du style. Texte sur l'accent choisi pour rester lisible. */
 export const ACCENTS: { id: string; label: string; c: string; texte: string }[] = [
+  { id: 'auto', label: 'Jaquette du moment', c: '', texte: '' },
   { id: '', label: 'Du style', c: '', texte: '' },
   { id: 'bleu', label: 'Bleu', c: '#3b82f6', texte: '#ffffff' },
   { id: 'vert', label: 'Vert', c: '#22c55e', texte: '#04130a' },
@@ -20,7 +22,8 @@ export const ACCENTS: { id: string; label: string; c: string; texte: string }[] 
 ];
 
 export const WIDGETS = [
-  { id: 'nouveautes', label: 'Nouveautés' },
+  { id: 'une', label: 'À la une' },
+  { id: 'nouveautes', label: 'Raccourcis' },
   { id: 'conseil', label: 'Conseil du jour' },
   { id: 'savais', label: 'Le savais-tu ?' },
   { id: 'niveau', label: 'Niveau et trophée suivant' },
@@ -55,6 +58,8 @@ export interface Reglages {
   uneMain: boolean;
   /** Cacher les notes (presse, joueurs) pour choisir sans influence */
   sansNotes: boolean;
+  /** Fond flouté avec la jaquette de ton jeu du moment */
+  vitrine: boolean;
   /** Version du rangement de l'accueil (3 = nouveaux blocs remontés, 4 = Labo, Explorer, Mur) */
   v?: number;
 }
@@ -67,10 +72,11 @@ const DEFAUT: Reglages = {
   animations: 'auto',
   densite: 'aeree',
   widgets: WIDGETS.map((w) => ({ id: w.id, visible: true })),
-  accent: '',
+  accent: 'auto',
   uneMain: false,
   sansNotes: false,
-  v: 4,
+  vitrine: true,
+  v: 6,
 };
 
 function lire(): Reglages {
@@ -97,13 +103,24 @@ function lire(): Reglages {
       r.widgets = [...haut, ...r.widgets.filter((w) => !['nouveautes', 'conseil'].includes(w.id))];
       r.v = 4;
     }
+    // v5 (vitrine) : « À la une » puis les raccourcis tout en haut
+    if ((r.v ?? 0) < 5) {
+      const haut = ['une', 'nouveautes'].map((id) => ({ id: id as Widget, visible: true }));
+      r.widgets = [...haut, ...r.widgets.filter((w) => !['une', 'nouveautes'].includes(w.id))];
+      r.v = 5;
+    }
+    // v6 : la couleur suit la jaquette du jeu du moment, sauf si une couleur a été choisie
+    if ((r.v ?? 0) < 6) {
+      if (!r.accent) r.accent = 'auto';
+      r.v = 6;
+    }
     return r;
   } catch {
     return DEFAUT;
   }
 }
 
-const C = createContext<{ r: Reglages; maj: (p: Partial<Reglages>) => void; themeActif: Theme } | null>(null);
+const C = createContext<{ r: Reglages; maj: (p: Partial<Reglages>) => void; themeActif: Theme; setAccentJaquette: (a: Accent | null) => void } | null>(null);
 
 export function useReglages() {
   const c = useContext(C);
@@ -125,6 +142,7 @@ function useSombreSysteme() {
 
 export function FournisseurReglages({ children }: { children: ReactNode }) {
   const [r, setR] = useState<Reglages>(lire);
+  const [accentJaquette, setAccentJaquette] = useState<Accent | null>(null);
   const sombre = useSombreSysteme();
   const themeActif: Theme = r.jourNuit ? (sombre ? (r.theme === 'clair' ? 'sobre' : r.theme) : 'clair') : r.theme;
   useEffect(() => { localStorage.setItem(CLE, JSON.stringify(r)); }, [r]);
@@ -136,12 +154,12 @@ export function FournisseurReglages({ children }: { children: ReactNode }) {
     el.dataset.densite = r.densite;
     el.dataset.uneMain = r.uneMain ? 'oui' : 'non';
     el.dataset.sansNotes = r.sansNotes ? 'oui' : 'non';
-    const a = ACCENTS.find((x) => x.id === r.accent);
+    const a = r.accent === 'auto' ? accentJaquette : ACCENTS.find((x) => x.id === r.accent);
     if (a?.c) { el.style.setProperty('--accent', a.c); el.style.setProperty('--accent-texte', a.texte); }
     else { el.style.removeProperty('--accent'); el.style.removeProperty('--accent-texte'); }
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', getComputedStyle(el).getPropertyValue('--fond').trim() || '#101218');
-  }, [themeActif, r.texte, r.animations, r.densite, r.uneMain, r.accent, r.sansNotes]);
+  }, [themeActif, r.texte, r.animations, r.densite, r.uneMain, r.accent, r.sansNotes, accentJaquette]);
   const maj = (p: Partial<Reglages>) => setR((v) => ({ ...v, ...p }));
-  return <C.Provider value={{ r, maj, themeActif }}>{children}</C.Provider>;
+  return <C.Provider value={{ r, maj, themeActif, setAccentJaquette }}>{children}</C.Provider>;
 }

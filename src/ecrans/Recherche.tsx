@@ -18,19 +18,19 @@ export function Recherche({ fermer }: { fermer: () => void }) {
   const aller = (e: string) => { location.hash = e; fermer(); };
   // Palette d'actions : tape un mot (« labo », « clair », « sauvegarde »…)
   const ACTIONS: { mots: string; label: string; faire: () => void }[] = [
-    { mots: 'labo conseils analyse stats statistiques', label: '🧪 Ouvrir le Labo', faire: () => aller('labo') },
-    { mots: 'temps pile heures rythme', label: '⏱️ Labo : le temps de ta pile', faire: () => { location.hash = 'labo?temps'; fermer(); } },
-    { mots: 'argent depenses budget economies', label: '💶 Labo : ton argent', faire: () => { location.hash = 'labo?argent'; fermer(); } },
-    { mots: 'explorer mystere decouvrir courts parcours', label: '🧭 Explorer', faire: () => aller('explorer') },
-    { mots: 'mur musee collection jaquettes finis', label: '🏛️ Ma collection (mur, musée 3D)', faire: () => aller('mur') },
-    { mots: 'jouer ce soir quel jeu', label: '🎮 Quel jeu jouer ?', faire: () => aller('jouer') },
-    { mots: 'swipe trier', label: '🃏 Lancer le swipe', faire: () => aller('swipe') },
-    { mots: 'panier achat', label: '🛒 Mon panier', faire: () => aller('panier') },
-    { mots: 'actus news actualites', label: '📰 Actus', faire: () => aller('actus') },
-    { mots: 'pote ami deux', label: '👥 Avec un pote', faire: () => aller('pote') },
-    { mots: 'series franchises sagas', label: '📚 Mes séries', faire: () => aller('series') },
-    { mots: 'sauvegarde exporter backup', label: '💾 Exporter ma sauvegarde', faire: async () => { if (await exporterSauvegarde(choix)) notifier('Sauvegarde', 'Fichier prêt.'); fermer(); } },
-    ...THEMES.map((t) => ({ mots: `theme style ${norm(t.label)}`, label: `🎨 Style ${t.label}`, faire: () => { maj({ theme: t.id, jourNuit: false }); fermer(); } })),
+    { mots: 'labo conseils analyse stats statistiques', label: 'Ouvrir le Labo', faire: () => aller('labo') },
+    { mots: 'temps pile heures rythme', label: 'Labo : le temps de ta pile', faire: () => { location.hash = 'labo?temps'; fermer(); } },
+    { mots: 'argent depenses budget economies', label: 'Labo : ton argent', faire: () => { location.hash = 'labo?argent'; fermer(); } },
+    { mots: 'explorer mystere decouvrir courts parcours', label: 'Explorer', faire: () => aller('explorer') },
+    { mots: 'mur musee collection jaquettes finis', label: 'Ma collection (mur, musée 3D)', faire: () => aller('mur') },
+    { mots: 'jouer ce soir quel jeu', label: 'Quel jeu jouer ?', faire: () => aller('jouer') },
+    { mots: 'swipe trier', label: 'Lancer le swipe', faire: () => aller('swipe') },
+    { mots: 'panier achat', label: 'Mon panier', faire: () => aller('panier') },
+    { mots: 'actus news actualites', label: 'Actus', faire: () => aller('actus') },
+    { mots: 'pote ami deux', label: 'Avec un pote', faire: () => aller('pote') },
+    { mots: 'series franchises sagas', label: 'Mes séries', faire: () => aller('series') },
+    { mots: 'sauvegarde exporter backup', label: 'Exporter ma sauvegarde', faire: async () => { if (await exporterSauvegarde(choix)) notifier('Sauvegarde', 'Fichier prêt.'); fermer(); } },
+    ...THEMES.map((t) => ({ mots: `theme style ${norm(t.label)}`, label: `Style ${t.label}`, faire: () => { maj({ theme: t.id, jourNuit: false }); fermer(); } })),
   ];
   const actions = useMemo(() => {
     const m = norm(q).trim();

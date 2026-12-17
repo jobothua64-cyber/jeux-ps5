@@ -13,6 +13,7 @@
   "NieR Replicant ver.1.22": "nier-replicant-v122474487139",
   "Project Wingman": "project-wingman",
   "Top Spin 2K25": [
+    "topspin-2k25",
     "top-spin-2k25"
   ],
   "PUBG: Battlegrounds": [
@@ -31,5 +32,11 @@
   ],
   "Rising Storm 2: Vietnam": [
     "rising-storm-2-vietnam"
+  ],
+  "Ready or Not": [
+    "ready-or-not"
+  ],
+  "Terraria": [
+    "terraria"
   ]
 }
