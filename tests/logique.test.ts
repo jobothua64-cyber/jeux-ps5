@@ -57,47 +57,53 @@ describe('statuts', () => {
     expect(L.statutDe(ctx(), jeu('Starfield'))).toBe('veux');
     expect(L.statutDe(ctx({}), jeu('Starfield'))).toBe('');
   });
+  it('un jeu possédé garde son statut de jeu à toi (En cours, Fini…)', () => {
+    const j = jeu('God of War');
+    expect(L.statutDe(ctx({ [L.gid(j.n)]: { statut: 'encours' } }), j)).toBe('encours');
+    expect(L.statutDe(ctx({ [L.gid(j.n)]: { statut: 'veux' } }), j)).toBe('aie');
+  });
   it('onglets', () => {
     const c = L.compteurs(ctx());
-    // 3 jeux marqués « veux » sont dans dejaAMoi : ils comptent comme « aie »
+    // 3 jeux marqués « veux » sont dans dejaAMoi : ils comptent comme « à toi »
     expect(c.veux).toBe(56);
-    expect(c.aie).toBe(10);
+    expect(c.amoi).toBe(10);
     expect(c.non).toBe(120);
-    expect(c.aie).toBe(d.jeux.filter((j) => ['aie', 'fini'].includes(L.statutDe(ctx(), j))).length);
     expect(c.trier).toBe(L.pioche(ctx()).length);
+    expect(c.trier).toBe(373 - 186);
   });
 });
 
-describe('pioche', () => {
+describe('pioche (tout dans le swipe, à la suite)', () => {
   const p = L.pioche(ctx());
-  it('ne contient que des jeux sans statut, pas possédés, qui remplissent une condition', () => {
+  it('contient tous les jeux sans statut et pas à toi, sans plafond', () => {
+    expect(p.length).toBe(187);
     for (const j of p) {
       expect(L.statutDe(ctx(), j)).toBe('');
       expect(d.dejaAMoi).not.toContain(j.n);
-      const zf = L.a(j.k, 'z') || L.a(j.k, 'f');
-      expect(j.s === 'p' || j.t >= 2 || (j.t >= 1 && !zf) || (j.t === -1 && j.y >= 2026)).toBe(true);
     }
-    const hors = d.jeux.filter((j) => !p.includes(j) && L.eligiblePioche(ctx(), j));
-    expect(hors).toEqual([]);
-    expect(p.length).toBe(181);
+    expect(L.pioche(ctx({})).length).toBe(373 - 10);
   });
-  it('ordre : panier, puis sans z/f, puis z/f ; t, y, nom', () => {
-    const g = (j: (typeof p)[0]) => (j.s === 'p' ? 0 : L.a(j.k, 'z') || L.a(j.k, 'f') ? 2 : 1);
+  it('ordre : ex-panier Amazon, puis sans zombies ni fantasy, puis avec, puis découvertes', () => {
+    const g = (j: (typeof p)[0]) => (L.estDecouverte(j) ? 3 : j.s === 'p' ? 0 : L.a(j.k, 'z') || L.a(j.k, 'f') ? 2 : 1);
     for (let i = 1; i < p.length; i++) {
       const x = p[i - 1], y = p[i];
-      const cle = (j: typeof x) => [g(j), -j.t, -j.y];
-      const [a1, a2, a3] = cle(x), [b1, b2, b3] = cle(y);
-      const ok = a1 < b1 || (a1 === b1 && (a2 < b2 || (a2 === b2 && (a3 < b3 || (a3 === b3 && L.compareNom(x.n, y.n) <= 0)))));
-      expect(ok, `${x.n} avant ${y.n}`).toBe(true);
+      expect(g(x) < g(y) || (g(x) === g(y) && (x.t > y.t || (x.t === y.t && (x.y >= y.y || L.noteSur100(x) !== L.noteSur100(y))))), `${x.n} avant ${y.n}`).toBe(true);
     }
     expect(p[0].s).toBe('p');
   });
-  it('200 jeux maximum', () => {
-    const vide = L.pioche(ctx({}));
-    expect(L.PIOCHE_MAX).toBe(200);
-    expect(vide.length).toBeLessThanOrEqual(200);
-    expect(d.jeux.filter((j) => L.eligiblePioche(ctx({}), j)).length).toBeGreaterThan(200);
-    expect(vide).toHaveLength(200);
+  it('les découvertes passent après tes jeux', () => {
+    const decouverte = { n: 'Jeu Découverte Test', y: 2024, p: 'PS5' as const, g: 'tir', m: 's', t: 3, d: '', src: 'rawg' as const, rawg: { slug: 'x', image: null, captures: [], metacritic: 95, released: null } };
+    const dd = { ...d, jeux: [...d.jeux, decouverte] };
+    const pp = L.pioche({ donnees: dd, choix: d.mesChoix, maintenant: AVANT });
+    expect(pp[pp.length - 1].n).toBe('Jeu Découverte Test');
+    expect(L.pioche({ donnees: dd, choix: d.mesChoix, maintenant: AVANT }, 'decouvertes').map((j) => j.n)).toEqual(['Jeu Découverte Test']);
+  });
+  it('modes : ex-panier Amazon, revoir le panier, filtres', () => {
+    const amazon = L.pioche(ctx(), 'amazon');
+    expect(amazon.every((j) => j.s === 'p')).toBe(true);
+    expect(L.pioche(ctx(), 'panier')).toHaveLength(56);
+    expect(L.pioche(ctx(), 'tout', { genre: 'tir' }).every((j) => j.g === 'tir')).toBe(true);
+    expect(L.pioche(ctx(), 'tout', { depuis2020: true }).every((j) => j.y >= 2020)).toBe(true);
   });
 });
 
@@ -109,8 +115,7 @@ describe('prix', () => {
     expect(r.autres.length).toBeGreaterThan(0);
   });
   it('sinon le moins cher des sources', () => {
-    const j = jeu('Mortal Kombat 1');
-    const r = L.prixDe(ctx(), j);
+    const r = L.prixDe(ctx(), jeu('Mortal Kombat 1'));
     expect(r.principal).toMatchObject({ prix: 13.42, source: 'alerte' });
     expect(r.autres.map((o) => o.source)).toContain('soldes');
   });
@@ -124,38 +129,35 @@ describe('prix', () => {
   });
 });
 
-describe('panier', () => {
-  it('un jeu écarté, possédé ou fini passe en Retirer', () => {
-    const v = L.verdictsPanier(ctx());
-    expect(v).toHaveLength(47);
-    for (const x of v) {
-      const st = x.jeu ? L.statutDe(ctx(), x.jeu) : '';
-      if (['non', 'aie', 'fini'].includes(st)) expect(x.verdict).toBe('r');
-      else expect(x.verdict).toBe(x.ligne.v);
-    }
-    const j = jeu('Metro Exodus');
-    const v2 = L.verdictsPanier(ctx({ [L.gid(j.n)]: { statut: 'non' } })).find((x) => x.ligne.n === j.n)!;
-    if (v2) expect(v2.verdict).toBe('r');
-  });
-  it('trié par prix croissant, inconnus en dernier', () => {
-    const p = L.verdictsPanier(ctx()).map((x) => x.ligne.p);
-    const connus = p.filter((x) => x != null) as number[];
+describe('panier = mes Je veux', () => {
+  it('contient exactement les Je veux, triés par prix, inconnus en dernier', () => {
+    const l = L.panier(ctx());
+    expect(l).toHaveLength(56);
+    const prix = l.map((x) => x.prix);
+    const connus = prix.filter((x) => x != null) as number[];
     expect(connus).toEqual([...connus].sort((a, b) => a - b));
-    expect(p.slice(connus.length).every((x) => x == null)).toBe(true);
+    expect(prix.slice(connus.length).every((x) => x == null)).toBe(true);
+  });
+  it('prix cible et priorité', () => {
+    const j = jeu('Starfield');
+    const c = { ...d.mesChoix, [L.gid(j.n)]: { statut: 'veux' as const, prix: 20, cible: 25, prio: 1 as const } };
+    const l = L.panier(ctx(c), 'prio');
+    expect(l[0].jeu.n).toBe('Starfield');
+    expect(l[0].sousCible).toBe(true);
   });
 });
 
 describe('budget', () => {
-  it('ne dépasse jamais le budget et exclut aie, fini, non, sans prix', () => {
+  it('ne dépasse jamais le budget et n’inclut que des jeux sans statut, voulus ou mis de côté', () => {
     for (const s of L.SOURCES_BUDGET) {
       const r = L.budget(ctx(), 100, s.id);
       expect(r.total).toBeLessThanOrEqual(100);
       expect(Math.round((r.total + r.reste) * 100)).toBe(10000);
-      for (const x of r.jeux) expect(['', 'veux']).toContain(L.statutDe(ctx(), x.jeu));
+      for (const x of r.jeux) expect(['', 'veux', 'plustard']).toContain(L.statutDe(ctx(), x.jeu));
     }
   });
   it('trouve l’optimum exact (comparé à une recherche complète)', () => {
-    const c = L.candidatsBudget(ctx(), 'veux').filter((i) => i.valeur > 0).slice(0, 14);
+    const c = L.candidatsBudget(ctx(), 'panier').filter((i) => i.valeur > 0).slice(0, 14);
     const noms = new Set(c.map((i) => i.jeu.n));
     const sous = { ...d, jeux: d.jeux.filter((j) => noms.has(j.n)) };
     const cx = { donnees: sous, choix: d.mesChoix, maintenant: AVANT };
@@ -166,7 +168,7 @@ describe('budget', () => {
         c.forEach((it, i) => { if (m & (1 << i)) { cout += Math.round(it.prix * 100); val += it.valeur; } });
         if (cout <= Math.round(b * 100) && val > best) best = val;
       }
-      expect(L.budget(cx, b, 'veux').valeur).toBe(best);
+      expect(L.budget(cx, b, 'panier').valeur).toBe(best);
     }
   });
   it('valeurs et plafond de 2000 €', () => {
@@ -197,13 +199,14 @@ describe('XP, niveaux et trophées', () => {
   });
   it('trophées', () => {
     const t = Object.fromEntries(L.trophees(ctx()).map((x) => [x.id, x]));
-    expect(Object.keys(t)).toHaveLength(13);
+    expect(Object.keys(t)).toHaveLength(15);
     expect(t.premier.debloque && t.commence.debloque && t.exigeant.debloque && t.collection.debloque).toBe(true);
     expect(t.marche.debloque).toBe(false);
     expect(t.centurion.debloque && t.grosse.debloque && t.pitie.debloque).toBe(true);
     expect(t.parfait.debloque).toBe(false);
     expect(t.platine.debloque).toBe(false);
-    expect(t.platine.cible).toBe(12);
+    expect(t.platine.cible).toBe(14);
+    expect(t.manette.debloque).toBe(false);
     const vide = Object.fromEntries(L.trophees(ctx({})).map((x) => [x.id, x]));
     expect(vide.collection.debloque).toBe(true);
     expect(vide.exigeant.debloque).toBe(false);
@@ -240,7 +243,66 @@ describe('profil', () => {
   });
 });
 
+describe('corrections et filtres', () => {
+  it('ta correction de genre et de niveau prime, valeurs fausses ignorées', () => {
+    const j = jeu('Starfield');
+    const id = L.gid(j.n);
+    const dd = L.appliquerCorrections(d, { ...d.mesChoix, [id]: { statut: null, corr: { g: 'horreur', t: 0 } } });
+    const jc = dd.jeux.find((x) => x.n === j.n)!;
+    expect(jc).toMatchObject({ g: 'horreur', t: 0, corr: true });
+    expect(L.appliquerCorrections(d, { [id]: { corr: { g: 'nimporte', t: 9 } } }).jeux.find((x) => x.n === j.n)).toMatchObject({ g: j.g, t: j.t });
+    expect(L.appliquerCorrections(d, d.mesChoix)).toBe(d);
+  });
+  it('filtres « très bons » et « sur PS5 »', () => {
+    expect(L.pioche(ctx(), 'tout', { top: true }).every((j) => j.t >= 2)).toBe(true);
+    expect(L.pioche(ctx(), 'tout', { ps5: true }).every((j) => j.p.includes('PS5'))).toBe(true);
+  });
+  it('prix par heure', () => {
+    expect(L.prixParHeure(30, 12)).toBe(2.5);
+    expect(L.prixParHeure(null, 12)).toBeNull();
+    expect(L.prixParHeure(30, 0)).toBeNull();
+  });
+});
+
+describe('outils', () => {
+  it('quel jeu jouer : seulement tes jeux à toi, en cours d’abord', () => {
+    const gow = jeu('God of War');
+    const c = { ...d.mesChoix, [L.gid(gow.n)]: { statut: 'encours' as const } };
+    const r = L.quelJeuJouer(ctx(c), { temps: 'soiree', genre: '', avec: '' });
+    expect(r[0].jeu.n).toBe('God of War');
+    for (const x of r) expect(['encours', 'aie', 'rejouer']).toContain(L.statutDe(ctx(c), x.jeu));
+  });
+  it('séries regroupées par nom', () => {
+    expect(L.cleFranchise('Dying Light 2 Stay Human')).toBe(L.cleFranchise('Dying Light'));
+    expect(L.cleFranchise('Far Cry New Dawn')).toBe(L.cleFranchise('Far Cry 5'));
+    expect(L.cleFranchise('God of War Ragnarök')).toBe(L.cleFranchise('God of War'));
+    expect(L.cleFranchise("Assassin's Creed Mirage")).toBe(L.cleFranchise("Assassin's Creed Shadows"));
+    expect(L.cleFranchise('God of War Ragnarök')).not.toBe(L.cleFranchise('Ghost of Tsushima'));
+    const f = L.franchises(ctx());
+    expect(f.length).toBeGreaterThan(5);
+    for (const x of f) expect(x.jeux.length).toBeGreaterThanOrEqual(2);
+  });
+  it('recommandations expliquées, jamais un jeu déjà trié', () => {
+    const r = L.recommandations(ctx(), L.profil(ctx()));
+    for (const x of r) { expect(L.statutDe(ctx(), x.jeu)).toBe(''); expect(x.raisons.length).toBeGreaterThan(0); }
+  });
+  it('export tableur', () => {
+    const t = L.texteCSV(ctx());
+    expect(t.split('\r\n')).toHaveLength(1 + 186);
+    expect(t).toContain('Nom;Année');
+  });
+});
+
 describe('sauvegarde', () => {
+  it('garde les nouveaux champs et refuse les valeurs fausses', async () => {
+    const { nettoyer } = await import('../src/sauvegarde');
+    const r = nettoyer({ d: { corr: { g: 'tir', t: 2 } }, e: { corr: { g: 'X<script>', t: 7 } }, a: { statut: 'encours', prio: 1, cible: 20, perso: 8, tags: ['Avec Paul'], support: 'physique' }, b: { statut: 'nimporte', prix: -3 }, c: { statut: 'prete' } });
+    expect(r.a).toMatchObject({ statut: 'encours', prio: 1, cible: 20, perso: 8, tags: ['Avec Paul'], support: 'physique' });
+    expect(r.b).toBeUndefined();
+    expect(r.c.statut).toBe('prete');
+    expect(r.d.corr).toEqual({ g: 'tir', t: 2 });
+    expect(r.e).toBeUndefined();
+  });
   it('importe le fichier seulement au premier lancement', () => {
     const s = memoire();
     const a = chargerChoix(s, d.mesChoix);

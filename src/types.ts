@@ -1,4 +1,30 @@
-export type Statut = '' | 'veux' | 'aie' | 'fini' | 'non';
+/** Statuts d'un jeu (liste complète décidée le 16/12/2026). */
+export type Statut =
+  | ''
+  | 'veux' // Je veux = mon panier
+  | 'non' // Je prends pas
+  | 'plustard' // Mettre de côté
+  | 'aie' // Je l'ai, pas commencé
+  | 'encours' // J'y joue
+  | 'fini' // Terminé
+  | 'abandon' // Abandonné
+  | 'rejouer' // À rejouer
+  | 'vendre' // À vendre
+  | 'prete'; // Prêté
+
+export interface InfoRawg {
+  nom?: string;
+  slug: string;
+  image: string | null;
+  captures: string[];
+  metacritic: number | null;
+  released: string | null;
+  note?: number | null; // note des joueurs RAWG sur 5
+  votes?: number;
+  duree?: number | null; // durée moyenne de jeu en heures (RAWG)
+  age?: string | null; // classification ESRB (RAWG)
+  genres?: string[];
+}
 
 export interface Jeu {
   n: string;
@@ -10,6 +36,11 @@ export interface Jeu {
   s?: 'p' | 'r';
   k?: string;
   d: string;
+  /** 'rawg' = découverte ajoutée automatiquement (niveau déduit de la note). Absent = ta liste. */
+  src?: 'rawg' | 'perso';
+  rawg?: InfoRawg;
+  /** Genre ou niveau corrigé par toi dans l'appli */
+  corr?: boolean;
 }
 
 export interface LignePanier {
@@ -36,18 +67,41 @@ export interface Donnees {
 export interface Choix {
   statut?: Statut | null;
   prix?: number | null;
+  /** Priorité dans le panier : 1 = vite, 2 = normal, 3 = un jour */
+  prio?: 1 | 2 | 3 | null;
+  /** Prix sous lequel j'achète */
+  cible?: number | null;
+  /** Note perso sur 10 */
+  perso?: number | null;
+  /** Remarque libre */
+  note?: string | null;
+  support?: 'physique' | 'numerique' | null;
+  /** Collections perso (ex. « Avec Paul ») */
+  tags?: string[];
+  /** Dates ISO : premier « En cours », passage à « Fini », dernière modif */
+  debut?: string | null;
+  fin?: string | null;
+  maj?: string | null;
+  /** Historique des prix tapés : [date ISO, prix] */
+  prixVus?: [string, number][];
+  /** Ta correction du genre ou du niveau (prime sur le fichier et sur RAWG) */
+  corr?: { g?: string; t?: number };
+  /** Achat : [date ISO, prix] (noté quand le jeu passe à « à toi ») */
+  achat?: [string, number | null];
+  /** Temps de jeu perso (heures) et avancement (0-100 %) */
+  heures?: number;
+  avance?: number;
+  /** Prix de revente souhaité */
+  revente?: number;
+  /** Prêt : à qui, depuis quand */
+  pretA?: string;
+  pretLe?: string;
 }
+
+export interface Actu { titre: string; lien: string; date: string | null; source: string; cat: 'actu' | 'psplus' | 'deal'; jeux: string[] }
+export interface Actus { genere: string | null; rapport: { source: string; ok: boolean; n: number; erreur?: string }[]; items: Actu[] }
 
 export type MesChoix = Record<string, Choix>;
-
-export interface InfoRawg {
-  nom?: string;
-  slug: string;
-  image: string | null;
-  captures: string[];
-  metacritic: number | null;
-  released: string | null;
-}
 
 export interface RapportRawg {
   genere: string | null;
@@ -60,4 +114,12 @@ export interface RapportRawg {
 export interface DonneesRawg {
   jeux: Record<string, InfoRawg>;
   rapport: RapportRawg;
+}
+
+export interface Catalogue {
+  genere: string | null;
+  message?: string;
+  regle?: string;
+  jeux: Jeu[];
+  aVenir: { n: string; date: string | null; slug: string; image: string | null; suivis: number }[];
 }

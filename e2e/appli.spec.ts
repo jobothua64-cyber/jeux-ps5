@@ -20,17 +20,19 @@ test('navigation entre les 5 onglets', async ({ page }) => {
   await nav(page, 'Ma liste');
   await expect(page.getByRole('heading', { name: 'Ma liste' })).toBeVisible();
   await nav(page, 'Panier');
-  await expect(page.getByRole('heading', { name: 'Mon panier Amazon' })).toBeVisible();
-  await expect(page.getByTestId('ligne-panier')).toHaveCount(47);
+  await expect(page.getByRole('heading', { name: 'Mon panier' })).toBeVisible();
+  // Le panier = mes « Je veux »
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
   await nav(page, 'Profil');
   await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible();
-  await expect(page.getByTestId('trophee')).toHaveCount(13);
+  await expect(page.getByTestId('trophee')).toHaveCount(15);
   await nav(page, 'Accueil');
   await expect(page.getByRole('button', { name: 'Lancer le swipe' })).toBeVisible();
 });
 
 test('5 swipes puis « Annuler »', async ({ page }) => {
   await page.getByRole('button', { name: 'Lancer le swipe' }).click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   const noms: string[] = [];
   for (let i = 0; i < 5; i++) {
     const carte = page.getByTestId('carte-swipe');
@@ -50,7 +52,7 @@ test('5 swipes puis « Annuler »', async ({ page }) => {
   await page.getByRole('button', { name: 'Annuler le dernier' }).click();
   await expect(page.getByTestId('carte-swipe')).toHaveAttribute('aria-label', noms[4]);
   await expect(page.getByText('Cette session :')).toContainText('2 oui · 2 non');
-  await expect(page.getByText('5 / 181')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuenow', '4');
 });
 
 test('« Remettre en jeu »', async ({ page }) => {
@@ -63,6 +65,26 @@ test('« Remettre en jeu »', async ({ page }) => {
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
   await expect(onglet).toContainText('119');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
+});
+
+test('annuler un changement de statut depuis la notification', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  const onglet = page.getByRole('tab', { name: /Je veux/ });
+  await expect(onglet).toContainText('56');
+  await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Je prends pas' }).click();
+  await expect(onglet).toContainText('55');
+  await page.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
+  await expect(onglet).toContainText('56');
+});
+
+test('les réglages de la liste sont gardés', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('tab', { name: /Écartés/ }).click();
+  await page.getByRole('button', { name: 'Grandes cartes' }).click();
+  await page.reload();
+  await nav(page, 'Ma liste');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Grandes cartes' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('recherche globale depuis l’onglet Je veux', async ({ page }) => {
@@ -88,6 +110,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('119');
 
   await nav(page, 'Profil');
+  await page.getByText('Restaurer', { exact: true }).click();
   await page.getByLabel('Fichier de sauvegarde').setInputFiles(chemin);
   const apercu = page.getByTestId('apercu-restauration');
   await expect(apercu).toContainText('186 choix');
@@ -97,4 +120,154 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await nav(page, 'Ma liste');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('120');
+});
+
+test('changer de style et garder le choix', async ({ page }) => {
+  await nav(page, 'Profil');
+  for (const [nom, id] of [['Clair', 'clair'], ['Néon', 'neon'], ['Noir OLED', 'oled'], ['Sobre', 'sobre']]) {
+    await page.getByRole('group', { name: 'Style' }).getByRole('button', { name: nom }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', id);
+  }
+  await page.getByRole('group', { name: 'Style' }).getByRole('button', { name: 'Clair' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'clair');
+});
+
+test('catégories du swipe : revoir mon panier', async ({ page }) => {
+  await nav(page, 'Swipe');
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mon panier' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '56');
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Ex-panier Amazon' }).click();
+  await expect(page.getByTestId('carte-swipe')).toBeVisible();
+});
+
+test('quel jeu jouer ce soir', async ({ page }) => {
+  await page.getByRole('button', { name: /Quel jeu jouer/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Quel jeu jouer ?' })).toBeVisible();
+  await expect(page.getByTestId('suggestion').first()).toBeVisible();
+});
+
+test('sur ordinateur : rail de navigation à gauche', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 860 });
+  const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+  const b = (await nav.boundingBox())!;
+  expect(b.x).toBeLessThan(10);
+  expect(b.width).toBeLessThan(140);
+  expect(b.height).toBeGreaterThan(600);
+});
+
+test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ page }) => {
+  const jeu = (n: string, mc: number) => ({ n, y: 2024, p: 'PS5', g: 'aventure', m: 's', t: 2, d: '', src: 'rawg', rawg: { slug: n.toLowerCase().replace(/ /g, '-'), image: null, captures: [], metacritic: mc, released: '2024-01-01', note: null, votes: 0, duree: 20, age: null, genres: ['Action'] } });
+  await page.route('**/catalogue.json', (r) => r.fulfill({ json: { genere: '2026-12-16T10:00:00Z', message: 'ok', regle: 'Metacritic ≥ 50', jeux: [jeu('Zeta Test Quest', 80), jeu('Alpha Test Saga', 70)], aVenir: [] } }));
+  await page.reload();
+  const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'Découvertes' }) });
+  await expect(bloc).toContainText('2ajoutés');
+  await bloc.getByRole('button', { name: 'Swiper les découvertes' }).click();
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const carte = page.getByTestId('carte-swipe');
+  await expect(carte).toHaveAttribute('aria-label', 'Zeta Test Quest');
+  await expect(carte).toContainText('auto');
+  await expect(carte).toContainText('≈ 20 h de jeu');
+  await carte.click();
+  await page.getByText('Corriger le genre ou le niveau').click();
+  await page.getByLabel('Niveau corrigé').selectOption('3');
+  await expect(page.getByRole('dialog', { name: 'Fiche de Zeta Test Quest' })).toContainText('Incontournable ✎');
+});
+
+test('recherche globale (bouton loupe et touche /)', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('god of war');
+  await expect(page.getByTestId('resultat-recherche').first()).toContainText('God of War');
+  await page.getByTestId('resultat-recherche').first().click();
+  await expect(page.getByRole('dialog', { name: /Fiche de God of War/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la fiche' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Rechercher partout')).toHaveCount(0);
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Rechercher partout')).toBeFocused();
+});
+
+test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('button', { name: 'Lot' }).click();
+  const cartes = page.getByTestId('carte-jeu');
+  await cartes.nth(0).getByRole('button', { name: /^Choisir / }).click();
+  await cartes.nth(1).getByRole('button', { name: /^Choisir / }).click();
+  await expect(page.getByRole('region', { name: 'Modifier plusieurs jeux' })).toContainText('2');
+  await page.getByLabel('Statut pour le lot').selectOption('plustard');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.locator('body').click({ position: { x: 5, y: 400 } });
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('56');
+});
+
+test('ajouter un jeu soi-même', async ({ page }) => {
+  await nav(page, 'Ma liste');
+  await page.getByRole('button', { name: 'Ajouter un jeu' }).click();
+  await page.getByLabel('Nom du jeu').fill('Mon Jeu Perso Test');
+  await page.getByRole('region', { name: 'Ajouter un jeu' }).getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+  await page.reload();
+  await nav(page, 'Ma liste');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+});
+
+test('actus : tes jeux d’abord', async ({ page }) => {
+  await page.route('**/actus.json', (r) => r.fulfill({ json: { genere: new Date().toISOString(), rapport: [{ source: 'Test', ok: true, n: 2 }], items: [
+    { titre: 'Une actu sans rapport', lien: 'https://ex.fr/1', date: new Date().toISOString(), source: 'Test', cat: 'actu', jeux: [] },
+    { titre: 'God of War : grosse annonce', lien: 'https://ex.fr/2', date: new Date().toISOString(), source: 'Test', cat: 'actu', jeux: ['God of War'] },
+  ] } }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Tout voir' }).click();
+  await expect(page.getByRole('heading', { name: 'Actus' })).toBeVisible();
+  await expect(page.getByTestId('actu')).toHaveCount(1);
+  await expect(page.getByTestId('actu')).toContainText('God of War');
+  await page.getByRole('group', { name: 'Quelles actus' }).getByRole('button', { name: 'Tout' }).click();
+  await expect(page.getByTestId('actu')).toHaveCount(2);
+});
+
+test('fiche : comparer deux jeux', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('starfield');
+  await page.getByTestId('resultat-recherche').first().click();
+  await page.getByText('Comparer avec un autre jeu').click();
+  await page.getByLabel('Jeu à comparer').fill('God of War');
+  await expect(page.getByTestId('tableau-comparer')).toContainText('Prix par heure');
+});
+
+test('panier : tri prix par heure, budget du mois', async ({ page }) => {
+  await nav(page, 'Panier');
+  await page.getByRole('group', { name: 'Trier le panier' }).getByRole('button', { name: '€/h' }).click();
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
+  await page.getByLabel('Budget du mois en euros').fill('60');
+  await expect(page.getByText('Il te reste 60,00')).toBeVisible();
+});
+
+test('profil : bilan, défis, avec un pote, une main', async ({ page }) => {
+  await nav(page, 'Profil');
+  await expect(page.getByTestId('profil-joueur')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Bilan 20/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Défis du moment' })).toBeVisible();
+  await page.getByLabel('Mode une main').check();
+  await expect(page.locator('html')).toHaveAttribute('data-une-main', 'oui');
+  await page.getByRole('group', { name: 'Couleur d’accent' }).getByRole('button', { name: 'Vert' }).click();
+  await page.getByRole('button', { name: /Avec un pote/ }).click();
+  await page.getByLabel('Sauvegarde du pote').fill(JSON.stringify({ appli: 'ta-liste-ps5', version: 1, date: '2026-12-01', choix: { 'god-of-war': { statut: 'aie' } } }));
+  await page.getByRole('button', { name: 'Comparer' }).click();
+  await expect(page.getByRole('heading', { name: /Vous avez tous les deux \(\d+\)/ })).toBeVisible();
+});
+
+test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page }) => {
+  await nav(page, 'Swipe');
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  await page.getByRole('button', { name: 'Filtres' }).click();
+  await page.getByRole('group', { name: 'Ordre du swipe' }).getByRole('button', { name: 'Meilleurs d’abord' }).click();
+  await expect(page.getByTestId('carte-swipe')).toContainText('Incontournable');
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mes Non' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
 });

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Tous les jours à 5 h 23 (heure de Paris en hiver) : actus du jour, et découvertes RAWG rafraîchies chaque semaine
+  schedule:
+    - cron: '23 4 * * *'
 
 permissions:
   contents: read
@@ -33,21 +36,35 @@ jobs:
       - name: Restaurer le cache RAWG
         uses: actions/cache/restore@v4
         with:
-          path: data/rawg-cache.json
-          key: rawg-cache-${{ github.run_id }}
-          restore-keys: rawg-cache-
+          path: |
+            data/rawg-cache.json
+            data/catalogue-cache.json
+          key: rawg-cache-v2-${{ github.run_id }}
+          restore-keys: |
+            rawg-cache-v2-
+            rawg-cache-
 
       - name: Jaquettes et captures RAWG
         run: node scripts/enrichir-rawg.mjs
         env:
           RAWG_KEY: ${{ secrets.RAWG_KEY }}
 
+      - name: Découvertes RAWG (jeux PS4/PS5 notés au moins 5/10)
+        run: node scripts/catalogue-rawg.mjs
+        env:
+          RAWG_KEY: ${{ secrets.RAWG_KEY }}
+
+      - name: Fil d'actus (flux RSS publics)
+        run: node scripts/actus.mjs
+
       - name: Sauvegarder le cache RAWG
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/rawg-cache.json
-          key: rawg-cache-${{ github.run_id }}
+          path: |
+            data/rawg-cache.json
+            data/catalogue-cache.json
+          key: rawg-cache-v2-${{ github.run_id }}
 
       - name: Tests
         run: npm test

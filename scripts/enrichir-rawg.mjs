@@ -19,6 +19,8 @@ const BASE = (process.env.RAWG_BASE || 'https://api.rawg.io/api').replace(/\/$/,
 const MAX_REQUETES = Number(process.env.RAWG_MAX_REQUETES || 900); // par lancement, très en dessous du forfait gratuit
 const PAUSE_MS = Number(process.env.RAWG_PAUSE_MS ?? 250);
 const REESSAI_INTROUVABLE_JOURS = 30;
+// Version de la recherche : quand elle s'améliore, les jeux douteux ou non trouvés sont recherchés à nouveau.
+const VERSION_RECHERCHE = 2;
 
 const lire = (f, defaut) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return defaut; } };
 const masquer = (t) => (CLE ? String(t).split(CLE).join('***') : String(t));
@@ -32,6 +34,7 @@ export function gid(n) {
 const ROMAINS = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10' };
 export function normalise(n) {
   return n
+    .replace(/\([^)]*\)/g, ' ')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, ' ')
@@ -65,14 +68,18 @@ export function ressemblance(a, b) {
 
 // Choisit le meilleur résultat : nom qui ressemble le plus, année à un an près.
 export function choisir(jeu, resultats) {
-  const notes = resultats.map((r) => {
-    const annee = r.released ? Number(r.released.slice(0, 4)) : null;
-    const proche = annee != null && Math.abs(annee - jeu.y) <= 1;
-    return { r, annee, proche, score: ressemblance(jeu.n, r.name || '') };
-  });
-  notes.sort((a, b) => Number(b.proche) - Number(a.proche) || b.score - a.score);
+  const notes = resultats
+    .map((r) => {
+      const annee = r.released ? Number(r.released.slice(0, 4)) : null;
+      // un jeu pas encore sorti n'a souvent pas de date sur RAWG
+      const proche = annee != null ? Math.abs(annee - jeu.y) <= 1 : !!r.tba || jeu.y >= 2026;
+      return { r, annee, proche, score: ressemblance(jeu.n, r.name || '') };
+    })
+    .filter((x) => x.score >= 0.5);
+  // nom qui ressemble le plus, avec un bonus pour l'année à un an près
+  notes.sort((a, b) => b.score + (b.proche ? 0.2 : 0) - (a.score + (a.proche ? 0.2 : 0)) || (b.r.added ?? 0) - (a.r.added ?? 0));
   const meilleur = notes[0];
-  if (!meilleur || meilleur.score < 0.5) return null;
+  if (!meilleur) return null;
   const douteux = !meilleur.proche || meilleur.score < 0.8;
   return { ...meilleur, douteux };
 }
@@ -102,8 +109,8 @@ async function appel(chemin, params = {}) {
       continue;
     }
     if (rep.status === 401 || rep.status === 403) throw new Error(`RAWG refuse la clé (${rep.status})`);
-    if (rep.status === 404) return null;
-    if (!rep.ok) throw new Error(`RAWG répond ${rep.status} sur ${chemin}`);
+    // 404 ou autre refus sur un seul appel : on passe au suivant sans tout arrêter
+    if (!rep.ok) { log(`RAWG répond ${rep.status} sur ${chemin}`); return null; }
     if (PAUSE_MS) await dort(PAUSE_MS);
     return rep.json();
   }
@@ -141,11 +148,54 @@ async function parCorrection(slug) {
   return resume(r, s?.results ?? []);
 }
 
+// Noms de secours : sans parenthèses, sans sous-titre, sans mots d'édition.
+export function variantes(n) {
+  const v = new Set();
+  const sansPar = n.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  v.add(sansPar);
+  v.add(sansPar.replace(/\b(Remastered|Remake|Definitive Edition|Complete Edition|Enhanced|Edition complète|Director's Cut|Game of the Year Edition|GOTY|Deluxe Edition|Ultimate Edition|Collection)\b/gi, ' ').replace(/\s+/g, ' ').trim());
+  if (sansPar.includes(':')) v.add(sansPar.split(':')[0].trim());
+  if (/\s[-–]\s/.test(sansPar)) v.add(sansPar.split(/\s[-–]\s/)[0].trim());
+  return [...v].filter((x) => x && x.length > 1);
+}
+
+function slugsDevines(n) {
+  return [...new Set([n, ...variantes(n)].map(gid))].filter(Boolean);
+}
+
+const bon = (c) => c && !c.douteux;
+
 async function parRecherche(jeu, idsPlateformes) {
-  const r = await appel('/games', { search: jeu.n, search_precise: 'true', platforms: idsPlateformes, page_size: 5 });
-  const c = choisir(jeu, r?.results ?? []);
-  if (!c) return { trouve: null };
-  return { trouve: resume(c.r, c.r.short_screenshots), score: c.score, douteux: c.douteux, annee: c.annee };
+  const vus = new Map();
+  const ajoute = (liste) => { for (const r of liste ?? []) if (r?.slug && !vus.has(r.slug)) vus.set(r.slug, r); };
+  const meilleur = () => choisir(jeu, [...vus.values()]);
+
+  // 1. recherche précise sur PS4/PS5
+  ajoute((await appel('/games', { search: jeu.n, search_precise: 'true', platforms: idsPlateformes, page_size: 5 }))?.results);
+  // 2. recherche large sur PS4/PS5, avec les noms de secours
+  if (!bon(meilleur())) {
+    for (const nom of [jeu.n, ...variantes(jeu.n)].slice(0, 3)) {
+      ajoute((await appel('/games', { search: nom, platforms: idsPlateformes, page_size: 10 }))?.results);
+      if (bon(meilleur())) break;
+    }
+  }
+  // 3. sans filtre de plateforme (certaines fiches RAWG oublient la PS5)
+  if (!bon(meilleur())) {
+    ajoute((await appel('/games', { search: variantes(jeu.n)[0] ?? jeu.n, page_size: 10 }))?.results);
+  }
+  // 4. adresse RAWG devinée à partir du nom
+  if (!bon(meilleur())) {
+    for (const slug of slugsDevines(jeu.n).slice(0, 3)) {
+      if (vus.has(slug)) continue;
+      const r = await appel(`/games/${encodeURIComponent(slug)}`);
+      if (r?.slug) { vus.set(r.slug, r); if (bon(meilleur())) break; }
+    }
+  }
+  const c = meilleur();
+  if (!c) return { trouve: null, version: VERSION_RECHERCHE };
+  let captures = c.r.short_screenshots;
+  if (!captures) captures = (await appel(`/games/${encodeURIComponent(c.r.slug)}/screenshots`, { page_size: 7 }))?.results ?? [];
+  return { trouve: resume(c.r, captures), score: c.score, douteux: c.douteux, annee: c.annee, version: VERSION_RECHERCHE };
 }
 
 // Réduit les images (640 px) si RAWG le permet.
@@ -189,7 +239,8 @@ async function principal() {
         const aJour =
           e && e.n === jeu.n &&
           (corr ? e.correction === corr : !e.correction) &&
-          (e.trouve || maintenant - new Date(e.le) < REESSAI_INTROUVABLE_JOURS * 86400000);
+          (e.trouve ? !e.douteux || e.version === VERSION_RECHERCHE
+                    : e.version === VERSION_RECHERCHE && maintenant - new Date(e.le) < REESSAI_INTROUVABLE_JOURS * 86400000);
         if (aJour) continue;
         if (corr) {
           const t = await parCorrection(corr);
@@ -231,6 +282,15 @@ async function principal() {
   const pasCherches = donnees.jeux.filter((j) => !cache.jeux[gid(j.n)] || cache.jeux[gid(j.n)].n !== j.n).length;
   if (pasCherches) sortie.rapport.message = `${message ? message + ' ' : ''}${pasCherches} jeux pas encore cherchés.`.trim();
 
+  // Liste lisible dans le journal GitHub Actions, pour corriger à la main.
+  if (sortie.rapport.douteux.length) {
+    log('--- Correspondances douteuses (ton nom → trouvé sur RAWG) ---');
+    for (const d of sortie.rapport.douteux) log(`DOUTEUX | ${d.n} → ${d.trouve} | ${d.slug} | ${d.annee ?? '?'} | ${Math.round(d.score * 100)} %`);
+  }
+  if (sortie.rapport.introuvables.length) {
+    log('--- Jeux non trouvés ---');
+    for (const n of sortie.rapport.introuvables) log(`INTROUVABLE | ${n}`);
+  }
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
   if (!existsSync(dirname(F_SORTIE))) mkdirSync(dirname(F_SORTIE), { recursive: true });
   writeFileSync(F_SORTIE, JSON.stringify(sortie) + '\n');
