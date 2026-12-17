@@ -15,7 +15,7 @@ export const SOURCES = [
   { id: 'psblog', nom: 'Blog PlayStation', url: 'https://blog.fr.playstation.com/feed/', type: 'actu' },
   { id: 'jvc', nom: 'Jeuxvideo.com', url: 'https://www.jeuxvideo.com/rss/rss-ps5.xml', type: 'actu' },
   { id: 'gamekult', nom: 'Gamekult', url: 'https://www.gamekult.com/feed.xml', type: 'actu' },
-  { id: 'gameblog', nom: 'Gameblog', url: 'https://www.gameblog.fr/rssmap/rss_ps5.xml', type: 'actu' },
+  { id: 'actugaming', nom: 'ActuGaming', url: 'https://www.actugaming.net/feed/', type: 'actu' },
   { id: 'dealabs', nom: 'Dealabs', url: 'https://www.dealabs.com/rss/groupe/jeux-video', type: 'deal' },
 ];
 
