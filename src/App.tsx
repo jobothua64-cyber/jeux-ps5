@@ -19,6 +19,7 @@ import { Mur } from './ecrans/Mur';
 import { compteurs, gid, statutDe } from './logique';
 import { derniereActivite } from './analyse';
 import { Ico, type NomIcone } from './icones';
+import { accentDeJaquette } from './couleur';
 
 export type Ecran = 'accueil' | 'swipe' | 'liste' | 'panier' | 'profil' | 'jouer' | 'series' | 'actus' | 'pote' | 'labo' | 'explorer' | 'mur';
 const PARENT: Partial<Record<Ecran, Ecran>> = { jouer: 'accueil', series: 'liste', actus: 'accueil', pote: 'profil', labo: 'profil', explorer: 'accueil', mur: 'liste' };
@@ -45,7 +46,7 @@ function lireHash(): Ecran {
 function Coquille() {
   const { ctx, annuler, notifier, infoRawg } = useEtat();
   const [cherche, setCherche] = useState(false);
-  const { r } = useReglages();
+  const { r, themeActif, setAccentJaquette } = useReglages();
   const [ecran, setEcran] = useState<Ecran>(lireHash);
   useEffect(() => {
     const f = () => setEcran(lireHash());
@@ -93,9 +94,16 @@ function Coquille() {
     return j ? infoRawg(j)?.image ?? null : null;
   }, [ctx, infoRawg]);
   const sous = SOUS[actif];
+  // Couleur d'accent tirée de la jaquette du moment (réglage « Jaquette du moment »)
+  useEffect(() => {
+    if (r.accent !== 'auto' || !vitrine) { setAccentJaquette(null); return; }
+    let fini = false;
+    accentDeJaquette(vitrine, themeActif === 'clair').then((a) => { if (!fini) setAccentJaquette(a); });
+    return () => { fini = true; };
+  }, [r.accent, vitrine, themeActif, setAccentJaquette]);
   return (
     <MotionConfig reducedMotion={r.animations === 'non' ? 'always' : r.animations === 'oui' ? 'never' : 'user'}>
-      {r.vitrine && vitrine && <div className="fond-vitrine" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(vitrine)})` }} />}
+      {r.vitrine && vitrine && <div key={vitrine} className="fond-vitrine" aria-hidden style={{ backgroundImage: `url(${JSON.stringify(vitrine)})` }} />}
       <div className="fond-grille" aria-hidden />
       <div className="balayage" aria-hidden />
       <Toasts />

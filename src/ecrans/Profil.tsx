@@ -137,10 +137,10 @@ export function ProfilEcran() {
           <div className="segment" role="group" aria-label="Espacement">
             {([['aeree', 'Aéré'], ['serree', 'Serré']] as const).map(([v, l]) => <button key={v} aria-pressed={r.densite === v} onClick={() => maj({ densite: v })}>{l}</button>)}
           </div>
-          <div className="petit">Couleur d’accent</div>
+          <div className="petit">Couleur d’accent · la palette suit la jaquette de ton jeu du moment</div>
           <div className="choix-accent" role="group" aria-label="Couleur d’accent">
             {ACCENTS.map((a) => (
-              <button key={a.id} aria-pressed={r.accent === a.id} aria-label={a.label} title={a.label} onClick={() => maj({ accent: a.id })} style={{ background: a.c || 'conic-gradient(var(--accent) 0 50%, var(--accent2) 0)' }} />
+              <button key={a.id} aria-pressed={r.accent === a.id} aria-label={a.label} title={a.label} onClick={() => maj({ accent: a.id })} style={{ background: a.c || (a.id === 'auto' ? 'var(--panneau2)' : 'conic-gradient(var(--accent) 0 50%, var(--accent2) 0)'), display: 'grid', placeItems: 'center', color: 'var(--accent)' }}>{a.id === 'auto' && <Ico n="palette" taille={16} />}</button>
             ))}
           </div>
           <label className="interrupteur">

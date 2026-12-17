@@ -7,6 +7,10 @@
   (Jouer, Explorer, Labo, Musée, Actus, Séries, Pote, Chercher) à la place de la grille « Nouveautés ».
 - Navigation : 5 onglets Accueil · Swipe · Collection · Panier · Moi. Sous-onglets Collection (Liste · Mur · Séries)
   et Moi (Profil · Labo · Pote) ; le bouton Retour en double disparaît.
+- Couleur « Jaquette du moment » (par défaut si aucune couleur choisie) : boutons et titres prennent la teinte
+  dominante de la jaquette du fond. Si l'image ne se lit pas, la couleur du style reste.
+- Étagères : « En cours », « Soldes », « Pour toi » et « Prochain achat » (numérotés) en jaquettes qui défilent.
+- Le fond dérive très lentement et apparaît en fondu (coupé avec « moins d'animations »).
 
 ## v4 — 17/12/2026
 - Labo (conseils, temps, argent, goûts, frise), Explorer (jeu mystère, entre deux jeux, jeux courts, parcours, contraire),

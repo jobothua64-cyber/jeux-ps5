@@ -10,14 +10,18 @@ import type { Ecran } from '../App';
 import { argent, conseils, derniereActivite, records, rythme, tempsPile, variete } from '../analyse';
 import { Ico, type NomIcone } from '../icones';
 
-export function Rangee({ jeux, ouvrir, legende }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void; legende?: (j: Jeu) => ReactNode }) {
+/** Étagère façon console : jaquettes en rangée qui défile, légende courte dessous */
+export function Rangee({ jeux, ouvrir, legende, rang = false }: { jeux: Jeu[]; ouvrir: (j: Jeu) => void; legende?: (j: Jeu) => ReactNode; rang?: boolean }) {
   return (
-    <div className="carrousel" style={{ gap: 10 }}>
-      {jeux.map((j) => (
-        <div key={j.n} className="cliquable" style={{ flex: '0 0 132px' }} onClick={() => ouvrir(j)}>
-          <Jaquette jeu={j} titre={false} className="" enfants={<div className="bas" style={{ position: 'absolute', left: 8, right: 8, bottom: 6, zIndex: 2, color: '#fff', fontSize: '0.78rem', fontWeight: 600, lineHeight: 1.2 }}>{j.n}</div>} />
-          {legende && <div className="petit" style={{ marginTop: 4 }}>{legende(j)}</div>}
-        </div>
+    <div className="etagere" role="list">
+      {jeux.map((j, i) => (
+        <button key={j.n} role="listitem" className="etagere-jeu" onClick={() => ouvrir(j)} aria-label={j.n}>
+          <Jaquette jeu={j} titre={false} enfants={<>
+            {rang && <span className="etagere-rang mono">{i + 1}</span>}
+            <span className="etagere-nom">{j.n}</span>
+          </>} />
+          {legende && <span className="etagere-legende">{legende(j)}</span>}
+        </button>
       ))}
     </div>
   );
@@ -171,30 +175,22 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </button>
     ),
     encours: enCours.length ? (
-      <Section titre="En cours"><Rangee jeux={enCours} ouvrir={setFiche} legende={(j) => { const c = ctx.choix[gid(j.n)] ?? {}; return c.pause ? 'en pause' : c.reprise ? c.reprise : c.avance ? `${c.avance} %` : c.installe ? `installé ${c.installe.toUpperCase()}` : null; }} /></Section>
+      <Section titre="En cours" icone="lecture"><Rangee jeux={enCours} ouvrir={setFiche} legende={(j) => { const c = ctx.choix[gid(j.n)] ?? {}; return c.pause ? 'en pause' : c.reprise ? c.reprise : c.avance ? `${c.avance} %` : c.installe ? `installé ${c.installe.toUpperCase()}` : null; }} /></Section>
     ) : null,
     soldes: soldes ? (
-      <Section titre="Soldes PS Store" className="alerte">
+      <Section titre="Soldes PS Store" icone="etiquette" className="alerte">
         <p style={{ margin: '0 0 6px' }}><span className="mono">{Object.keys(ctx.donnees.soldesPSStore.prix).length}</span> jeux en soldes{veuxSoldes.length ? <>, dont <b>{veuxSoldes.length}</b> dans ton panier</> : ''}.</p>
         <CompteARebours finLe={ctx.donnees.soldesPSStore.finLe} />
         {veuxSoldes.length > 0 && <div style={{ marginTop: 10 }}><Rangee jeux={veuxSoldes} ouvrir={setFiche} legende={(j) => <span className="mono" style={{ color: 'var(--alerte)' }}>{euros(ctx.donnees.soldesPSStore.prix[j.n][0])}</span>} /></div>}
       </Section>
     ) : null,
     achat: achat.length ? (
-      <Section titre="Prochain achat">
-        <div className="pile">
-          {achat.map(({ jeu }, i) => (
-            <div key={jeu.n} className="ligne cliquable" style={{ flexWrap: 'nowrap' }} onClick={() => setFiche(jeu)}>
-              <span className="mono" style={{ color: 'var(--accent)', fontWeight: 700, width: 18 }}>{i + 1}</span>
-              <Jaquette jeu={jeu} className="vignette-panier" titre={false} />
-              <div style={{ flex: 1, minWidth: 0 }}><b>{jeu.n}</b><AffichePrix jeu={jeu} compact /></div>
-            </div>
-          ))}
-        </div>
+      <Section titre="Prochain achat" icone="panier" action={<button className="btn mini gris" onClick={() => aller('panier')}>Panier ›</button>}>
+        <Rangee jeux={achat.map((x) => x.jeu)} ouvrir={setFiche} rang legende={(j) => <AffichePrix jeu={j} compact />} />
       </Section>
     ) : null,
     decouvertes: (
-      <Section titre="Découvertes">
+      <Section titre="Découvertes" icone="explorer">
         {catalogue?.jeux?.length ? (
           <div className="pile" style={{ gap: 8 }}>
             <div className="grille3" style={{ gap: 8 }}>
@@ -211,12 +207,12 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </Section>
     ),
     reco: reco.length ? (
-      <Section titre="Pour toi">
+      <Section titre="Pour toi" icone="etincelle">
         <Rangee jeux={reco.map((x) => x.jeu)} ouvrir={setFiche} legende={(j) => reco.find((x) => x.jeu === j)?.raisons[0]} />
       </Section>
     ) : null,
     sorties: (
-      <Section titre="Sorties à venir">
+      <Section titre="Sorties à venir" icone="calendrier">
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile">
           {ctx.donnees.sorties2027.slice(0, 8).map(([date, nom, phrase, lien]) => (
             <li key={nom + date} className="ligne" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
@@ -248,7 +244,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </div>
     ) : null,
     objectif: (
-      <Section titre="Objectif du jour" action={<select className="champ" style={{ width: 'auto', minHeight: 30, padding: '2px 8px' }} aria-label="Objectif de tri par jour" value={objectif} onChange={(e) => { const v = Number(e.target.value); setObjectif(v); localStorage.setItem(CLE_OBJECTIF, String(v)); }}>{[10, 20, 30, 50, 100].map((n) => <option key={n} value={n}>{n} / jour</option>)}</select>}>
+      <Section titre="Objectif du jour" icone="cible" action={<select className="champ" style={{ width: 'auto', minHeight: 30, padding: '2px 8px' }} aria-label="Objectif de tri par jour" value={objectif} onChange={(e) => { const v = Number(e.target.value); setObjectif(v); localStorage.setItem(CLE_OBJECTIF, String(v)); }}>{[10, 20, 30, 50, 100].map((n) => <option key={n} value={n}>{n} / jour</option>)}</select>}>
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
           <div style={{ flex: 1 }}>
             <div className="ligne entre petit"><span><b className="mono" style={{ color: 'var(--texte)' }}>{Math.min(auj, objectif)}</b> / {objectif} jeux triés</span><span>{suite > 0 ? `${suite} jour${suite > 1 ? 's' : ''} d’affilée` : 'Lance ta série !'}</span></div>
@@ -259,7 +255,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </Section>
     ),
     actus: actus?.items?.length ? (
-      <Section titre="Actus" action={<button className="btn mini gris" onClick={() => aller('actus')}>Tout voir</button>}>
+      <Section titre="Actus" icone="actus" action={<button className="btn mini gris" onClick={() => aller('actus')}>Tout voir</button>}>
         {actusTop.map((a) => <LigneActu key={a.lien} a={a} ouvrir={(n) => { const j = ctx.donnees.jeux.find((x) => x.n === n); if (j) setFiche(j); }} />)}
       </Section>
     ) : (
@@ -269,7 +265,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </button>
     ),
     prets: prets.length ? (
-      <Section titre="Jeux prêtés">
+      <Section titre="Jeux prêtés" icone="echange">
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile">
           {prets.map((j) => {
             const c = ctx.choix[gid(j.n)] ?? {};
@@ -285,7 +281,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
       </Section>
     ) : null,
     activite: journal.length ? (
-      <Section titre="Activité récente" action={nbAnnulables > 0 ? <button className="btn mini gris" onClick={() => { const q = annuler(); if (q) notifier('Annulé', `Retour en arrière : ${q}`); }}>↶ Annuler ({nbAnnulables})</button> : undefined}>
+      <Section titre="Activité récente" icone="horloge" action={nbAnnulables > 0 ? <button className="btn mini gris" onClick={() => { const q = annuler(); if (q) notifier('Annulé', `Retour en arrière : ${q}`); }}>↶ Annuler ({nbAnnulables})</button> : undefined}>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="pile petit">
           {journal.map((e, i) => (
             <li key={i} className="ligne entre" style={{ flexWrap: 'nowrap' }}>

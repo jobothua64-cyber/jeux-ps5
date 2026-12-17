@@ -22,3 +22,5 @@
 | 18 | Accueil : contenu gardé tel quel, seulement restylé ; « À la une » ajouté en haut (masquable dans Personnaliser) | Joakim (« comme c'est là ») + Claude (à la une) | Rien de perdu, 1 bloc en plus |
 | 19 | 5 onglets : Accueil · Swipe · Collection (Liste, Mur, Séries) · Panier · Moi (Profil, Labo, Pote) ; Explorer, Actus, Jouer en raccourcis | Joakim (option 1, « modifie pas tout ») | Fonctions regroupées, 2 onglets renommés seulement |
 | 20 | Icônes dessinées à la place des émojis, partout (même trait, couleur du thème) | Joakim | Rendu homogène sur tous les téléphones |
+| 21 | Couleur d'accent « Jaquette du moment » par défaut ; une couleur déjà choisie est gardée | Joakim (« oui fais ça ») | L'appli prend l'ambiance du jeu en cours |
+| 22 | Prochain achat, En cours, Soldes, Pour toi en étagères de jaquettes | Joakim (« oui fais ça ») | Plus visuel, moins de texte |
