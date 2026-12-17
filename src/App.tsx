@@ -50,6 +50,11 @@ function Coquille() {
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
+  useEffect(() => {
+    const f = () => setCherche(true);
+    window.addEventListener('ouvrir-recherche', f);
+    return () => window.removeEventListener('ouvrir-recherche', f);
+  }, []);
   const aller = (e: Ecran) => {
     if (location.hash !== `#${e}`) history.pushState(null, '', `#${e}`);
     setEcran(e);

@@ -271,3 +271,14 @@ test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page 
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mes Non' }).click();
   await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
 });
+
+test('ancien accueil : « Nouveautés » en haut, nouveaux blocs remontés', async ({ page }) => {
+  const anciens = ['niveau', 'compteurs', 'swipe', 'jouer', 'encours', 'soldes', 'achat', 'reco', 'sorties', 'activite', 'franchises', 'decouvertes', 'sauvegarde', 'objectif', 'actus', 'prets'];
+  await page.evaluate((w) => localStorage.setItem('ta-liste-ps5:reglages', JSON.stringify({ theme: 'neon', widgets: w.map((id) => ({ id, visible: true })) })), anciens);
+  await page.reload();
+  await expect(page.locator('h2').first()).toHaveText(/Nouveautés/i);
+  const ordre = await page.locator('h2').allTextContents();
+  expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeLessThan(ordre.findIndex((t) => /soldes/i.test(t)));
+  await page.getByRole('button', { name: /Chercher un jeu/ }).click();
+  await expect(page.getByLabel('Rechercher partout')).toBeVisible();
+});

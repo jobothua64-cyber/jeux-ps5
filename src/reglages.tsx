@@ -20,6 +20,7 @@ export const ACCENTS: { id: string; label: string; c: string; texte: string }[] 
 ];
 
 export const WIDGETS = [
+  { id: 'nouveautes', label: 'Nouveautés' },
   { id: 'niveau', label: 'Niveau et trophée suivant' },
   { id: 'compteurs', label: 'Compteurs' },
   { id: 'swipe', label: 'Bouton Swipe' },
@@ -50,6 +51,8 @@ export interface Reglages {
   accent: string;
   /** Mode une main : fenêtres qui montent du bas, gros boutons en bas */
   uneMain: boolean;
+  /** Version du rangement de l'accueil (3 = nouveaux blocs remontés) */
+  v?: number;
 }
 
 const CLE = 'ta-liste-ps5:reglages';
@@ -62,14 +65,27 @@ const DEFAUT: Reglages = {
   widgets: WIDGETS.map((w) => ({ id: w.id, visible: true })),
   accent: '',
   uneMain: false,
+  v: 3,
 };
 
 function lire(): Reglages {
   try {
-    const r = { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE) || '{}') } as Reglages;
+    const brut = JSON.parse(localStorage.getItem(CLE) || 'null') as Partial<Reglages> | null;
+    if (!brut) return DEFAUT;
+    const r = { ...DEFAUT, ...brut, v: brut.v ?? 0 } as Reglages;
     // ajoute les nouveaux blocs qui n'existaient pas encore
     const connus = new Set(r.widgets.map((w) => w.id));
     r.widgets = [...r.widgets.filter((w) => WIDGETS.some((x) => x.id === w.id)), ...WIDGETS.filter((w) => !connus.has(w.id)).map((w) => ({ id: w.id, visible: true }))];
+    // Accueils rangés avant la v3 : les nouveaux blocs remontent juste sous « Lancer le swipe », « Nouveautés » tout en haut
+    if ((r.v ?? 0) < 3) {
+      const nouveaux = ['objectif', 'actus', 'decouvertes', 'prets', 'sauvegarde'];
+      const haut = r.widgets.filter((w) => w.id === 'nouveautes').map((w) => ({ ...w, visible: true }));
+      const reste = r.widgets.filter((w) => w.id !== 'nouveautes' && !nouveaux.includes(w.id));
+      const remontes = nouveaux.map((id) => r.widgets.find((w) => w.id === id)!).filter(Boolean).map((w) => ({ ...w, visible: true }));
+      const i = reste.findIndex((w) => w.id === 'jouer');
+      r.widgets = [...haut, ...reste.slice(0, i + 1), ...remontes, ...reste.slice(i + 1)];
+      r.v = 3;
+    }
     return r;
   } catch {
     return DEFAUT;

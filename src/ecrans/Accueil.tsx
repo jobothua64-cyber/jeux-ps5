@@ -49,7 +49,28 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
   const mesATrier = miensATrier(ctx);
   const decouvertes = c.trier - mesATrier;
 
+  const voir = (e: Ecran) => aller(e);
+  const NOUV: [string, string, () => void][] = [
+    ['🔍', 'Chercher un jeu', () => window.dispatchEvent(new Event('ouvrir-recherche'))],
+    ['📰', 'Actus de tes jeux', () => voir('actus')],
+    ['🧭', `${(catalogue?.jeux?.length ?? 0).toLocaleString('fr-FR')} découvertes`, () => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); voir('swipe'); }],
+    ['🎨', '4 styles + couleurs', () => voir('profil')],
+    ['🗂️', 'Corriger en lot, ＋ un jeu', () => voir('liste')],
+    ['💶', 'Budget du mois, €/h', () => voir('panier')],
+    ['🎲', 'Quel jeu jouer', () => voir('jouer')],
+    ['👥', 'Avec un pote', () => voir('pote')],
+  ];
   const blocs: Record<Widget, ReactNode> = {
+    nouveautes: (
+      <Section titre="Nouveautés" className="accent" action={<button className="btn mini gris" onClick={() => maj({ widgets: r.widgets.map((w) => (w.id === 'nouveautes' ? { ...w, visible: false } : w)) })}>J’ai vu</button>}>
+        <div className="grille2" style={{ gap: 8 }}>
+          {NOUV.map(([i, t, f]) => (
+            <button key={t} className="btn gris" style={{ justifyContent: 'flex-start', textAlign: 'left', gap: 8 }} onClick={f}><span aria-hidden>{i}</span>{t}</button>
+          ))}
+        </div>
+        <p className="petit" style={{ margin: '8px 0 0' }}>Tout est aussi dans la fiche d’un jeu : courbe des prix, comparer, prêter, revendre, partager en image.</p>
+      </Section>
+    ),
     niveau: (
       <section className="panneau accent" aria-label="Ton niveau">
         <div className="ligne entre">
