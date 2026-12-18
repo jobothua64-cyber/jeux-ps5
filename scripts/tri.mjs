@@ -19,8 +19,8 @@ export const HORREUR_MIN = 88;
 export const HORREUR_JOUEURS_MIN = 4.4;
 /** Jeux d'avant cette année : « jeux d'anciens temps » */
 export const ANNEE_MIN = 2013;
-/** Découvertes : au moins ce nombre d'avis de joueurs RAWG (sinon jeu quasi inconnu) */
-export const AVIS_MIN = 50;
+/** (18/12, soir) Plus de minimum d'avis : la règle « quasi inconnu » enlevait 432 Découvertes sans que Joakim l'ait demandé */
+export const AVIS_MIN = 0;
 
 const SERIES = [
   [/final fantasy/i, 'Final Fantasy'],
@@ -42,14 +42,15 @@ const TAGS = [
   [['anime', 'jrpg', 'visual-novel'], 'style animé / JRPG'],
   [['top-down'], 'vue de dessus'],
   [['retro', 'pixel-graphics', '8-bit', '16-bit'], 'graphismes rétro'],
-  [['vr', 'virtual-reality', 'vr-only', 'vr-support-only'], 'réalité virtuelle (casque)'],
 ];
 const TAGS_HORREUR = ['horror', 'survival-horror', 'psychological-horror'];
 const TAGS_TOUR = ['turn-based', 'turn-based-combat', 'turn-based-tactics'];
-const GENRES_MOBILE = ['Casual', 'Educational', 'Card', 'Board Games'];
+// Gardés dans les fichiers publiés pour pouvoir remettre la règle VR si besoin
+const TAGS_VR = ['vr', 'virtual-reality', 'vr-only', 'vr-support-only'];
+const GENRES_MOBILE = ['Casual', 'Arcade', 'Educational', 'Card', 'Board Games'];
 
 /** Les tags RAWG utiles au tri (on ne garde que ceux-là dans les fichiers publiés) */
-export const TAGS_UTILES = [...new Set([...TAGS.flatMap(([t]) => t), ...TAGS_HORREUR, ...TAGS_TOUR])];
+export const TAGS_UTILES = [...new Set([...TAGS.flatMap(([t]) => t), ...TAGS_HORREUR, ...TAGS_TOUR, ...TAGS_VR])];
 
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const GARDES_N = new Set(GARDES.map(norm));
@@ -69,12 +70,11 @@ export function raisonTri(jeu, info, opts = {}) {
   for (const [ts, raison] of TAGS) if (ts.some((t) => tags.has(t))) return raison;
   if (genres.has('RPG') && TAGS_TOUR.some((t) => tags.has(t))) return 'RPG tour par tour';
   if (genres.has('Puzzle')) return 'puzzle';
-  if (GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile / casual';
-  if (info?.mobile && (genres.has('Arcade') || genres.has('Casual'))) return 'jeu mobile';
+  // Jeu mobile : sorti aussi sur téléphone ET petit jeu (casual, arcade, cartes…). Les gros jeux sortis sur iPhone restent.
+  if (info?.mobile && GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile';
   if (jeu?.y && jeu.y < ANNEE_MIN) return `ancien jeu (avant ${ANNEE_MIN})`;
   if (opts.decouverte) {
     if ((info?.parents ?? 0) > 0) return 'extension (DLC)';
-    if ((info?.votes ?? 0) < AVIS_MIN) return `quasi inconnu (moins de ${AVIS_MIN} avis)`;
   }
   return null;
 }

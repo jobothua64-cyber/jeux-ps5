@@ -8,6 +8,9 @@
   réalité virtuelle, puzzle, jeux mobiles / casual, jeux d'avant 2013.
 - Découvertes : en plus, extensions (DLC) et jeux quasi inconnus (moins de 50 avis de joueurs RAWG).
 - Niveaux auto plus sévères : presse ET joueurs doivent être d'accord (la plus basse des deux) ; une seule note → au mieux « Bon ».
+- Correction du soir (trop de jeux enlevés : 600 Découvertes restantes sur 2 373) : retrait de 3 règles que Joakim
+  n'avait pas demandées : « quasi inconnu » (432 jeux), réalité virtuelle (69), « casual » sur console (Unpacking,
+  PowerWash…). « Jeu mobile » = sorti aussi sur téléphone ET petit jeu (casual, arcade, cartes).
 - Moi → Diagnostic : liste des jeux enlevés avec la raison, bouton « Remettre » (tes choix sont gardés).
 
 ## v5 « Vitrine » — 17/12/2026

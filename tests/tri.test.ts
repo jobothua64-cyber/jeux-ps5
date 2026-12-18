@@ -26,13 +26,14 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('C'), { tags: ['top-down'] })).toBe('vue de dessus');
     expect(raisonTri(j('D'), { tags: ['pixel-graphics'] })).toBe('graphismes rétro');
     expect(raisonTri(j('E'), { genres: ['Adventure', 'Puzzle'] })).toBe('puzzle');
-    expect(raisonTri(j('F'), { genres: ['Casual'] })).toBe('jeu mobile / casual');
+    expect(raisonTri(j('Unpacking'), { genres: ['Casual'] })).toBeNull(); // casual sur console seulement : reste
     expect(raisonTri(j('G'), { genres: ['Arcade'], mobile: true })).toBe('jeu mobile');
+    expect(raisonTri(j('Gros jeu aussi sur iPhone'), { genres: ['Action'], mobile: true })).toBeNull();
+    expect(raisonTri(j('Jeu VR'), { tags: ['vr'] })).toBeNull();
     expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'] })).toMatch(/ancien/);
   });
-  it('Découvertes : DLC et jeux quasi inconnus enlevés, pas dans ta liste', () => {
-    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toMatch(/inconnu/);
-    expect(raisonTri(j('H'), { votes: 10 })).toBeNull();
+  it('Découvertes : DLC enlevés ; un jeu peu noté reste (plus de minimum d’avis)', () => {
+    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toBeNull();
     expect(raisonTri(j('I'), { votes: 500, parents: 1 }, { decouverte: true })).toMatch(/DLC/);
     expect(raisonTri(j('Ghost of Yōtei', 2025, 'aventure'), { metacritic: 87, votes: 500, genres: ['Action'] }, { decouverte: true })).toBeNull();
   });
