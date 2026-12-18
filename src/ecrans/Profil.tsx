@@ -334,7 +334,7 @@ export function ProfilEcran() {
             Jaquettes, captures, notes et dates « RAWG » viennent de rawg.io.{' '}
             {catalogue?.jeux?.length ? <>Découvertes : <span className="mono">{catalogue.jeux.length}</span> jeux ({catalogue.regle}).</> : 'Découvertes pas encore chargées.'}
           </p>
-          <button className="btn plein" onClick={() => setDiag(true)}>Diagnostic (jaquettes, santé des données)</button>
+          <button className="btn plein" onClick={() => setDiag(true)}>Diagnostic (jeux enlevés par le tri, jaquettes, santé des données)</button>
         </div>
       </Section>
       <div className="large"><CreditRawg /></div>

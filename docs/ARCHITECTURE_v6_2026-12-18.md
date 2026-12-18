@@ -34,6 +34,7 @@
 |---|---|
 | `src/analyse.ts` | Calculs du Labo, d'Explorer, de l'avis d'achat, de la recherche en phrase, de la frise, de l'archive HTML (fonctions pures, testées) |
 | `src/carnet.tsx` | Carnet et avis d'achat dans la fiche |
+| `scripts/tri.mjs` | Règles du tri (jeux enlevés + raison) : partagé entre l'appli et la publication des Découvertes |
 | `scripts/teinte.mjs` | Teinte dominante d'une image : partagé entre la publication (Actions) et l'appli |
 | `src/couleur.ts` | Couleur d'accent tirée de la jaquette du moment (testée) |
 | `src/icones.tsx` | Les icônes dessinées (un seul trait, couleur du thème) utilisées partout à la place des émojis |

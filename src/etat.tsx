@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import { raisonTri } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
 export const donneesBase = brut as unknown as Donnees;
+const CLE_REPECHES = 'ta-liste-ps5:repeches';
 
 export interface ActionToast { label: string; faire: () => void }
 interface Toast { id: number; titre: string; texte: string; action?: ActionToast }
@@ -33,6 +35,10 @@ interface Etat {
   rawg: DonneesRawg | null;
   catalogue: Catalogue | null;
   infoRawg: (j: Jeu) => InfoRawg | undefined;
+  /** Jeux enlevés par le tri du 18/12/2026, avec la raison ; « repêcher » les remet */
+  enleves: { jeu: Jeu; raison: string }[];
+  repeches: string[];
+  repecher: (nom: string, remettre: boolean) => void;
   toasts: Toast[];
   notifier: (titre: string, texte: string, action?: ActionToast) => void;
   fermerToast: (id: number) => void;
@@ -90,14 +96,31 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     return () => { fini = true; };
   }, []);
 
-  // Tes 373 jeux + les découvertes RAWG (jamais de doublon de nom).
-  const donnees = useMemo<Donnees>(() => {
-    if (!catalogue?.jeux?.length && !ajouts.length) return donneesBase;
+  // Jeux remis à la main après le tri (Moi → Diagnostic)
+  const [repeches, setRepeches] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(CLE_REPECHES) ?? '[]'); } catch { return []; } });
+  const repecher = useCallback((nom: string, remettre: boolean) => setRepeches((l) => {
+    const n = remettre ? [...new Set([...l, nom])] : l.filter((x) => x !== nom);
+    localStorage.setItem(CLE_REPECHES, JSON.stringify(n));
+    return n;
+  }), []);
+
+  // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri.
+  // Tes ajouts à la main ne sont jamais enlevés.
+  const { donnees, enleves } = useMemo(() => {
+    const garde = new Set(repeches);
+    const enleves: { jeu: Jeu; raison: string }[] = [];
+    const trier = (l: Jeu[], decouverte: boolean) => l.filter((j) => {
+      if (garde.has(j.n)) return true;
+      const raison = raisonTri(j, decouverte ? j.rawg : j.rawg ?? rawg?.jeux[gid(j.n)], { decouverte });
+      if (raison) enleves.push({ jeu: j, raison });
+      return !raison;
+    });
     const ids = new Set(donneesBase.jeux.map((j) => gid(j.n)));
     const sans = (l: Jeu[]) => l.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
     const perso = sans(ajouts);
-    return { ...donneesBase, jeux: [...donneesBase.jeux, ...perso, ...sans(catalogue?.jeux ?? [])] };
-  }, [catalogue, ajouts]);
+    const jeux = [...trier(donneesBase.jeux, false), ...perso, ...trier(sans(catalogue?.jeux ?? []), true)];
+    return { donnees: { ...donneesBase, jeux } as Donnees, enleves };
+  }, [catalogue, ajouts, rawg, repeches]);
 
   const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
   const retirerAjout = useCallback((nom: string) => setAjouts((l) => { const n = l.filter((x) => x.n !== nom); enregistrerAjouts(localStorage, n); return n; }), []);
@@ -209,7 +232,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

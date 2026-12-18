@@ -4,7 +4,10 @@ import { gid, santeDonnees } from '../logique';
 import { Ico } from '../icones';
 
 export function Diagnostic({ fermer }: { fermer: () => void }) {
-  const { rawg, ctx, infoRawg } = useEtat();
+  const { rawg, ctx, infoRawg, enleves, repeches, repecher, catalogue } = useEtat();
+  const miens = enleves.filter((e) => e.jeu.src !== 'rawg');
+  const decouv = enleves.filter((e) => e.jeu.src === 'rawg');
+  const parRaison = Object.entries([...decouv.map((e) => e.raison), ...Object.entries(catalogue?.enleves ?? {}).flatMap(([r, n]) => Array(n).fill(r))].reduce<Record<string, number>>((a, r) => ((a[r] = (a[r] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
   const sante = santeDonnees(ctx, (j) => !!infoRawg(j)?.image);
   const r = rawg?.rapport;
   const { copier, modal } = useCopier();
@@ -24,6 +27,31 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
         <h1 className="titre-neon">Diagnostic</h1>
         <button className="btn mini gris" onClick={fermer}>Retour</button>
       </div>
+      <Section titre="Tri du 18/12 : jeux enlevés" icone="croix">
+        <div className="pile" data-testid="tri">
+          <p className="petit" style={{ margin: 0 }}>Enlevés partout (swipe, listes, panier, compteurs). « Remettre » le fait revenir, tes choix sur ce jeu sont gardés.</p>
+          <details className="repli" open>
+            <summary>Dans ta liste de départ : <span className="mono">{miens.length}</span></summary>
+            <ul className="liste-tri">
+              {miens.map((e) => (
+                <li key={e.jeu.n}><span><b>{e.jeu.n}</b> <span className="petit">· {e.raison}</span></span><button className="btn mini gris" onClick={() => repecher(e.jeu.n, true)}>Remettre</button></li>
+              ))}
+            </ul>
+          </details>
+          <details className="repli">
+            <summary>Dans les Découvertes : <span className="mono">{parRaison.reduce((a, [, n]) => a + n, 0)}</span></summary>
+            <ul className="petit" style={{ margin: 0, paddingLeft: 18 }}>{parRaison.map(([r, n]) => <li key={r}>{r} : <span className="mono">{n}</span></li>)}</ul>
+          </details>
+          {repeches.length > 0 && (
+            <details className="repli">
+              <summary>Remis à la main : <span className="mono">{repeches.length}</span></summary>
+              <ul className="liste-tri">
+                {repeches.map((n) => <li key={n}><b>{n}</b><button className="btn mini gris" onClick={() => repecher(n, false)}>Enlever</button></li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      </Section>
       <Section titre="Santé des données">
         <div className="pile">
           {([

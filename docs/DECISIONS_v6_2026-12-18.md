@@ -26,3 +26,8 @@
 | 22 | Prochain achat, En cours, Soldes, Pour toi en étagères de jaquettes | Joakim (« oui fais ça ») | Plus visuel, moins de texte |
 | 23 | Couleur suit la carte du Swipe ; bannière floutée dans la fiche ; couleur calculée à la publication | Joakim (« je veux tout d'un coup ») | Effet garanti même si RAWG bloque la lecture dans le navigateur |
 | 24 | Claude fait d'office tout ce qu'il proposerait ; « Encore possible » seulement pour ce qui demande une décision de Joakim ou qu'il ne peut pas faire | Joakim (« j'en ai marre de répéter ») | Plus d'aller-retour pour des idées évidentes |
+| 25 | Tri : séries, horreur (sauf meilleurs), animé/JRPG/tour par tour, vue de dessus, rétro, VR, puzzle, mobile, avant 2013 enlevés, même les jeux déjà marqués | Joakim (« tout enlever ») | 58 de tes 373 jeux enlevés aujourd'hui (plus quand RAWG aura donné les tags), environ 1 500 Découvertes sur 2 373 |
+| 26 | Horreur : presse ≥ 88 ; si RAWG n'a pas la note presse, joueurs ≥ 4,4/5 avec 100 avis (même barre ramenée sur 100) | Joakim (≥ 88) + Claude (note joueurs si presse absente : sinon RE4, Silent Hill 2 seraient enlevés faute de note) | RE4, RE2, Silent Hill 2, RE Requiem restent |
+| 27 | Pas de note minimum : jugement à la place (jeux quasi inconnus < 50 avis, DLC, niveaux presse + joueurs) | Joakim (« pas en fonction des notes ») | Fini les « Très bon » sur des jeux notés par 1 personne |
+| 28 | Yakuza gardé : Yakuza 0 (85 presse, à égalité avec 2 autres, le plus connu) ; F1 gardé : F1 25 (le dernier) | Claude (évident) | Modifiable dans scripts/tri.mjs (GARDES) |
+| 29 | Un jeu enlevé peut être remis à la main (Moi → Diagnostic) | Claude (rien de silencieux) | Aucune perte définitive |

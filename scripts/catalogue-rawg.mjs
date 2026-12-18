@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -39,15 +40,18 @@ export function garder(r) {
   return mc >= 50 || ((r.rating ?? 0) >= 2.5 && votes >= VOTES_MIN);
 }
 
-/** Niveau déduit de la note : Metacritic d'abord, sinon note des joueurs ramenée sur 100. */
+/**
+ * Niveau déduit (décision du 18/12/2026 : plus sévère, presse ET joueurs doivent être d'accord).
+ * On prend la plus basse des deux notes (presse Metacritic, joueurs RAWG ramenée sur 100, si au moins 50 avis).
+ * Une seule des deux connue : au mieux « Bon ».
+ */
 export function niveauAuto(r) {
-  const note = r.metacritic ?? (r.rating && (r.ratings_count ?? 0) >= VOTES_MIN ? r.rating * 20 : null);
-  if (note == null) return -1;
-  if (note >= 85) return 3;
-  if (note >= 75) return 2;
-  if (note >= 65) return 1;
-  if (note >= 50) return 0;
-  return -2;
+  const presse = r.metacritic ?? null;
+  const joueurs = r.rating && (r.ratings_count ?? 0) >= 50 ? r.rating * 20 : null;
+  if (presse == null && joueurs == null) return -1;
+  const note = Math.min(presse ?? Infinity, joueurs ?? Infinity);
+  const niveau = note >= 88 ? 3 : note >= 80 ? 2 : note >= 70 ? 1 : note >= 55 ? 0 : -2;
+  return presse == null || joueurs == null ? Math.min(niveau, 1) : niveau;
 }
 
 const slugs = (l) => new Set((l ?? []).map((x) => x.slug));
@@ -115,6 +119,9 @@ export function convertir(r, ids) {
       duree: r.playtime || null,
       age: r.esrb_rating?.name ?? null,
       genres: (r.genres ?? []).map((g) => g.name).slice(0, 3),
+      tags: (r.tags ?? []).map((t) => t.slug).filter((t) => TAGS_UTILES.includes(t)),
+      mobile: (r.parent_platforms ?? []).some((p) => ['ios', 'android'].includes(p.platform?.slug)),
+      parents: r.parents_count ?? 0,
     },
   };
 }
@@ -161,7 +168,7 @@ async function principal() {
   let message = '';
 
   if (!CLE) message = 'Pas de clé RAWG : catalogue repris du cache.';
-  else if (recent && cache.jeux?.length && !process.env.CATALOGUE_FORCER) message = 'Catalogue de moins de 7 jours : repris du cache.';
+  else if (recent && cache.jeux?.length && cache.versionTri === VERSION_TRI && !process.env.CATALOGUE_FORCER) message = 'Catalogue de moins de 7 jours : repris du cache.';
   else {
     try {
       // identifiants PS4/PS5 vérifiés sur /platforms
@@ -188,6 +195,7 @@ async function principal() {
       cache.jeux = [...vus.values()].map((x) => convertir(x, ids));
       cache.aVenir = aVenir.map((x) => ({ n: x.name, date: x.released, slug: x.slug, image: x.background_image ?? null, suivis: x.added ?? 0 }));
       cache.le = maintenant.toISOString();
+      cache.versionTri = VERSION_TRI;
       message = `${cache.jeux.length} jeux récupérés sur RAWG (${requetes} requêtes).`;
     } catch (e) {
       message = `RAWG indisponible (${masquer(e.message)}) : catalogue repris du cache.`;
@@ -200,14 +208,19 @@ async function principal() {
   const miens = new Set(donnees.jeux.map((j) => gid(j.n)));
   const slugsMiens = new Set(Object.values(rawg.jeux ?? {}).map((x) => x.slug));
   const ids = new Set();
+  const enleves = {};
   const jeux = (cache.jeux ?? []).filter((j) => {
     const id = gid(j.n);
     if (!id || miens.has(id) || slugsMiens.has(j.rawg.slug) || ids.has(id)) return false;
     ids.add(id);
+    // Tri du 18/12/2026 : séries, horreur, rétro, animé, puzzle, mobile, quasi inconnus… (raison gardée)
+    const raison = raisonTri(j, j.rawg, { decouverte: true });
+    if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; }
     return true;
   });
+  log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
-  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes', jeux, aVenir: cache.aVenir ?? [] }) + '\n');
+  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, aVenir: cache.aVenir ?? [] }) + '\n');
   log(`Catalogue publié : ${jeux.length} jeux (hors tes ${donnees.jeux.length}).`);
 }
 

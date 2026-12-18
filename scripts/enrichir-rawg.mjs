@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { teinteDepuisPixels } from './teinte.mjs';
+import { TAGS_UTILES } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -212,7 +213,13 @@ export const detailsDe = (r) => ({
   note: r.rating || null,
   votes: r.ratings_count ?? 0,
   age: r.esrb_rating?.name ?? null,
+  // Pour le tri du 18/12/2026
+  tags: (r.tags ?? []).map((t) => t.slug).filter((t) => TAGS_UTILES.includes(t)),
+  mobile: (r.parent_platforms ?? []).some((p) => ['ios', 'android'].includes(p.platform?.slug)),
+  v: VERSION_DETAILS,
 });
+/** Version des compléments : quand elle change, les fiches sont relues une fois (ici : ajout des tags pour le tri) */
+export const VERSION_DETAILS = 2;
 
 // Réduit les images (640 px) si RAWG le permet.
 export function reduire(url) {
@@ -304,7 +311,7 @@ async function principal() {
       let complets = 0;
       for (const jeu of donnees.jeux) {
         const e = cache.jeux[gid(jeu.n)];
-        if (!e?.trouve || e.trouve.details) continue;
+        if (!e?.trouve || (e.trouve.details && (e.trouve.details.manque || e.trouve.details.v === VERSION_DETAILS))) continue;
         if (requetes >= MAX_REQUETES - 10) { log('Compléments : suite au prochain lancement.'); break; }
         const r = await appel(`/games/${encodeURIComponent(e.trouve.slug)}`);
         e.trouve.details = r ? detailsDe(r) : { manque: true };
