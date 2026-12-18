@@ -17,11 +17,14 @@ describe('catalogue RAWG (jeux ≥ 5/10)', () => {
     expect(garder({ metacritic: null, rating: 4.8, ratings_count: VOTES_MIN - 1 })).toBe(false);
   });
   it('niveau déduit de la note', () => {
-    expect(niveauAuto({ metacritic: 92 })).toBe(3);
-    expect(niveauAuto({ metacritic: 78 })).toBe(2);
-    expect(niveauAuto({ metacritic: 66 })).toBe(1);
-    expect(niveauAuto({ metacritic: 55 })).toBe(0);
-    expect(niveauAuto({ metacritic: null, rating: 4.3, ratings_count: 100 })).toBe(3);
+    // Presse ET joueurs : on prend la plus basse des deux
+    expect(niveauAuto({ metacritic: 92, rating: 4.6, ratings_count: 500 })).toBe(3);
+    expect(niveauAuto({ metacritic: 92, rating: 4.0, ratings_count: 500 })).toBe(2); // joueurs 80/100
+    expect(niveauAuto({ metacritic: 74, rating: 4.5, ratings_count: 500 })).toBe(1);
+    expect(niveauAuto({ metacritic: 60, rating: 4.5, ratings_count: 500 })).toBe(0);
+    // Une seule note connue : au mieux « Bon » (ex. un JRPG noté 84 par la presse et 1 seul avis)
+    expect(niveauAuto({ metacritic: 84, rating: 5, ratings_count: 1 })).toBe(1);
+    expect(niveauAuto({ metacritic: null, rating: 4.3, ratings_count: 100 })).toBe(1);
     expect(niveauAuto({ metacritic: null, rating: 4.3, ratings_count: 3 })).toBe(-1);
   });
   it('genre, modes et drapeaux depuis les étiquettes RAWG', () => {

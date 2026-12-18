@@ -26,6 +26,10 @@ export interface InfoRawg {
   duree?: number | null; // durée moyenne de jeu en heures (RAWG)
   age?: string | null; // classification ESRB (RAWG)
   genres?: string[];
+  /** Tags RAWG utiles au tri, plateforme mobile, nombre de jeux parents (DLC) */
+  tags?: string[];
+  mobile?: boolean;
+  parents?: number;
   /** Studios et éditeurs (RAWG, tes jeux seulement) */
   devs?: string[];
   editeurs?: string[];
@@ -146,6 +150,8 @@ export interface Catalogue {
   genere: string | null;
   message?: string;
   regle?: string;
+  /** Découvertes enlevées par le tri à la publication, par raison */
+  enleves?: Record<string, number>;
   jeux: Jeu[];
   aVenir: { n: string; date: string | null; slug: string; image: string | null; suivis: number }[];
 }

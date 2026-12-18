@@ -22,7 +22,7 @@ test('navigation entre les 5 onglets', async ({ page }) => {
   await nav(page, 'Panier');
   await expect(page.getByRole('heading', { name: 'Mon panier' })).toBeVisible();
   // Le panier = mes « Je veux »
-  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(53);
   await nav(page, 'Moi');
   await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible();
   await expect(page.getByTestId('trophee')).toHaveCount(15);
@@ -59,22 +59,22 @@ test('« Remettre en jeu »', async ({ page }) => {
   await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
-  await expect(onglet).toContainText('120');
+  await expect(onglet).toContainText('100');
   const carte = page.getByTestId('carte-jeu').first();
   const nom = await carte.getByRole('heading').textContent();
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(onglet).toContainText('119');
+  await expect(onglet).toContainText('99');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
 });
 
 test('annuler un changement de statut depuis la notification', async ({ page }) => {
   await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Je veux/ });
-  await expect(onglet).toContainText('56');
+  await expect(onglet).toContainText('53');
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Je prends pas' }).click();
-  await expect(onglet).toContainText('55');
+  await expect(onglet).toContainText('52');
   await page.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
-  await expect(onglet).toContainText('56');
+  await expect(onglet).toContainText('53');
 });
 
 test('les réglages de la liste sont gardés', async ({ page }) => {
@@ -90,8 +90,8 @@ test('les réglages de la liste sont gardés', async ({ page }) => {
 test('recherche globale depuis l’onglet Je veux', async ({ page }) => {
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Je veux/ }).click();
-  await page.getByRole('searchbox', { name: 'Chercher un jeu' }).fill('doom');
-  await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: /doom/i }).first()).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Chercher un jeu' }).fill('god of war');
+  await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: /god of war/i }).first()).toBeVisible();
 });
 
 test('exportation puis restauration de la sauvegarde', async ({ page }) => {
@@ -107,7 +107,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('119');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('99');
 
   await nav(page, 'Moi');
   await page.getByText('Restaurer', { exact: true }).click();
@@ -119,7 +119,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
 
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('120');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('100');
 });
 
 test('changer de style et garder le choix', async ({ page }) => {
@@ -138,7 +138,7 @@ test('catégories du swipe : revoir mon panier', async ({ page }) => {
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mon panier' }).click();
-  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '56');
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '53');
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Ex-panier Amazon' }).click();
   await expect(page.getByTestId('carte-swipe')).toBeVisible();
 });
@@ -159,7 +159,7 @@ test('sur ordinateur : rail de navigation à gauche', async ({ page }) => {
 });
 
 test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ page }) => {
-  const jeu = (n: string, mc: number) => ({ n, y: 2024, p: 'PS5', g: 'aventure', m: 's', t: 2, d: '', src: 'rawg', rawg: { slug: n.toLowerCase().replace(/ /g, '-'), image: null, captures: [], metacritic: mc, released: '2024-01-01', note: null, votes: 0, duree: 20, age: null, genres: ['Action'] } });
+  const jeu = (n: string, mc: number) => ({ n, y: 2024, p: 'PS5', g: 'aventure', m: 's', t: 2, d: '', src: 'rawg', rawg: { slug: n.toLowerCase().replace(/ /g, '-'), image: null, captures: [], metacritic: mc, released: '2024-01-01', note: null, votes: 500, duree: 20, age: null, genres: ['Action'] } });
   await page.route('**/catalogue.json', (r) => r.fulfill({ json: { genere: '2026-12-16T10:00:00Z', message: 'ok', regle: 'Metacritic ≥ 50', jeux: [jeu('Zeta Test Quest', 80), jeu('Alpha Test Saga', 70)], aVenir: [] } }));
   await page.reload();
   const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'Découvertes' }) });
@@ -198,11 +198,11 @@ test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
   await cartes.nth(1).getByRole('button', { name: /^Choisir / }).click();
   await expect(page.getByRole('region', { name: 'Modifier plusieurs jeux' })).toContainText('2');
   await page.getByLabel('Statut pour le lot').selectOption('plustard');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('51');
   await page.getByRole('button', { name: 'Terminé' }).click();
   await page.locator('body').click({ position: { x: 5, y: 400 } });
   await page.keyboard.press('Control+z');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('56');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('53');
 });
 
 test('ajouter un jeu soi-même', async ({ page }) => {
@@ -210,10 +210,10 @@ test('ajouter un jeu soi-même', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter un jeu' }).click();
   await page.getByLabel('Nom du jeu').fill('Mon Jeu Perso Test');
   await page.getByRole('region', { name: 'Ajouter un jeu' }).getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
   await page.reload();
   await nav(page, 'Collection');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
 });
 
 test('actus : tes jeux d’abord', async ({ page }) => {
@@ -242,7 +242,7 @@ test('fiche : comparer deux jeux', async ({ page }) => {
 test('panier : tri prix par heure, budget du mois', async ({ page }) => {
   await nav(page, 'Panier');
   await page.getByRole('group', { name: 'Trier le panier' }).getByRole('button', { name: '€/h' }).click();
-  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(53);
   await page.getByLabel('Budget du mois en euros').fill('60');
   await expect(page.getByText('Il te reste 60,00')).toBeVisible();
 });
@@ -297,6 +297,23 @@ test('sous-onglets : Collection (Liste · Mur · Séries) et Moi (Profil · Labo
   await expect(page.getByRole('heading', { name: 'Labo' })).toBeVisible();
 });
 
+test('tri : jeux enlevés visibles dans Diagnostic, et « Remettre » les fait revenir', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('Doom Eternal');
+  await expect(page.getByTestId('resultat-recherche').filter({ hasText: 'Doom Eternal' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await nav(page, 'Moi');
+  await page.getByRole('button', { name: /Diagnostic/ }).click();
+  const tri = page.getByTestId('tri');
+  await expect(tri).toContainText('Doom Eternal');
+  await tri.locator('li', { hasText: 'Doom Eternal' }).getByRole('button', { name: 'Remettre' }).click();
+  await expect(tri).toContainText('Remis à la main : 1');
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('Doom Eternal');
+  await expect(page.getByTestId('resultat-recherche').filter({ hasText: 'Doom Eternal' }).first()).toBeVisible();
+});
+
 /* ---------- v4 ---------- */
 
 const ouvrirJeu = async (page: Page, nom: string) => {
@@ -325,7 +342,7 @@ test('carnet : session, « la prochaine fois », gardés après rechargement', a
 });
 
 test('fiche : avis d’achat expliqué sur un jeu du panier', async ({ page }) => {
-  await ouvrirJeu(page, 'Black Myth: Wukong');
+  await ouvrirJeu(page, 'Death Stranding 2: On the Beach');
   await expect(page.getByTestId('verdict')).toContainText(/Mon avis : (Fonce|Attends|Passe|À voir)/);
   await expect(page.getByTestId('verdict')).not.toContainText('%');
 });

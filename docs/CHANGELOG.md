@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v6 « Tri » — 18/12/2026
+- Jeux enlevés partout (swipe, listes, panier, compteurs), même ceux déjà marqués : Final Fantasy, Devil May Cry,
+  Doom, FIFA / EA FC, PES, Mega Man, BlazBlue, Jetpack Joyride, Souls et genre Elden Ring (Sekiro, Bloodborne,
+  Lies of P, Nioh, Black Myth…), Yakuza sauf Yakuza 0, F1 sauf F1 25 ; horreur sauf les meilleurs (presse ≥ 88,
+  sinon joueurs ≥ 4,4/5 avec 100 avis) ; style animé, JRPG, RPG tour par tour, vue de dessus, graphismes rétro,
+  réalité virtuelle, puzzle, jeux mobiles / casual, jeux d'avant 2013.
+- Découvertes : en plus, extensions (DLC) et jeux quasi inconnus (moins de 50 avis de joueurs RAWG).
+- Niveaux auto plus sévères : presse ET joueurs doivent être d'accord (la plus basse des deux) ; une seule note → au mieux « Bon ».
+- Moi → Diagnostic : liste des jeux enlevés avec la raison, bouton « Remettre » (tes choix sont gardés).
+
 ## v5 « Vitrine » — 17/12/2026
 - Fond : la jaquette de ton jeu du moment, floutée derrière l'appli (interrupteur « Fond jaquette » dans Moi).
 - Panneaux en verre, titres en phrase normale, toutes les émojis remplacées par des icônes dessinées (même trait partout).
