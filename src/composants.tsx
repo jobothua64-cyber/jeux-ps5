@@ -76,6 +76,9 @@ export function Metacritic({ jeu }: { jeu: Jeu }) {
   return null;
 }
 
+/** Vidéos de gameplay du jeu sur YouTube (recherche, s'ouvre dans le navigateur) */
+export const lienGameplay = (j: Jeu) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${j.n} gameplay PS5`)}`;
+
 export function Pastilles({ jeu }: { jeu: Jeu }) {
   const { ctx } = useEtat();
   const enSolde = !!ctx.donnees.soldesPSStore.prix[jeu.n] && ctx.maintenant < new Date(ctx.donnees.soldesPSStore.finLe);
@@ -245,7 +248,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           <div className="ligne"><NiveauPastille jeu={jeu} /><Metacritic jeu={jeu} /><Pastilles jeu={jeu} /></div>
           <AffichePrix jeu={jeu} />
           {jeu.y > 0 && jeu.y < ANNEE_MIN && <p className="petit" style={{ margin: 0 }}>Sorti avant la PS4 ({jeu.y}) : sur PS4/PS5, souvent seulement dans une compilation, en version PS2 ou avec PS Plus Premium. Certaines versions ne sont plus vendues : vérifie sur le PS Store avant d'acheter.</p>}
-          {jeu.d && <p style={{ margin: 0 }}>{jeu.d}</p>}
+          {jeu.d ? <p style={{ margin: 0 }}>{jeu.d}</p> : infoRawg(jeu)?.desc ? <p style={{ margin: 0 }} lang="en">{infoRawg(jeu)!.desc} <small className="petit">(RAWG, en anglais)</small></p> : null}
           {amazon?.w && <p className="petit" style={{ margin: 0 }}>Note de ton ancien panier Amazon : {amazon.w}</p>}
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
 
@@ -325,11 +328,11 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
             {r?.age ? <div className="ligne entre"><span>Âge (ESRB, RAWG)</span><span>{r.age}</span></div> : null}
             {r?.devs?.length ? <div className="ligne entre"><span>Studio (RAWG)</span><span style={{ textAlign: 'right' }}>{r.devs.join(', ')}</span></div> : null}
             {r?.genres?.length ? <div className="ligne entre"><span>Genres (RAWG)</span><span style={{ textAlign: 'right' }}>{r.genres.join(', ')}</span></div> : null}
-            {estDecouverte(jeu) && <span>Jeu ajouté depuis RAWG : niveau déduit de la note, pas de description.</span>}
+            {estDecouverte(jeu) && <span>Jeu ajouté depuis RAWG : niveau déduit de la note{r?.desc ? '' : ', pas encore de description'}.</span>}
           </div>
 
           <div className="grille4">
-            <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(jeu.n + ' bande annonce')}`} aria-label="Vidéo">▶<span className="visuellement-cache">Vidéo</span></a>
+            <a className="btn" target="_blank" rel="noopener noreferrer" href={lienGameplay(jeu)} aria-label={`Voir le gameplay de ${jeu.n}`}>▶ Gameplay</a>
             <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://store.playstation.com/fr-fr/search/${encodeURIComponent(jeu.n)}`}>Store</a>
             {r?.slug ? <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://rawg.io/games/${r.slug}`}>RAWG</a> : <span />}
             <button className="btn" onClick={() => partager(jeu, r?.image, ctx.donnees.niveaux[String(jeu.t)], r?.metacritic ? `Metacritic ${r.metacritic}` : '', c.perso)} aria-label="Partager">⇪</button>

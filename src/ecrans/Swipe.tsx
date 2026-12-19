@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useEtat } from '../etat';
-import { AffichePrix, CreditRawg, Fiche, Jaquette, Metacritic, NiveauPastille, Pastilles, fondSecours, nomStatut, vibrer } from '../composants';
+import { AffichePrix, CreditRawg, Fiche, Jaquette, Metacritic, NiveauPastille, Pastilles, fondSecours, lienGameplay, nomStatut, vibrer } from '../composants';
 import { gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, ORDRES_PIOCHE, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
 import type { Choix, Jeu, Statut } from '../types';
 import { Ico } from '../icones';
@@ -243,7 +243,7 @@ export function Swipe() {
               <motion.div className="tampon non" style={{ opacity: lueurNon }}>Non</motion.div>
               <motion.div className="tampon tard" style={{ opacity: lueurTard }}>Plus tard</motion.div>
               {images.length > 1 && <div className="diapo-points" aria-hidden>{images.slice(0, 6).map((u, k) => <i key={u} className={k === vueImg % images.length ? 'on' : ''} />)}</div>}
-              <a className="btn-video" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(jeu.n + ' bande annonce')}`} target="_blank" rel="noopener noreferrer" aria-label="Bande-annonce" onPointerDownCapture={(e) => e.stopPropagation()}>▶</a>
+              <a className="btn-video" href={lienGameplay(jeu)} target="_blank" rel="noopener noreferrer" aria-label={`Voir le gameplay de ${jeu.n}`} onPointerDownCapture={(e) => e.stopPropagation()}>▶ Gameplay</a>
               <Jaquette jeu={jeu} src={image} nom={jeu.n} priorite titre={false} enfants={
                 <div className="titre-carte">
                   <h3>{jeu.n}</h3>
@@ -258,10 +258,13 @@ export function Swipe() {
                 </div>
                 <AffichePrix jeu={jeu} compact />
                 {jeu.d ? <p className="desc">{jeu.d}</p> : (() => {
-                  // Découverte : pas de texte inventé, seulement les faits RAWG
+                  // Découverte : pas de texte inventé, la description et les faits RAWG
                   const r = infoRawg(jeu);
                   const faits = [r?.genres?.join(', '), r?.duree ? `≈ ${r.duree} h de jeu` : null, r?.age].filter(Boolean);
-                  return faits.length ? <p className="desc petit">{faits.join(' · ')} <small>(RAWG)</small></p> : null;
+                  return <>
+                    {r?.desc && <p className="desc"><small>RAWG, en anglais : </small><span lang="en">{r.desc}</span></p>}
+                    {faits.length > 0 && <p className="desc petit">{faits.join(' · ')} <small>(RAWG)</small></p>}
+                  </>;
                 })()}
                 {stat && <div className="petit" style={{ color: 'var(--accent2)' }}>{stat}</div>}
                 <Pastilles jeu={jeu} />

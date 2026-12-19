@@ -414,3 +414,12 @@ test('ma liste : tri visible, catégories comptées, titres par catégorie', asy
   await page.getByRole('group', { name: 'Filtres rapides' }).getByRole('button', { name: 'Note 90+' }).click();
   await expect(page.getByRole('button', { name: 'Tout effacer' })).toBeVisible();
 });
+
+test('bouton Gameplay : vidéos YouTube du jeu dans le navigateur', async ({ page }) => {
+  await nav(page, 'Swipe');
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const lien = page.getByTestId('carte-swipe').getByRole('link', { name: /Voir le gameplay de/ });
+  await expect(lien).toHaveAttribute('href', /youtube\.com\/results\?search_query=.*gameplay/);
+  await expect(lien).toHaveAttribute('target', '_blank');
+});

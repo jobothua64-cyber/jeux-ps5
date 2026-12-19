@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v6.3 — 19/12/2026 soir
+- Bouton « ▶ Gameplay » sur chaque jeu (swipe, fiche, Ma liste) : vidéos de gameplay sur YouTube.
+- Découvertes : description RAWG (en anglais, résumée) dans le swipe et la fiche.
+
 ## v6.2 — 19/12/2026 après-midi
 - Vieux jeux d'avant 2010, puzzle, animés et jeux japonais : les meilleurs reviennent (presse ≥ 88, sinon joueurs ≥ 4,4/5).
   Exemples : Persona 5, Dragon Quest XI, NieR Automata, Tetris Effect, Cocoon, GTA Vice City, Uncharted 2.

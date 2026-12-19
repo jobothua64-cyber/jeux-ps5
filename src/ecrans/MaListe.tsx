@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useEtat } from '../etat';
-import { AffichePrix, BoutonsStatut, ChampPrix, CreditRawg, EtatVide, Fiche, Jaquette, LigneInfos, Metacritic, NiveauPastille, Pastilles, nomStatut, useChangerStatut } from '../composants';
+import { AffichePrix, BoutonsStatut, ChampPrix, CreditRawg, EtatVide, Fiche, Jaquette, LigneInfos, Metacritic, NiveauPastille, Pastilles, lienGameplay, nomStatut, useChangerStatut } from '../composants';
 import { compareNom, compteurs, dansOnglet, estDecouverte, filtreOk, gid, MODES, noteSur100, ONGLETS, prixNombre, statutDe, STATUTS, type Onglet } from '../logique';
 import type { Jeu, Statut } from '../types';
 import { AjoutJeu } from './AjoutJeu';
@@ -176,6 +176,7 @@ export function MaListe() {
                   <div className="ligne"><NiveauPastille jeu={j} /><Metacritic jeu={j} /></div>
                   <AffichePrix jeu={j} compact />
                   <BoutonsStatut jeu={j} compact />
+                  <a className="btn mini gris" style={{ alignSelf: 'flex-start' }} href={lienGameplay(j)} target="_blank" rel="noopener noreferrer" aria-label={`Voir le gameplay de ${j.n}`}>▶ Gameplay</a>
                   <div className="ligne entre"><ChampPrix jeu={j} />{remettre(j)}</div>
                 </div>
               </article>

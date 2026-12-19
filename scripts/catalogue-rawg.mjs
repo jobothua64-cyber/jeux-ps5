@@ -22,6 +22,19 @@ const MAX_PAGES = Number(process.env.CATALOGUE_MAX_PAGES || 110); // 40 jeux par
 const PAUSE_MS = Number(process.env.RAWG_PAUSE_MS ?? 250);
 const RAFRAICHIR_JOURS = 7;
 export const VOTES_MIN = 20;
+/** Descriptions lues sur RAWG par publication (une fiche = 1 requête ; gardées en cache ensuite) */
+const DESC_MAX = Number(process.env.CATALOGUE_DESC_MAX || 600);
+
+/** Résumé d'une description RAWG : le texte anglais seulement (RAWG ajoute parfois une version espagnole), 2 à 3 phrases, 320 caractères au plus. */
+export function resume(texte) {
+  let t = String(texte ?? '').split(/\n\s*(Español|Espanol|Spanish|Français|Deutsch)\b/i)[0].replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const phrases = t.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [t];
+  let r = '';
+  for (const p of phrases) { if ((r + p).length > 320) break; r += p; }
+  if (!r) r = t.slice(0, 317).replace(/\s+\S*$/, '') + '…';
+  return r.trim();
+}
 
 const lire = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
 const masquer = (t) => (CLE ? String(t).split(CLE).join('***') : String(t));
@@ -218,6 +231,24 @@ async function principal() {
     if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; }
     return true;
   });
+  // Descriptions (anglais, RAWG) des Découvertes gardées : lues une fois, puis gardées dans le cache
+  cache.descriptions ??= {};
+  if (CLE) {
+    const manquent = jeux.filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
+    let lues = 0;
+    for (const j of manquent) {
+      try {
+        const r = await appel(`/games/${j.rawg.slug}`, {});
+        cache.descriptions[j.rawg.slug] = resume(r?.description_raw);
+        lues++;
+      } catch (e) {
+        log(`Descriptions arrêtées (${masquer(e.message)}) : la suite à la prochaine publication.`);
+        break;
+      }
+    }
+    log(`Descriptions : ${lues} lues sur RAWG, ${jeux.filter((j) => cache.descriptions[j.rawg?.slug]).length} en tout.`);
+  }
+  for (const j of jeux) { const d = cache.descriptions[j.rawg?.slug]; if (d) j.rawg.desc = d; }
   log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
   writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, aVenir: cache.aVenir ?? [] }) + '\n');
