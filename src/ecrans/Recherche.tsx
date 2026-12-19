@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useEtat } from '../etat';
 import { Fiche, Jaquette, NiveauPastille, nomStatut } from '../composants';
-import { cleFranchise, statutDe } from '../logique';
+import { cleFranchise, gid, nomCorrespond, statutDe } from '../logique';
 import { correspond, lireRequete } from '../analyse';
 import { THEMES, useReglages } from '../reglages';
 import { exporterSauvegarde } from '../composants';
@@ -12,7 +12,8 @@ const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 /** Recherche globale : par nom, genre, série, année ou statut. Touche « / » sur PC. */
 export function Recherche({ fermer }: { fermer: () => void }) {
-  const { ctx, infoRawg, choix, notifier } = useEtat();
+  const { ctx, infoRawg, choix, notifier, enleves, indexJeux, chargerIndex } = useEtat();
+  useEffect(() => { chargerIndex(); }, [chargerIndex]);
   const { maj } = useReglages();
   const [q, setQ] = useState('');
   const aller = (e: string) => { location.hash = e; fermer(); };
@@ -72,6 +73,18 @@ export function Recherche({ fermer }: { fermer: () => void }) {
       .slice(0, 50) as { j: Jeu; st: string; score: number }[];
   }, [q, ctx, resPhrase.length]);
   const res = resPhrase.length ? resPhrase : resNom;
+  // Hors de ta liste : jeux enlevés par le tri + tous les autres jeux PS4/PS5 vus sur RAWG
+  const autres = useMemo(() => {
+    if (norm(q).trim().length < 2 || resPhrase.length) return [];
+    const dans = new Set(ctx.donnees.jeux.map((j) => gid(j.n)));
+    const vus = new Set<string>();
+    const premier = norm(q).trim().split(/\s+/)[0];
+    return [...enleves.map((e) => ({ j: e.jeu, raison: e.raison as string | null })), ...(indexJeux ?? []).map((j) => ({ j, raison: null }))]
+      .filter(({ j }) => { const id = gid(j.n); if (dans.has(id) || vus.has(id) || !nomCorrespond(j.n, q)) return false; vus.add(id); return true; })
+      .map((x) => ({ ...x, score: (norm(x.j.n).startsWith(premier) ? 3 : 0) + x.j.t + (x.j.rawg?.metacritic ?? 0) / 100 }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 30);
+  }, [q, resPhrase.length, ctx.donnees.jeux, enleves, indexJeux]);
 
   return createPortal(
     <>
@@ -93,7 +106,7 @@ export function Recherche({ fermer }: { fermer: () => void }) {
             {actions.map((a) => <button key={a.label} className="ligne resultat" onClick={a.faire} data-testid="action-recherche"><b>{a.label}</b></button>)}
           </div>
         )}
-        <div className="petit" style={{ margin: '6px 2px' }}>{q ? `${res.length}${res.length >= 50 ? '+' : ''} résultat(s)` : `${ctx.donnees.jeux.length} jeux · essaie « jeux courts pas commencés » ou « labo »`}</div>
+        <div className="petit" style={{ margin: '6px 2px' }}>{q ? `${res.length}${res.length >= 50 ? '+' : ''} dans ta liste${autres.length ? ` · ${autres.length}${autres.length >= 30 ? '+' : ''} hors de ta liste` : ''}` : `${ctx.donnees.jeux.length} jeux dans ta liste${indexJeux?.length ? ` + ${indexJeux.length} autres jeux PS4/PS5` : ''} · essaie « jeux courts pas commencés » ou « labo »`}</div>
         <div className="pile" style={{ gap: 2 }}>
           {res.map(({ j, st }) => (
             <button key={j.n} className="ligne resultat" onClick={() => setFiche(j)} data-testid="resultat-recherche">
@@ -106,6 +119,24 @@ export function Recherche({ fermer }: { fermer: () => void }) {
             </button>
           ))}
         </div>
+        {autres.length > 0 && (
+          <>
+            <h3 className="petit" style={{ margin: '12px 2px 4px', textTransform: 'uppercase', letterSpacing: '.06em' }}>Hors de ta liste · tous les jeux PS4/PS5 (RAWG)</h3>
+            <div className="pile" style={{ gap: 2 }} data-testid="autres-jeux">
+              {autres.map(({ j, raison }) => (
+                <button key={j.n} className="ligne resultat" onClick={() => setFiche(j)} data-testid="resultat-hors-liste">
+                  <Jaquette jeu={j} className="vignette-mini" titre={false} />
+                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    <b>{j.n}</b>
+                    <span className="petit" style={{ display: 'block' }}>{[j.y || null, j.p, raison ? `enlevé par le tri : ${raison}` : 'pas dans ta liste'].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <NiveauPastille jeu={j} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {q.trim().length >= 2 && indexJeux === null && !resPhrase.length && <p className="petit">Chargement de tous les jeux PS4/PS5…</p>}
       </div>
     </div>
     {fiche && <Fiche jeu={fiche} fermer={() => setFiche(null)} />}

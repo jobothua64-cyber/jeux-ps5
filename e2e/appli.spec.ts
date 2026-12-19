@@ -13,6 +13,8 @@ test.afterEach(() => {
 });
 
 const nav = (page: Page, nom: string) => page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: new RegExp(`^${nom}\\b`) }).click();
+/** Collection en affichage « Lignes » (l'affichage de départ est en rangées par genre) */
+const collectionLignes = async (page: Page) => { await nav(page, 'Collection'); await page.getByRole('button', { name: 'Lignes', exact: true }).click(); };
 
 test('navigation entre les 5 onglets', async ({ page }) => {
   await nav(page, 'Swipe');
@@ -56,7 +58,7 @@ test('5 swipes puis « Annuler »', async ({ page }) => {
 });
 
 test('« Remettre en jeu »', async ({ page }) => {
-  await nav(page, 'Collection');
+  await collectionLignes(page);
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
   await expect(onglet).toContainText('71');
@@ -68,7 +70,7 @@ test('« Remettre en jeu »', async ({ page }) => {
 });
 
 test('annuler un changement de statut depuis la notification', async ({ page }) => {
-  await nav(page, 'Collection');
+  await collectionLignes(page);
   const onglet = page.getByRole('tab', { name: /Je veux/ });
   await expect(onglet).toContainText('56');
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Je prends pas' }).click();
@@ -104,7 +106,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   const chemin = await dl.path();
 
   // On change un choix, puis on restaure.
-  await nav(page, 'Collection');
+  await collectionLignes(page);
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
   await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('70');
@@ -191,7 +193,7 @@ test('recherche globale (bouton loupe et touche /)', async ({ page }) => {
 });
 
 test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
-  await nav(page, 'Collection');
+  await collectionLignes(page);
   await page.getByRole('button', { name: 'Lot' }).click();
   const cartes = page.getByTestId('carte-jeu');
   await cartes.nth(0).getByRole('button', { name: /^Choisir / }).click();
@@ -405,7 +407,7 @@ test('quel jeu jouer : humeur et jeux installés', async ({ page }) => {
 });
 
 test('ma liste : tri visible, catégories comptées, titres par catégorie', async ({ page }) => {
-  await nav(page, 'Collection');
+  await collectionLignes(page);
   await expect(page.getByRole('heading', { name: 'Ma liste' })).toBeVisible();
   const cats = page.getByRole('group', { name: 'Catégories' });
   await expect(cats.getByRole('button', { name: /^Toutes \d+/ })).toBeVisible();
@@ -422,4 +424,36 @@ test('bouton Gameplay : vidéos YouTube du jeu dans le navigateur', async ({ pag
   const lien = page.getByTestId('carte-swipe').getByRole('link', { name: /Voir le gameplay de/ });
   await expect(lien).toHaveAttribute('href', /youtube\.com\/results\?search_query=.*gameplay/);
   await expect(lien).toHaveAttribute('target', '_blank');
+});
+
+test('Collection : rangées par genre, « Parce que tu aimes », Similaires', async ({ page }) => {
+  await nav(page, 'Collection');
+  await expect(page.getByTestId('rangee').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Action \d+/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Parce que tu aimes/ }).first()).toBeVisible();
+  // « Tout voir » : la liste filtrée sur ce genre, puis retour aux rangées
+  await page.getByTestId('rangee').filter({ has: page.getByRole('heading', { name: /^Action \d+/ }) }).getByRole('button', { name: 'Tout voir' }).click();
+  await expect(page.getByRole('button', { name: 'Action ✕' })).toBeVisible();
+  await page.getByRole('button', { name: 'Action ✕' }).click();
+  await expect(page.getByTestId('rangee').first()).toBeVisible();
+  // Bouton Similaires sur chaque jeu (vue Lignes)
+  await page.getByRole('button', { name: 'Lignes', exact: true }).click();
+  await page.getByTestId('carte-jeu').first().getByRole('button', { name: /^Jeux similaires à / }).click();
+  await expect(page.getByRole('dialog', { name: /^Jeux similaires à / })).toBeVisible();
+});
+
+test('recherche : jeux hors de ta liste (index RAWG), ajout à la liste', async ({ page }) => {
+  await page.route(/index-jeux\.json/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ genere: null, prefixeImage: 'https://media.rawg.io/media/', jeux: [{ n: 'Zorblax Quest Test', y: 2022, p: 'PS5', g: 'rpg', m: 's', t: 1, s: 'zorblax', c: 77, e: ['RPG'] }] }) }));
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByLabel('Rechercher partout').fill('zorblax');
+  const res = page.getByTestId('resultat-hors-liste');
+  await expect(res).toHaveCount(1);
+  await res.click();
+  await expect(page.getByTestId('hors-liste')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter · Je veux' }).click();
+  await expect(page.getByTestId('hors-liste')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fermer la fiche' }).click();
+  await page.getByLabel('Rechercher partout').fill('zorblax quest');
+  await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
+  await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(0);
 });

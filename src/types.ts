@@ -159,3 +159,7 @@ export interface Catalogue {
   jeux: Jeu[];
   aVenir: { n: string; date: string | null; slug: string; image: string | null; suivis: number }[];
 }
+
+/** Entrée compacte de public/index-jeux.json (voir scripts/catalogue-rawg.mjs, entreeIndex) */
+export interface EntreeIndex { n: string; y: number; p: Jeu['p']; g: string; m: string; t: number; s?: string; i?: string; c?: number; r?: number; e?: string[]; h?: number }
+export interface IndexJeux { genere: string | null; prefixeImage: string; jeux: EntreeIndex[] }

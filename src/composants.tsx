@@ -201,9 +201,17 @@ export function Segment<T extends string | number>({ valeur, options, changer, l
 }
 
 export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void }) {
-  const { infoRawg, profil, ctx, modifierChoix } = useEtat();
+  const { infoRawg, profil, ctx, modifierChoix, enleves, repecher, ajouterJeu, definirStatut, notifier } = useEtat();
   // Version à jour du jeu (après une correction de genre ou de niveau)
-  const jeu = ctx.donnees.jeux.find((x) => x.n === jeuOuvert.n) ?? jeuOuvert;
+  const jeuListe = ctx.donnees.jeux.find((x) => x.n === jeuOuvert.n);
+  const jeu = jeuListe ?? jeuOuvert;
+  // Jeu trouvé par la recherche hors de ta liste : on l'y ajoute (repêché s'il avait été enlevé par le tri)
+  const ajouterALaListe = (statut: Statut | '') => {
+    if (enleves.some((e) => e.jeu.n === jeu.n)) repecher(jeu.n, true);
+    else ajouterJeu({ ...jeu, src: 'perso' });
+    if (statut) setTimeout(() => definirStatut(jeu, statut), 0);
+    notifier('Ajouté à ta liste', statut ? `${jeu.n} · ${nomStatut(statut)}` : jeu.n);
+  };
   const r = infoRawg(jeu);
   const c = ctx.choix[gid(jeu.n)] ?? {};
   const st = statutDe(ctx, jeu);
@@ -252,7 +260,17 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           {amazon?.w && <p className="petit" style={{ margin: 0 }}>Note de ton ancien panier Amazon : {amazon.w}</p>}
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
 
-          <BoutonsStatut jeu={jeu} tous />
+          {jeuListe ? <BoutonsStatut jeu={jeu} tous /> : (
+            <div className="panneau plat pile" data-testid="hors-liste">
+              <b>Pas dans ta liste</b>
+              <span className="petit">Données RAWG seulement. Ajoute-le pour le trier comme les autres.</span>
+              <div className="ligne">
+                <button className="btn mini rose" onClick={() => ajouterALaListe('veux')}>Ajouter · Je veux</button>
+                <button className="btn mini gris" onClick={() => ajouterALaListe('aie')}>Ajouter · Je l'ai</button>
+                <button className="btn mini gris" onClick={() => ajouterALaListe('')}>Ajouter seulement</button>
+              </div>
+            </div>
+          )}
           <BlocVerdict jeu={jeu} />
 
           {st === 'veux' && (

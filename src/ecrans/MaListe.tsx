@@ -1,7 +1,7 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useEtat } from '../etat';
 import { AffichePrix, BoutonsStatut, ChampPrix, CreditRawg, EtatVide, Fiche, Jaquette, LigneInfos, Metacritic, NiveauPastille, Pastilles, lienGameplay, nomStatut, useChangerStatut } from '../composants';
-import { compareNom, compteurs, dansOnglet, estDecouverte, filtreOk, gid, MODES, noteSur100, ONGLETS, prixNombre, statutDe, STATUTS, type Onglet } from '../logique';
+import { compareNom, compteurs, dansOnglet, estDecouverte, filtreOk, GENRES_DETAIL, genresDetail, gid, jeuxAimes, MODES, noteSur100, ONGLETS, prixNombre, similaires, statutDe, STATUTS, type Onglet } from '../logique';
 import type { Jeu, Statut } from '../types';
 import { AjoutJeu } from './AjoutJeu';
 import { Ico } from '../icones';
@@ -20,17 +20,20 @@ const TRIS = [
 const NOTES_MIN = [80, 90] as const;
 const PRIX_MAX = [10, 20, 30] as const;
 type Tri = (typeof TRIS)[number]['id'];
-type Vue = 'grille' | 'lignes' | 'grandes';
+type Vue = 'rangees' | 'grille' | 'lignes' | 'grandes';
 
 const CLE_REGLAGES = 'ta-liste-ps5:reglages-liste';
-interface Reglages { onglet: Onglet; genre: string; mode: string; sansPlus: boolean; depuis2020: boolean; tri: Tri; vue: Vue; origine: '' | 'miens' | 'decouvertes'; tag: string; noteMin: number; prixMax: number }
-const DEFAUT: Reglages = { onglet: 'veux', genre: '', mode: '', sansPlus: false, depuis2020: false, tri: 'meilleurs', vue: 'lignes', origine: '', tag: '', noteMin: 0, prixMax: 0 };
+interface Reglages { onglet: Onglet; genre: string; gd: string; mode: string; sansPlus: boolean; depuis2020: boolean; tri: Tri; vue: Vue; origine: '' | 'miens' | 'decouvertes'; tag: string; noteMin: number; prixMax: number }
+const DEFAUT: Reglages = { onglet: 'veux', genre: '', gd: '', mode: '', sansPlus: false, depuis2020: false, tri: 'meilleurs', vue: 'rangees', origine: '', tag: '', noteMin: 0, prixMax: 0 };
 
 function lireReglages(): Reglages {
   try {
     const r = { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}') } as Reglages;
     if (!ONGLETS.some((o) => o.id === r.onglet)) r.onglet = 'veux';
-    if (!['grille', 'lignes', 'grandes'].includes(r.vue)) r.vue = 'lignes';
+    if (!['rangees', 'grille', 'lignes', 'grandes'].includes(r.vue)) r.vue = 'rangees';
+    // 19/12/2026 : les rangées par genre deviennent l'affichage de départ (une seule fois)
+    if (!localStorage.getItem(CLE_REGLAGES + ':rangees')) { localStorage.setItem(CLE_REGLAGES + ':rangees', '1'); r.vue = 'rangees'; }
+    if (!GENRES_DETAIL.some((g) => g.id === r.gd)) r.gd = '';
     if (!TRIS.some((t) => t.id === r.tri)) r.tri = 'meilleurs';
     return r;
   } catch { return DEFAUT; }
@@ -97,7 +100,7 @@ export function MaListe() {
   }, [avantGenre]);
 
   const liste = useMemo(() => {
-    const l = avantGenre.filter((j) => enRecherche || !r.genre || j.g === r.genre);
+    const l = avantGenre.filter((j) => enRecherche || ((!r.genre || j.g === r.genre) && (!r.gd || genresDetail(j, infoRawg(j)?.genres ?? []).includes(r.gd))));
     const px = (j: Jeu) => prixNombre(ctx, j);
     const duree = (j: Jeu) => infoRawg(j)?.duree ?? null;
     const ordreGenre = Object.keys(ctx.donnees.genres);
@@ -125,7 +128,45 @@ export function MaListe() {
       az: (x, y) => compareNom(x.n, y.n),
     };
     return l.sort(f[r.tri]);
-  }, [avantGenre, ctx, r.genre, r.tri, enRecherche, choix, infoRawg]);
+  }, [avantGenre, ctx, r.genre, r.gd, r.tri, enRecherche, choix, infoRawg]);
+
+  // Rangées : un genre détaillé par rangée (un jeu peut être dans plusieurs), plus « Parce que tu aimes… »
+  const enRangees = r.vue === 'rangees' && !enRecherche && !r.gd;
+  const rangees = useMemo(() => {
+    if (!enRangees) return [];
+    const par = new Map<string, Jeu[]>();
+    for (const j of liste) for (const g of genresDetail(j, infoRawg(j)?.genres ?? [])) par.set(g, [...(par.get(g) ?? []), j]);
+    return GENRES_DETAIL.filter((g) => par.get(g.id)?.length).map((g) => ({ ...g, jeux: par.get(g.id)! }));
+  }, [enRangees, liste, infoRawg]);
+  const aimes = useMemo(() => {
+    if (!enRangees || r.onglet === 'non') return [];
+    return jeuxAimes(ctx, 3)
+      .map((j) => ({ j, l: similaires(ctx, j, (x) => infoRawg(x)?.genres ?? [], 14) }))
+      .filter((x) => x.l.length >= 3);
+  }, [enRangees, r.onglet, ctx, infoRawg]);
+  const [simDe, setSimDe] = useState<Jeu | null>(null);
+  const listeSim = useMemo(() => (simDe ? similaires(ctx, simDe, (x) => infoRawg(x)?.genres ?? [], 14) : []), [simDe, ctx, infoRawg]);
+
+  const tuileRangee = (j: Jeu) => {
+    const st = statutDe(ctx, j);
+    return (
+      <article key={j.n} className={`panneau tuile${sel(j)}`} data-testid="tuile-rangee" onClick={() => ouvrir(j)} role="button" tabIndex={0} aria-label={j.n} onKeyDown={(e) => e.key === 'Enter' && ouvrir(j)}>
+        <Jaquette jeu={j} titre={false} enfants={<>
+          {st && <span className="coin pastille" style={{ background: 'rgba(0,0,0,.6)', color: '#fff', borderColor: 'transparent' }}><Ico n={STATUTS[st as Exclude<Statut, ''>].icone} taille={14} /></span>}
+          <div className="bas"><b>{j.n}</b><span className="petit" style={{ color: '#ddd' }}>{j.y || ''}</span></div>
+        </>} />
+      </article>
+    );
+  };
+  const rangee = (cle: string, titre: ReactNode, jeux: Jeu[], toutVoir?: () => void) => (
+    <section key={cle} aria-label={typeof titre === 'string' ? titre : undefined} data-testid="rangee">
+      <div className="rangee-titre">
+        <h2>{titre} <span className="chiffre">{jeux.length}</span></h2>
+        {toutVoir && jeux.length > 12 && <button className="btn mini gris" onClick={toutVoir}>Tout voir</button>}
+      </div>
+      <div className="rangee">{jeux.slice(0, 24).map(tuileRangee)}</div>
+    </section>
+  );
 
   useEffect(() => { setLimite(PAS); }, [r, rech]);
 
@@ -176,7 +217,10 @@ export function MaListe() {
                   <div className="ligne"><NiveauPastille jeu={j} /><Metacritic jeu={j} /></div>
                   <AffichePrix jeu={j} compact />
                   <BoutonsStatut jeu={j} compact />
-                  <a className="btn mini gris" style={{ alignSelf: 'flex-start' }} href={lienGameplay(j)} target="_blank" rel="noopener noreferrer" aria-label={`Voir le gameplay de ${j.n}`}>▶ Gameplay</a>
+                  <div className="ligne" style={{ gap: 6 }}>
+                    <a className="btn mini gris" href={lienGameplay(j)} target="_blank" rel="noopener noreferrer" aria-label={`Voir le gameplay de ${j.n}`}>▶ Gameplay</a>
+                    <button className="btn mini gris" onClick={() => setSimDe(j)} aria-label={`Jeux similaires à ${j.n}`}>≈ Similaires</button>
+                  </div>
                   <div className="ligne entre"><ChampPrix jeu={j} />{remettre(j)}</div>
                 </div>
               </article>
@@ -194,6 +238,7 @@ export function MaListe() {
                 <AffichePrix jeu={j} />
                 {j.d && <p className="petit" style={{ margin: 0 }}>{j.d}</p>}
                 <BoutonsStatut jeu={j} />
+                <div className="ligne"><a className="btn mini gris" href={lienGameplay(j)} target="_blank" rel="noopener noreferrer" aria-label={`Voir le gameplay de ${j.n}`}>▶ Gameplay</a><button className="btn mini gris" onClick={() => setSimDe(j)} aria-label={`Jeux similaires à ${j.n}`}>≈ Similaires</button></div>
                 <div className="ligne entre"><ChampPrix jeu={j} />{remettre(j)}</div>
               </div>
             </article>
@@ -206,8 +251,8 @@ export function MaListe() {
         <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
           <h1 className="titre-neon" style={{ fontSize: '1.45rem' }}>Ma liste</h1>
           <div className="segment" role="group" aria-label="Affichage" style={{ flex: 'none' }}>
-            {([['grille', 'collection', 'Grille'], ['lignes', 'liste', 'Lignes'], ['grandes', 'cartes', 'Grandes cartes']] as const).map(([v, i, l]) => (
-              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v })} style={{ padding: '0 12px' }}><Ico n={i} taille={18} /></button>
+            {([['rangees', 'rangees', 'Rangées par genre'], ['grille', 'collection', 'Grille'], ['lignes', 'liste', 'Lignes'], ['grandes', 'cartes', 'Grandes cartes']] as const).map(([v, i, l]) => (
+              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v, gd: '' })} style={{ padding: '0 10px' }}><Ico n={i} taille={18} /></button>
             ))}
           </div>
         </div>
@@ -268,7 +313,8 @@ export function MaListe() {
           <button key={n} className={`btn mini ${r.prixMax === n ? 'actif-cyan' : 'gris'}`} aria-pressed={r.prixMax === n} onClick={() => maj({ prixMax: r.prixMax === n ? 0 : n })}>≤ {n} €</button>
         ))}
         <button className={`btn mini ${r.sansPlus ? 'actif-cyan' : 'gris'}`} aria-pressed={r.sansPlus} onClick={() => maj({ sansPlus: !r.sansPlus })}>Sans PS Plus</button>
-        {nbVisibles > 0 && <button className="btn mini gris" onClick={() => maj({ genre: '', mode: '', sansPlus: false, depuis2020: false, origine: '', tag: '', noteMin: 0, prixMax: 0 })}>Tout effacer</button>}
+        {r.gd && <button className="btn mini actif-cyan" aria-pressed onClick={() => maj({ gd: '', vue: 'rangees' })}>{GENRES_DETAIL.find((g) => g.id === r.gd)?.label} ✕</button>}
+        {nbVisibles > 0 && <button className="btn mini gris" onClick={() => maj({ gd: '', genre: '', mode: '', sansPlus: false, depuis2020: false, origine: '', tag: '', noteMin: 0, prixMax: 0 })}>Tout effacer</button>}
       </div>
       <div className="puces" role="group" aria-label="Trier par">
         <span className="petit" style={{ alignSelf: 'center', flex: 'none' }}>Trier :</span>
@@ -284,7 +330,13 @@ export function MaListe() {
       {ajout && <AjoutJeu fermer={() => setAjout(false)} />}
       {liste.length === 0 && <EtatVide icone="vide" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
 
-      <div className={`liste-jeux ${r.vue}`}>
+      {enRangees && (
+        <div className="rangees">
+          {aimes.map(({ j, l }) => rangee(`aime-${j.n}`, <>Parce que tu aimes <i>{j.n}</i></>, l))}
+          {rangees.map((g) => rangee(g.id, g.label, g.jeux, () => { maj({ gd: g.id, vue: 'lignes' }); window.scrollTo(0, 0); }))}
+        </div>
+      )}
+      {!enRangees && <div className={`liste-jeux ${r.vue === 'rangees' ? 'grille' : r.vue}`}>
         {liste.slice(0, limite).map((j, i, l) => {
           const st = statutDe(ctx, j);
           const titre = r.tri === 'categorie' && !enRecherche && (i === 0 || l[i - 1].g !== j.g)
@@ -292,8 +344,8 @@ export function MaListe() {
             : null;
           return [titre, carte(j, st)];
         })}
-      </div>
-      {liste.length > limite && (
+      </div>}
+      {!enRangees && liste.length > limite && (
         <div ref={sentinelle}>
           <button className="btn plein" onClick={() => setLimite((n) => n + PAS)}>Voir plus ({liste.length - limite})</button>
         </div>
@@ -316,6 +368,28 @@ export function MaListe() {
       )}
       <CreditRawg />
       {hautVisible && <button className="btn icone rose haut-de-page" aria-label="Revenir en haut" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>}
+      {simDe && (
+        <div className="voile-modal" role="dialog" aria-modal="true" aria-label={`Jeux similaires à ${simDe.n}`} onClick={() => setSimDe(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="poignee" aria-hidden />
+            <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
+              <b>Comme {simDe.n}</b>
+              <button className="btn icone gris" onClick={() => setSimDe(null)} aria-label="Fermer"><Ico n="croix" /></button>
+            </div>
+            <p className="petit" style={{ margin: '4px 0 8px' }}>Même catégorie, genres RAWG proches, pas encore triés.</p>
+            {listeSim.length === 0 && <EtatVide icone="vide" texte="Aucun jeu proche à trier." />}
+            <div className="pile" style={{ gap: 2 }} data-testid="liste-similaires">
+              {listeSim.map((x) => (
+                <button key={x.n} className="ligne resultat" onClick={() => setFiche(x)}>
+                  <Jaquette jeu={x} className="vignette-mini" titre={false} />
+                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}><b>{x.n}</b><span className="petit" style={{ display: 'block' }}>{[x.y || null, ctx.donnees.genres[x.g]].filter(Boolean).join(' · ')}</span></span>
+                  <NiveauPastille jeu={x} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {fiche && <Fiche jeu={fiche} fermer={() => setFiche(null)} />}
     </div>
   );
