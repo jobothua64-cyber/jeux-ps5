@@ -59,11 +59,11 @@ test('« Remettre en jeu »', async ({ page }) => {
   await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
-  await expect(onglet).toContainText('100');
+  await expect(onglet).toContainText('99');
   const carte = page.getByTestId('carte-jeu').first();
   const nom = await carte.getByRole('heading').textContent();
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(onglet).toContainText('99');
+  await expect(onglet).toContainText('98');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
 });
 
@@ -107,7 +107,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('99');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('98');
 
   await nav(page, 'Moi');
   await page.getByText('Restaurer', { exact: true }).click();
@@ -119,7 +119,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
 
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('100');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('99');
 });
 
 test('changer de style et garder le choix', async ({ page }) => {
