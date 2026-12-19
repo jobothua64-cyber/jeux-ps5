@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { appliquerDesc, entreeIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, corrigerGenre, entreeIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -91,5 +91,15 @@ describe('index de recherche', () => {
   it('entrée compacte : préfixe d’image retiré, champs vides omis', () => {
     const e = entreeIndex({ n: 'A', y: 2020, p: 'PS5', g: 'tir', m: 's', t: 1, rawg: { slug: 'a', image: 'https://media.rawg.io/media/games/x.jpg', metacritic: null, note: 4.1, genres: ['Shooter'], duree: 0 } });
     expect(e).toEqual({ n: 'A', y: 2020, p: 'PS5', g: 'tir', m: 's', t: 1, s: 'a', i: 'games/x.jpg', r: 4.1, e: ['Shooter'] });
+  });
+});
+
+describe('genres corrigés', () => {
+  it('le genre RAWG passe devant les étiquettes « horror » / « survival »', () => {
+    expect(corrigerGenre('horreur', ['Simulation', 'Sports'])).toBe('course'); // NBA 2K21
+    expect(corrigerGenre('horreur', ['Shooter'])).toBe('tir'); // Call of Duty: WWII
+    expect(corrigerGenre('postapo', ['Shooter', 'Action'])).toBe('tir'); // Black Ops 4
+    expect(corrigerGenre('horreur', ['Action', 'Adventure'])).toBe('horreur');
+    expect(corrigerGenre('sf', ['Shooter'])).toBe('sf');
   });
 });

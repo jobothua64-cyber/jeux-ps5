@@ -96,6 +96,19 @@ export function genreAuto(r) {
   return 'aventure';
 }
 
+/**
+ * Genre corrigé (19/12/2026 au soir) : l'étiquette « horror » ou « survival » de RAWG classait des jeux de sport
+ * ou de tir en Horreur / Post-apo (NBA 2K21, Call of Duty: WWII, Black Ops 4…). Le genre RAWG passe devant.
+ */
+export function corrigerGenre(g, genresRawg = []) {
+  const gr = new Set(genresRawg);
+  if (['horreur', 'postapo', 'sf', 'coop', 'inde', 'aventure'].includes(g) && ['Sports', 'Racing', 'Fighting'].some((x) => gr.has(x))) return 'course';
+  if (g === 'horreur' && gr.has('Shooter')) return 'tir';
+  // Post-apo gardé pour les aventures (The Last of Us Part II) ; Black Ops 4, Apex… : du tir pur
+  if (g === 'postapo' && gr.has('Shooter') && !gr.has('Adventure') && !gr.has('RPG')) return 'tir';
+  return g;
+}
+
 export function modesAuto(r) {
   const t = slugs(r.tags);
   let m = '';
@@ -129,7 +142,7 @@ export function convertir(r, ids) {
     n: r.name,
     y: annee ?? 0,
     p: plateformeAuto(r, ids),
-    g: genreAuto(r),
+    g: corrigerGenre(genreAuto(r), (r.genres ?? []).map((x) => x.name)),
     m: modesAuto(r),
     t: niveauAuto(r),
     k: drapeauxAuto(r),
@@ -256,6 +269,8 @@ async function principal() {
   const slugsMiens = new Set(Object.values(rawg.jeux ?? {}).map((x) => x.slug));
   const ids = new Set();
   const enleves = {};
+  for (const j of cache.jeux ?? []) j.g = corrigerGenre(j.g, j.rawg?.genres);
+  for (const e of cache.index ?? []) e.g = corrigerGenre(e.g, e.e);
   const jeux = (cache.jeux ?? []).filter((j) => {
     const id = gid(j.n);
     if (!id || miens.has(id) || slugsMiens.has(j.rawg.slug) || ids.has(id)) return false;
