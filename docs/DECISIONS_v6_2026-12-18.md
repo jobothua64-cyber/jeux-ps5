@@ -32,3 +32,4 @@
 | 28 | Yakuza gardé : Yakuza 0 (85 presse, à égalité avec 2 autres, le plus connu) ; F1 gardé : F1 25 (le dernier) | Claude (évident) | Modifiable dans scripts/tri.mjs (GARDES) |
 | 29 | Un jeu enlevé peut être remis à la main (Moi → Diagnostic) | Claude (rien de silencieux) | Aucune perte définitive |
 | 30 | Trop enlevé (600 Découvertes restantes) : on retire les règles ajoutées par Claude sans demande (quasi inconnu, VR, casual console) ; on garde toutes celles de Joakim | Joakim (« t'as pas abusé ») + Claude (erreur reconnue) | Environ +500 à +650 Découvertes, à vérifier en ligne |
+| 31 | Petits jeux casual sur console et jeux quasi inconnus gardés ; avant 2013 et rétro : seuls les meilleurs (même barre que l'horreur) | Joakim (19/12) | Red Dead Redemption, les grands jeux rétro reviennent |
