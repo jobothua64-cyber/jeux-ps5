@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v6.5 — 19/12/2026 soir
+- Descriptions des Découvertes en français (833 jeux traduits, marqués « RAWG, traduit en français »).
+  Textes RAWG sans intérêt (bonus d'édition, précommande) : plus de description.
+
 ## v6.4 — 19/12/2026 soir
 - Tri réglé d'après tes « Non » : horreur, animés, puzzle, rétro, combat tous enlevés ; en plus roguelike, jeux de balade,
   stratégie, tirs gratuits en ligne, extensions vendues à part.

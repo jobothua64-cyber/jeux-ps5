@@ -262,7 +262,7 @@ export function Swipe() {
                   const r = infoRawg(jeu);
                   const faits = [r?.genres?.join(', '), r?.duree ? `≈ ${r.duree} h de jeu` : null, r?.age].filter(Boolean);
                   return <>
-                    {r?.desc && <p className="desc"><small>RAWG, en anglais : </small><span lang="en">{r.desc}</span></p>}
+                    {r?.desc && <p className="desc"><small>{r.descFr ? 'RAWG, traduit en français : ' : 'RAWG, en anglais : '}</small><span lang={r.descFr ? undefined : 'en'}>{r.desc}</span></p>}
                     {faits.length > 0 && <p className="desc petit">{faits.join(' · ')} <small>(RAWG)</small></p>}
                   </>;
                 })()}

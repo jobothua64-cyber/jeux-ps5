@@ -14,7 +14,8 @@ export type Statut =
 
 export interface InfoRawg {
   nom?: string;
-  desc?: string; // description RAWG (anglais, résumée) pour les Découvertes
+  desc?: string; // description RAWG résumée pour les Découvertes (traduite en français si descFr)
+  descFr?: boolean; // desc traduite en français (data/descriptions-fr.json)
   slug: string;
   image: string | null;
   /** Teinte dominante de la jaquette (0–359), calculée à la publication */
