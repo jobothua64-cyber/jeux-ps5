@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { convertir, drapeauxAuto, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -47,5 +47,16 @@ describe('catalogue RAWG (jeux ≥ 5/10)', () => {
     expect(j.rawg.captures).toEqual(['https://media.rawg.io/b.jpg']);
     expect(j.rawg.note).toBe(4);
     expect(j.rawg.duree).toBe(12);
+  });
+});
+
+describe('description RAWG résumée', () => {
+  it('garde l’anglais, 320 caractères au plus, phrases entières', () => {
+    expect(resume('A great game. You fight monsters.\n\nEspañol\nUn gran juego.')).toBe('A great game. You fight monsters.');
+    const long = 'This sentence is long. '.repeat(30);
+    expect(resume(long).length).toBeLessThanOrEqual(320);
+    expect(resume(long).endsWith('.')).toBe(true);
+    expect(resume('x'.repeat(400)).length).toBeLessThanOrEqual(320);
+    expect(resume(null)).toBe('');
   });
 });
