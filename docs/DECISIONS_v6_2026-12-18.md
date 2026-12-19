@@ -45,3 +45,4 @@
 | 41 | « Arcade » de RAWG mis partout : ne compte que pour les petits jeux (pas aventure, course, RPG, sport) | Claude (erreur évitée : Little Nightmares III) | — |
 | 42 | Vieux jeux d'avant 2010, puzzle, animés et jeux japonais : seuls les meilleurs restent (presse ≥ 88, sinon joueurs ≥ 4,4/5) ; enfants : déjà « seuls les meilleurs » | Joakim (19/12 après-midi, « j'ai l'impression d'en louper ») — remplace la ligne 38 et une partie de la 36 | Environ +30 jeux (Persona 5, Dragon Quest XI, NieR Automata, Tetris Effect, GTA Vice City, Uncharted 2…) |
 | 43 | Ancienne version et version refaite d'un même jeu (GTA San Andreas et sa Definitive Edition) : la version récente reste | Claude (évident, jouable sur PS4/PS5) | — |
+| 44 | Jeux sortis avant la PS4 (avant 2013) : gardés, avec l'étiquette « Vieux jeu : vérifie le PS Store » (souvent seulement en compilation, version PS2 ou PS Plus Premium, parfois plus vendus) | Joakim (19/12, choix recommandé) | Rien d'enlevé |

@@ -8,6 +8,7 @@ import type { Jeu, MesChoix, Statut } from './types';
 import { creerSauvegarde, nomFichierSauvegarde, noterExport } from './sauvegarde';
 import { BlocPossede, Comparer, CourbePrix, imageFiche, LiensPrix, Similaires } from './fiche-extras';
 import { useEtat, donneesBase } from './etat';
+import { ANNEE_MIN } from '../scripts/tri.mjs';
 import { BlocVerdict, Carnet } from './carnet';
 import { a, compteARebours, dateParis, estDecouverte, euros, gid, libelleModes, libellePlateforme, lignePanier, prixDe, statutDe, STATUTS } from './logique';
 
@@ -83,6 +84,7 @@ export function Pastilles({ jeu }: { jeu: Jeu }) {
       {jeu.s === 'p' && <span className="pastille cyan">Ex-panier Amazon</span>}
       {jeu.s === 'r' && <span className="pastille">Référence</span>}
       {estDecouverte(jeu) && <span className="pastille auto">Découverte</span>}
+      {jeu.y > 0 && jeu.y < ANNEE_MIN && <span className="pastille jaune" data-testid="vieux-jeu" title="Jeu sorti avant la PS4 : sur PS4/PS5, souvent seulement dans une compilation, en version PS2 ou avec PS Plus Premium. Certaines versions ne sont plus vendues : vérifie sur le PS Store.">Vieux jeu : vérifie le PS Store</span>}
       {enSolde && <span className="pastille jaune">Soldes</span>}
       {a(jeu.k, 'F') && <span className="pastille cyan">Gratuit</span>}
       {a(jeu.k, 'n') && <span className="pastille">Sans PS Plus</span>}
@@ -242,6 +244,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           <LigneInfos jeu={jeu} />
           <div className="ligne"><NiveauPastille jeu={jeu} /><Metacritic jeu={jeu} /><Pastilles jeu={jeu} /></div>
           <AffichePrix jeu={jeu} />
+          {jeu.y > 0 && jeu.y < ANNEE_MIN && <p className="petit" style={{ margin: 0 }}>Sorti avant la PS4 ({jeu.y}) : sur PS4/PS5, souvent seulement dans une compilation, en version PS2 ou avec PS Plus Premium. Certaines versions ne sont plus vendues : vérifie sur le PS Store avant d'acheter.</p>}
           {jeu.d && <p style={{ margin: 0 }}>{jeu.d}</p>}
           {amazon?.w && <p className="petit" style={{ margin: 0 }}>Note de ton ancien panier Amazon : {amazon.w}</p>}
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
