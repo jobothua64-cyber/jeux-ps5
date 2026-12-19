@@ -69,6 +69,8 @@ export interface Donnees {
   sorties2027: [string, string, string, string][];
   bibliotheque: string[];
   dejaAMoi: string[];
+  /** Jeux de ta bibliothèque qui arrivent par les Découvertes RAWG (nom RAWG exact) : à toi, jamais proposés */
+  possedesDecouvertes?: string[];
   soldesPSStore: { finLe: string; prix: Record<string, [number, string]> };
   alertesDealabs: Record<string, [number, string]>;
   mesChoix: Record<string, Choix>;
