@@ -7,3 +7,9 @@ export const AVIS_MIN: number;
 export const TAGS_UTILES: string[];
 export interface InfoTri { metacritic?: number | null; note?: number | null; votes?: number | null; genres?: string[]; tags?: string[]; mobile?: boolean; parents?: number }
 export function raisonTri(jeu: { n: string; y?: number; g?: string }, info?: InfoTri | null, opts?: { decouverte?: boolean }): string | null;
+export const ANNEE_VIEUX: number;
+export function noteTri(info?: InfoTri | null): number;
+export function estMeilleur(info?: InfoTri | null): boolean;
+export function cleEdition(nom: string): string;
+export function groupeDe(jeu: { n: string; y?: number }, info?: InfoTri | null): { cle: string; libelle: string } | null;
+export function garderMeilleurs(liste: { jeu: { n: string; y?: number }; info?: InfoTri | null; protege?: boolean; choisi?: boolean; mien?: boolean }[]): Map<string, string>;

@@ -5,7 +5,10 @@ import { Ico } from '../icones';
 
 export function Diagnostic({ fermer }: { fermer: () => void }) {
   const { rawg, ctx, infoRawg, enleves, repeches, repecher, catalogue } = useEtat();
-  const miens = enleves.filter((e) => e.jeu.src !== 'rawg');
+  const choisi = (e: { jeu: { n: string } }) => { const st = ctx.choix[gid(e.jeu.n)]?.statut; return st && st !== 'non' && st !== 'plustard' ? st : ''; };
+  // Ceux que tu avais choisis (Je veux, à toi, en cours…) d'abord
+  const miens = enleves.filter((e) => e.jeu.src !== 'rawg').sort((a, b) => Number(!!choisi(b)) - Number(!!choisi(a)));
+  const nbChoisis = miens.filter(choisi).length;
   const decouv = enleves.filter((e) => e.jeu.src === 'rawg');
   const parRaison = Object.entries([...decouv.map((e) => e.raison), ...Object.entries(catalogue?.enleves ?? {}).flatMap(([r, n]) => Array(n).fill(r))].reduce<Record<string, number>>((a, r) => ((a[r] = (a[r] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
   const sante = santeDonnees(ctx, (j) => !!infoRawg(j)?.image);
@@ -31,10 +34,10 @@ export function Diagnostic({ fermer }: { fermer: () => void }) {
         <div className="pile" data-testid="tri">
           <p className="petit" style={{ margin: 0 }}>Enlevés partout (swipe, listes, panier, compteurs). « Remettre » le fait revenir, tes choix sur ce jeu sont gardés.</p>
           <details className="repli" open>
-            <summary>Dans ta liste de départ : <span className="mono">{miens.length}</span></summary>
+            <summary>Dans ta liste de départ : <span className="mono">{miens.length}</span>{nbChoisis > 0 && <> · dont <b className="mono" style={{ color: 'var(--alerte)' }}>{nbChoisis}</b> que tu avais choisis</>}</summary>
             <ul className="liste-tri">
               {miens.map((e) => (
-                <li key={e.jeu.n}><span><b>{e.jeu.n}</b> <span className="petit">· {e.raison}</span></span><button className="btn mini gris" onClick={() => repecher(e.jeu.n, true)}>Remettre</button></li>
+                <li key={e.jeu.n}><span><b>{e.jeu.n}</b> <span className="petit">· {e.raison}</span>{choisi(e) && <span className="pastille" style={{ marginLeft: 6, color: 'var(--alerte)' }}>tu l’avais choisi</span>}</span><button className="btn mini gris" onClick={() => repecher(e.jeu.n, true)}>Remettre</button></li>
               ))}
             </ul>
           </details>
