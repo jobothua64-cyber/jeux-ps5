@@ -8,25 +8,30 @@ import { Ico } from '../icones';
 
 const TRIS = [
   { id: 'meilleurs', label: 'Les meilleurs' },
-  { id: 'note', label: 'Mieux notés (RAWG)' },
-  { id: 'moins', label: 'Moins cher' },
-  { id: 'plus', label: 'Plus cher' },
-  { id: 'recents', label: 'Plus récents' },
-  { id: 'modifies', label: 'Derniers changés' },
-  { id: 'az', label: 'De A à Z' },
+  { id: 'note', label: 'Note' },
+  { id: 'moins', label: 'Prix ↑' },
+  { id: 'plus', label: 'Prix ↓' },
+  { id: 'categorie', label: 'Catégorie' },
+  { id: 'recents', label: 'Année' },
+  { id: 'duree', label: 'Durée' },
+  { id: 'az', label: 'A → Z' },
+  { id: 'modifies', label: 'Changés' },
 ] as const;
+const NOTES_MIN = [80, 90] as const;
+const PRIX_MAX = [10, 20, 30] as const;
 type Tri = (typeof TRIS)[number]['id'];
 type Vue = 'grille' | 'lignes' | 'grandes';
 
 const CLE_REGLAGES = 'ta-liste-ps5:reglages-liste';
-interface Reglages { onglet: Onglet; genre: string; mode: string; sansPlus: boolean; depuis2020: boolean; tri: Tri; vue: Vue; origine: '' | 'miens' | 'decouvertes'; tag: string }
-const DEFAUT: Reglages = { onglet: 'veux', genre: '', mode: '', sansPlus: false, depuis2020: false, tri: 'meilleurs', vue: 'lignes', origine: '', tag: '' };
+interface Reglages { onglet: Onglet; genre: string; mode: string; sansPlus: boolean; depuis2020: boolean; tri: Tri; vue: Vue; origine: '' | 'miens' | 'decouvertes'; tag: string; noteMin: number; prixMax: number }
+const DEFAUT: Reglages = { onglet: 'veux', genre: '', mode: '', sansPlus: false, depuis2020: false, tri: 'meilleurs', vue: 'lignes', origine: '', tag: '', noteMin: 0, prixMax: 0 };
 
 function lireReglages(): Reglages {
   try {
     const r = { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}') } as Reglages;
     if (!ONGLETS.some((o) => o.id === r.onglet)) r.onglet = 'veux';
     if (!['grille', 'lignes', 'grandes'].includes(r.vue)) r.vue = 'lignes';
+    if (!TRIS.some((t) => t.id === r.tri)) r.tri = 'meilleurs';
     return r;
   } catch { return DEFAUT; }
 }
@@ -35,7 +40,7 @@ const normalise = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const PAS = 36;
 
 export function MaListe() {
-  const { ctx, choix, modifierPlusieurs, notifier } = useEtat();
+  const { ctx, choix, modifierPlusieurs, notifier, infoRawg } = useEtat();
   // Mode « corriger en lot » : toucher un jeu le choisit au lieu d'ouvrir sa fiche
   const [lot, setLot] = useState<Set<string> | null>(null);
   const [ajout, setAjout] = useState(false);
@@ -68,21 +73,34 @@ export function MaListe() {
   const enRecherche = !!rech.trim();
   const tags = useMemo(() => [...new Set(Object.values(choix).flatMap((x) => x.tags ?? []))].sort(), [choix]);
 
-  const liste = useMemo(() => {
+  // Tous les filtres sauf la catégorie : sert aussi à compter les jeux de chaque catégorie
+  const avantGenre = useMemo(() => {
     const q = normalise(rech.trim());
-    const l = ctx.donnees.jeux.filter((j) => {
+    return ctx.donnees.jeux.filter((j) => {
       // « Sans PS Plus » et « Depuis 2020 » restent actifs pendant la recherche
       if (!filtreOk(j, { sansPlus: r.sansPlus, depuis2020: r.depuis2020 })) return false;
       if (q) return normalise(j.n).includes(q); // la recherche fouille tous les jeux, quel que soit l'onglet
       if (!dansOnglet(ctx, j, r.onglet)) return false;
-      if (r.genre && j.g !== r.genre) return false;
+      if (r.noteMin && noteSur100(j) < r.noteMin) return false;
+      if (r.prixMax) { const p = prixNombre(ctx, j); if (p == null || p > r.prixMax) return false; }
       if (r.mode && !j.m.includes(r.mode)) return false;
       if (r.origine === 'miens' && estDecouverte(j)) return false;
       if (r.origine === 'decouvertes' && !estDecouverte(j)) return false;
       if (r.tag && !(choix[gid(j.n)]?.tags ?? []).includes(r.tag)) return false;
       return true;
     });
+  }, [ctx, rech, r.onglet, r.noteMin, r.prixMax, r.mode, r.origine, r.tag, r.sansPlus, r.depuis2020, choix]); // eslint-disable-line react-hooks/exhaustive-deps
+  const parGenre = useMemo(() => {
+    const n: Record<string, number> = {};
+    for (const j of avantGenre) n[j.g] = (n[j.g] ?? 0) + 1;
+    return n;
+  }, [avantGenre]);
+
+  const liste = useMemo(() => {
+    const l = avantGenre.filter((j) => enRecherche || !r.genre || j.g === r.genre);
     const px = (j: Jeu) => prixNombre(ctx, j);
+    const duree = (j: Jeu) => infoRawg(j)?.duree ?? null;
+    const ordreGenre = Object.keys(ctx.donnees.genres);
     const parPrix = (sens: 1 | -1) => (x: Jeu, y: Jeu) => {
       const a1 = px(x), b1 = px(y);
       if (a1 == null && b1 == null) return compareNom(x.n, y.n);
@@ -94,6 +112,12 @@ export function MaListe() {
     const f: Record<Tri, (x: Jeu, y: Jeu) => number> = {
       meilleurs: (x, y) => Number(!!estDecouverte(x)) - Number(!!estDecouverte(y)) || y.t - x.t || noteSur100(y) - noteSur100(x) || y.y - x.y || compareNom(x.n, y.n),
       note: (x, y) => noteSur100(y) - noteSur100(x) || y.t - x.t || compareNom(x.n, y.n),
+      categorie: (x, y) => ordreGenre.indexOf(x.g) - ordreGenre.indexOf(y.g) || y.t - x.t || noteSur100(y) - noteSur100(x) || compareNom(x.n, y.n),
+      duree: (x, y) => {
+        const a1 = duree(x), b1 = duree(y);
+        if (a1 == null || b1 == null) return a1 == null && b1 == null ? compareNom(x.n, y.n) : a1 == null ? 1 : -1;
+        return a1 - b1 || compareNom(x.n, y.n);
+      },
       moins: parPrix(1),
       plus: parPrix(-1),
       recents: (x, y) => y.y - x.y || y.t - x.t || compareNom(x.n, y.n),
@@ -101,7 +125,7 @@ export function MaListe() {
       az: (x, y) => compareNom(x.n, y.n),
     };
     return l.sort(f[r.tri]);
-  }, [ctx, rech, r, choix]);
+  }, [avantGenre, ctx, r.genre, r.tri, enRecherche, choix, infoRawg]);
 
   useEffect(() => { setLimite(PAS); }, [r, rech]);
 
@@ -119,7 +143,8 @@ export function MaListe() {
     return () => window.removeEventListener('scroll', f);
   }, []);
 
-  const filtresActifs = [r.genre, r.mode, r.sansPlus, r.depuis2020, r.origine, r.tag].filter(Boolean).length;
+  const filtresActifs = [r.mode, r.depuis2020, r.origine, r.tag].filter(Boolean).length;
+  const nbVisibles = [r.genre, r.noteMin, r.prixMax, r.sansPlus].filter(Boolean).length + filtresActifs;
   const statutVisible = (j: Jeu) => {
     const st = statutDe(ctx, j);
     return enRecherche && st ? <b style={{ color: 'var(--oui)' }}> · {nomStatut(st)}</b> : null;
@@ -128,78 +153,7 @@ export function MaListe() {
     <button className="btn mini rose" onClick={() => changerStatut(j, '')}>Remettre en jeu</button>
   );
 
-  return (
-    <div className="ecran">
-      <div className="entete-collant">
-        <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
-          <h1 className="titre-neon" style={{ fontSize: '1.45rem' }}>Ma liste</h1>
-          <div className="segment" role="group" aria-label="Affichage" style={{ flex: 'none' }}>
-            {([['grille', 'collection', 'Grille'], ['lignes', 'liste', 'Lignes'], ['grandes', 'cartes', 'Grandes cartes']] as const).map(([v, i, l]) => (
-              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v })} style={{ padding: '0 12px' }}><Ico n={i} taille={18} /></button>
-            ))}
-          </div>
-        </div>
-        <div className="onglets-liste" role="tablist" aria-label="Onglets de ma liste">
-          {ONGLETS.map((o) => (
-            <button key={o.id} role="tab" aria-selected={r.onglet === o.id} className={`btn ${r.onglet === o.id ? 'actif' : 'gris'}`} onClick={() => { maj({ onglet: o.id }); window.scrollTo(0, 0); }}>
-              {o.label} <span className="chiffre">{c[o.id]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="ligne" style={{ flexWrap: 'nowrap' }}>
-          <input className="champ" type="search" placeholder="Chercher dans tous les jeux" aria-label="Chercher un jeu" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-          <button className={`btn mini ${filtresActifs ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltresOuverts((v) => !v)} aria-expanded={filtresOuverts}>Filtres{filtresActifs ? ` ${filtresActifs}` : ''}</button>
-          <button className={`btn mini ${lot ? 'actif' : 'gris'}`} onClick={() => setLot(lot ? null : new Set())} aria-pressed={!!lot} title="Choisir plusieurs jeux">Lot</button>
-          <button className="btn mini gris" onClick={() => setAjout((v) => !v)} aria-label="Ajouter un jeu" title="Ajouter un jeu">＋</button>
-        </div>
-      </div>
-
-      {filtresOuverts && (
-        <div className="panneau pile">
-          <div className="puces" aria-label="Genres">
-            <button className={`btn mini ${!r.genre ? 'actif-cyan' : 'gris'}`} onClick={() => maj({ genre: '' })}>Tous</button>
-            {Object.entries(ctx.donnees.genres).map(([k, v]) => (
-              <button key={k} className={`btn mini ${r.genre === k ? 'actif-cyan' : 'gris'}`} aria-pressed={r.genre === k} onClick={() => maj({ genre: r.genre === k ? '' : k })}>{v}</button>
-            ))}
-          </div>
-          <div className="filtres">
-            <select className="champ" aria-label="Façon de jouer" value={r.mode} onChange={(e) => maj({ mode: e.target.value })}>
-              <option value="">Toutes les façons de jouer</option>
-              {Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-            <button className={`btn mini ${r.sansPlus ? 'actif-cyan' : 'gris'}`} aria-pressed={r.sansPlus} onClick={() => maj({ sansPlus: !r.sansPlus })}>Sans PS Plus</button>
-            <button className={`btn mini ${r.depuis2020 ? 'actif-cyan' : 'gris'}`} aria-pressed={r.depuis2020} onClick={() => maj({ depuis2020: !r.depuis2020 })}>Depuis 2020</button>
-          </div>
-          <div className="filtres">
-            <select className="champ" aria-label="Origine" value={r.origine} onChange={(e) => maj({ origine: e.target.value as Reglages['origine'] })}>
-              <option value="">Tous les jeux</option>
-              <option value="miens">Seulement ma liste</option>
-              <option value="decouvertes">Seulement les découvertes</option>
-            </select>
-            {tags.length > 0 && (
-              <select className="champ" aria-label="Collection" value={r.tag} onChange={(e) => maj({ tag: e.target.value })}>
-                <option value="">Toutes les collections</option>
-                {tags.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            )}
-          </div>
-          {filtresActifs > 0 && <button className="btn mini gris" onClick={() => maj({ genre: '', mode: '', sansPlus: false, depuis2020: false, origine: '', tag: '' })}>Effacer les filtres</button>}
-        </div>
-      )}
-
-      <div className="ligne entre petit">
-        <span>{enRecherche ? 'Recherche dans tous les jeux · ' : ''}<span className="mono">{liste.length}</span> jeu{liste.length > 1 ? 'x' : ''}</span>
-        <select className="champ" style={{ width: 'auto', minHeight: 36, padding: '4px 10px' }} aria-label="Trier" value={r.tri} onChange={(e) => maj({ tri: e.target.value as Tri })}>
-          {TRIS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-        </select>
-      </div>
-
-      {ajout && <AjoutJeu fermer={() => setAjout(false)} />}
-      {liste.length === 0 && <EtatVide icone="vide" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
-
-      <div className={`liste-jeux ${r.vue}`}>
-        {liste.slice(0, limite).map((j) => {
-          const st = statutDe(ctx, j);
+  const carte = (j: Jeu, st: Statut) => {
           if (r.vue === 'grille') {
             return (
               <article key={j.n} className={`panneau tuile${sel(j)}`} data-testid="carte-jeu" onClick={() => ouvrir(j)} role="button" tabIndex={0} aria-label={j.n} aria-pressed={lot ? lot.has(j.n) : undefined} onKeyDown={(e) => e.key === 'Enter' && ouvrir(j)}>
@@ -243,6 +197,99 @@ export function MaListe() {
               </div>
             </article>
           );
+  };
+
+  return (
+    <div className="ecran">
+      <div className="entete-collant">
+        <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
+          <h1 className="titre-neon" style={{ fontSize: '1.45rem' }}>Ma liste</h1>
+          <div className="segment" role="group" aria-label="Affichage" style={{ flex: 'none' }}>
+            {([['grille', 'collection', 'Grille'], ['lignes', 'liste', 'Lignes'], ['grandes', 'cartes', 'Grandes cartes']] as const).map(([v, i, l]) => (
+              <button key={v} aria-pressed={r.vue === v} aria-label={l} title={l} onClick={() => maj({ vue: v })} style={{ padding: '0 12px' }}><Ico n={i} taille={18} /></button>
+            ))}
+          </div>
+        </div>
+        <div className="onglets-liste" role="tablist" aria-label="Onglets de ma liste">
+          {ONGLETS.map((o) => (
+            <button key={o.id} role="tab" aria-selected={r.onglet === o.id} className={`btn ${r.onglet === o.id ? 'actif' : 'gris'}`} onClick={() => { maj({ onglet: o.id }); window.scrollTo(0, 0); }}>
+              {o.label} <span className="chiffre">{c[o.id]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="ligne" style={{ flexWrap: 'nowrap' }}>
+          <input className="champ" type="search" placeholder="Chercher dans tous les jeux" aria-label="Chercher un jeu" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+          <button className={`btn mini ${filtresActifs ? 'actif-cyan' : 'gris'}`} onClick={() => setFiltresOuverts((v) => !v)} aria-expanded={filtresOuverts}>Plus{filtresActifs ? ` ${filtresActifs}` : ''}</button>
+          <button className={`btn mini ${lot ? 'actif' : 'gris'}`} onClick={() => setLot(lot ? null : new Set())} aria-pressed={!!lot} title="Choisir plusieurs jeux">Lot</button>
+          <button className="btn mini gris" onClick={() => setAjout((v) => !v)} aria-label="Ajouter un jeu" title="Ajouter un jeu">＋</button>
+        </div>
+      </div>
+
+      {filtresOuverts && (
+        <div className="panneau pile">
+          <div className="filtres">
+            <select className="champ" aria-label="Façon de jouer" value={r.mode} onChange={(e) => maj({ mode: e.target.value })}>
+              <option value="">Toutes les façons de jouer</option>
+              {Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <button className={`btn mini ${r.depuis2020 ? 'actif-cyan' : 'gris'}`} aria-pressed={r.depuis2020} onClick={() => maj({ depuis2020: !r.depuis2020 })}>Depuis 2020</button>
+          </div>
+          <div className="filtres">
+            <select className="champ" aria-label="Origine" value={r.origine} onChange={(e) => maj({ origine: e.target.value as Reglages['origine'] })}>
+              <option value="">Tous les jeux</option>
+              <option value="miens">Seulement ma liste</option>
+              <option value="decouvertes">Seulement les découvertes</option>
+            </select>
+            {tags.length > 0 && (
+              <select className="champ" aria-label="Collection" value={r.tag} onChange={(e) => maj({ tag: e.target.value })}>
+                <option value="">Toutes les collections</option>
+                {tags.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Toujours visibles : catégories avec leur nombre, filtres rapides, tri */}
+      {!enRecherche && (
+        <div className="puces" role="group" aria-label="Catégories">
+          <button className={`btn mini ${!r.genre ? 'actif-cyan' : 'gris'}`} aria-pressed={!r.genre} onClick={() => maj({ genre: '' })}>Toutes <span className="chiffre">{avantGenre.length}</span></button>
+          {Object.entries(ctx.donnees.genres).filter(([k]) => parGenre[k] || r.genre === k).map(([k, v]) => (
+            <button key={k} className={`btn mini ${r.genre === k ? 'actif-cyan' : 'gris'}`} aria-pressed={r.genre === k} onClick={() => maj({ genre: r.genre === k ? '' : k })}>{v} <span className="chiffre">{parGenre[k] ?? 0}</span></button>
+          ))}
+        </div>
+      )}
+      <div className="puces" role="group" aria-label="Filtres rapides">
+        {NOTES_MIN.map((n) => (
+          <button key={n} className={`btn mini ${r.noteMin === n ? 'actif-cyan' : 'gris'}`} aria-pressed={r.noteMin === n} onClick={() => maj({ noteMin: r.noteMin === n ? 0 : n })}>Note {n}+</button>
+        ))}
+        {PRIX_MAX.map((n) => (
+          <button key={n} className={`btn mini ${r.prixMax === n ? 'actif-cyan' : 'gris'}`} aria-pressed={r.prixMax === n} onClick={() => maj({ prixMax: r.prixMax === n ? 0 : n })}>≤ {n} €</button>
+        ))}
+        <button className={`btn mini ${r.sansPlus ? 'actif-cyan' : 'gris'}`} aria-pressed={r.sansPlus} onClick={() => maj({ sansPlus: !r.sansPlus })}>Sans PS Plus</button>
+        {nbVisibles > 0 && <button className="btn mini gris" onClick={() => maj({ genre: '', mode: '', sansPlus: false, depuis2020: false, origine: '', tag: '', noteMin: 0, prixMax: 0 })}>Tout effacer</button>}
+      </div>
+      <div className="puces" role="group" aria-label="Trier par">
+        <span className="petit" style={{ alignSelf: 'center', flex: 'none' }}>Trier :</span>
+        {TRIS.map((t) => (
+          <button key={t.id} className={`btn mini ${r.tri === t.id ? 'actif' : 'gris'}`} aria-pressed={r.tri === t.id} onClick={() => maj({ tri: t.id })}>{t.label}</button>
+        ))}
+      </div>
+
+      <div className="ligne entre petit">
+        <span>{enRecherche ? 'Recherche dans tous les jeux · ' : ''}<span className="mono">{liste.length}</span> jeu{liste.length > 1 ? 'x' : ''}</span>
+      </div>
+
+      {ajout && <AjoutJeu fermer={() => setAjout(false)} />}
+      {liste.length === 0 && <EtatVide icone="vide" texte={enRecherche ? 'Aucun jeu à ce nom.' : 'Rien ici pour l’instant.'} />}
+
+      <div className={`liste-jeux ${r.vue}`}>
+        {liste.slice(0, limite).map((j, i, l) => {
+          const st = statutDe(ctx, j);
+          const titre = r.tri === 'categorie' && !enRecherche && (i === 0 || l[i - 1].g !== j.g)
+            ? <h2 key={`t-${j.g}`} className="titre-categorie">{ctx.donnees.genres[j.g] ?? j.g} <span className="chiffre">{liste.filter((x) => x.g === j.g).length}</span></h2>
+            : null;
+          return [titre, carte(j, st)];
         })}
       </div>
       {liste.length > limite && (

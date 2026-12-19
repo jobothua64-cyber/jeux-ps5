@@ -1,5 +1,17 @@
 # Journal des versions
 
+## v6.1 « Un seul par catégorie » — 19/12/2026
+- Un seul jeu par catégorie : rallye, course auto, moto, chaque sport (NFL, basket, hockey, golf, tennis…), ferme, métier ;
+  le meilleur de chaque licence (Batman, Marvel, DC, Harry Potter, Star Wars, One Piece…).
+- Tes jeux et tes « Je veux » ne sont jamais enlevés ; dans une catégorie, c'est le tien qui reste.
+- Enlevés : animés et jeux japonais, Metal Gear, Walking Dead, The Evil Within, karaoké/danse/rythme, jeux de soirée,
+  démos, vieux jeux d'avant 2010 (GTA Vice City…), doublons de versions. Seuls les meilleurs : enfants, thrillers à choix,
+  robots/monstres, remasters, combat, arcade, 2D.
+- Toujours gardés : Baldur's Gate III, Elden Ring, The Witcher 3.
+- Ma liste : tri toujours visible (meilleurs, note, prix, catégorie, année, durée, A→Z), catégories avec leur nombre,
+  filtres rapides (note 80+/90+, ≤ 10/20/30 €, sans PS Plus) ; trié par catégorie, un titre par catégorie
+  (onglet « À moi » pour voir ce que tu as et décider Veux / Non / Plus tard).
+
 ## v6 « Tri » — 18/12/2026
 - Jeux enlevés partout (swipe, listes, panier, compteurs), même ceux déjà marqués : Final Fantasy, Devil May Cry,
   Doom, FIFA / EA FC, PES, Mega Man, BlazBlue, Jetpack Joyride, Souls et genre Elden Ring (Sekiro, Bloodborne,

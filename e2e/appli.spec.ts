@@ -22,7 +22,7 @@ test('navigation entre les 5 onglets', async ({ page }) => {
   await nav(page, 'Panier');
   await expect(page.getByRole('heading', { name: 'Mon panier' })).toBeVisible();
   // Le panier = mes « Je veux »
-  await expect(page.getByTestId('ligne-panier')).toHaveCount(53);
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
   await nav(page, 'Moi');
   await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible();
   await expect(page.getByTestId('trophee')).toHaveCount(15);
@@ -59,22 +59,22 @@ test('« Remettre en jeu »', async ({ page }) => {
   await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
-  await expect(onglet).toContainText('99');
+  await expect(onglet).toContainText('71');
   const carte = page.getByTestId('carte-jeu').first();
   const nom = await carte.getByRole('heading').textContent();
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(onglet).toContainText('98');
+  await expect(onglet).toContainText('70');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
 });
 
 test('annuler un changement de statut depuis la notification', async ({ page }) => {
   await nav(page, 'Collection');
   const onglet = page.getByRole('tab', { name: /Je veux/ });
-  await expect(onglet).toContainText('53');
+  await expect(onglet).toContainText('56');
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Je prends pas' }).click();
-  await expect(onglet).toContainText('52');
+  await expect(onglet).toContainText('55');
   await page.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
-  await expect(onglet).toContainText('53');
+  await expect(onglet).toContainText('56');
 });
 
 test('les réglages de la liste sont gardés', async ({ page }) => {
@@ -107,7 +107,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('98');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('70');
 
   await nav(page, 'Moi');
   await page.getByText('Restaurer', { exact: true }).click();
@@ -119,7 +119,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
 
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('99');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('71');
 });
 
 test('changer de style et garder le choix', async ({ page }) => {
@@ -138,7 +138,7 @@ test('catégories du swipe : revoir mon panier', async ({ page }) => {
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mon panier' }).click();
-  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '53');
+  await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '56');
   await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Ex-panier Amazon' }).click();
   await expect(page.getByTestId('carte-swipe')).toBeVisible();
 });
@@ -198,11 +198,11 @@ test('corriger en lot puis annuler (Ctrl+Z)', async ({ page }) => {
   await cartes.nth(1).getByRole('button', { name: /^Choisir / }).click();
   await expect(page.getByRole('region', { name: 'Modifier plusieurs jeux' })).toContainText('2');
   await page.getByLabel('Statut pour le lot').selectOption('plustard');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('51');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
   await page.getByRole('button', { name: 'Terminé' }).click();
   await page.locator('body').click({ position: { x: 5, y: 400 } });
   await page.keyboard.press('Control+z');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('53');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('56');
 });
 
 test('ajouter un jeu soi-même', async ({ page }) => {
@@ -210,10 +210,10 @@ test('ajouter un jeu soi-même', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter un jeu' }).click();
   await page.getByLabel('Nom du jeu').fill('Mon Jeu Perso Test');
   await page.getByRole('region', { name: 'Ajouter un jeu' }).getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
   await page.reload();
   await nav(page, 'Collection');
-  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('54');
+  await expect(page.getByRole('tab', { name: /Je veux/ })).toContainText('57');
 });
 
 test('actus : tes jeux d’abord', async ({ page }) => {
@@ -242,7 +242,7 @@ test('fiche : comparer deux jeux', async ({ page }) => {
 test('panier : tri prix par heure, budget du mois', async ({ page }) => {
   await nav(page, 'Panier');
   await page.getByRole('group', { name: 'Trier le panier' }).getByRole('button', { name: '€/h' }).click();
-  await expect(page.getByTestId('ligne-panier')).toHaveCount(53);
+  await expect(page.getByTestId('ligne-panier')).toHaveCount(56);
   await page.getByLabel('Budget du mois en euros').fill('60');
   await expect(page.getByText('Il te reste 60,00')).toBeVisible();
 });
@@ -402,4 +402,15 @@ test('quel jeu jouer : humeur et jeux installés', async ({ page }) => {
   await expect(page.getByTestId('suggestion').first()).toBeVisible();
   await page.getByLabel('Seulement les jeux installés').check();
   await expect(page.getByTestId('suggestion')).toHaveCount(0);
+});
+
+test('ma liste : tri visible, catégories comptées, titres par catégorie', async ({ page }) => {
+  await nav(page, 'Collection');
+  await expect(page.getByRole('heading', { name: 'Ma liste' })).toBeVisible();
+  const cats = page.getByRole('group', { name: 'Catégories' });
+  await expect(cats.getByRole('button', { name: /^Toutes \d+/ })).toBeVisible();
+  await page.getByRole('group', { name: 'Trier par' }).getByRole('button', { name: 'Catégorie' }).click();
+  await expect(page.locator('.titre-categorie').first()).toBeVisible();
+  await page.getByRole('group', { name: 'Filtres rapides' }).getByRole('button', { name: 'Note 90+' }).click();
+  await expect(page.getByRole('button', { name: 'Tout effacer' })).toBeVisible();
 });

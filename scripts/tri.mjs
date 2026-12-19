@@ -1,27 +1,37 @@
 /**
- * Tri des jeux (décision de Joakim du 18/12/2026) : ce qui ne doit plus apparaître dans l'appli.
+ * Tri des jeux (décisions de Joakim des 18 et 19/12/2026) : ce qui ne doit plus apparaître dans l'appli.
  * Une seule liste de règles, utilisée par l'appli (tes jeux) et par la publication (Découvertes).
- * Chaque jeu enlevé a sa raison, visible dans Moi → Diagnostic.
+ * Chaque jeu enlevé a sa raison, visible dans Moi → Diagnostic, avec un bouton « Remettre ».
+ * Tes jeux à toi (possédés, en cours, finis…) et tes « Je veux » ne sont jamais enlevés : c'est l'appli qui s'en charge.
  *
  * jeu  : { n, y, g }  (nom, année, genre de l'appli)
  * info : { metacritic, note, votes, genres[], tags[], mobile, parents }  (RAWG, peut manquer)
  * opts : { decouverte }  true pour les jeux du catalogue (règles en plus)
+ *
+ * Les étiquettes RAWG sont remplies par les joueurs et souvent fausses (God of War « souls-like »,
+ * Batman « horreur », Tekken « animé »…) : on s'appuie d'abord sur les noms et les genres,
+ * et une étiquette ne sert que là où elle est fiable (2D, pixel art, vue de dessus, tour par tour).
  */
 
-export const VERSION_TRI = 1; // ne change que si de nouvelles données RAWG sont nécessaires
+// 2 : ajout des étiquettes 2D (les Découvertes sont relues une fois sur RAWG)
+export const VERSION_TRI = 2;
 
-/** Les seuls gardés dans leur série : le meilleur Yakuza et le dernier F1 */
-export const GARDES = ['Yakuza 0', 'F1 25'];
+/** Toujours gardés (demandés par Joakim) : le meilleur Yakuza, le dernier F1, et les « meilleurs » cités le 19/12 */
+export const GARDES = ['Yakuza 0', 'F1 25', "Baldur's Gate III", 'Elden Ring', 'The Witcher 3: Wild Hunt'];
+const GARDES_RE = [/^baldur'?s gate (3|iii)$/i, /^elden ring$/i, /^the witcher 3\b/i];
 
-/** Horreur : seuls les « meilleurs meilleurs » restent : note presse Metacritic ≥ 88,
- *  ou, si RAWG n'a pas de note presse, note des joueurs ≥ 4,4/5 (= 88/100) avec au moins 100 avis */
+/** « Les meilleurs » : note presse Metacritic ≥ 88, ou, si RAWG n'a pas de note presse,
+ *  note des joueurs ≥ 4,4/5 (= 88/100) avec au moins 100 avis */
 export const HORREUR_MIN = 88;
 export const HORREUR_JOUEURS_MIN = 4.4;
-/** Jeux d'avant cette année : « jeux d'anciens temps », seuls les meilleurs restent (19/12) */
+/** Jeux d'avant cette année : « jeux d'anciens temps », seuls les meilleurs restent */
 export const ANNEE_MIN = 2013;
-/** (18/12, soir) Plus de minimum d'avis : la règle « quasi inconnu » enlevait 432 Découvertes sans que Joakim l'ait demandé */
+/** Avant cette année (PS1, PS2, début PS3) : enlevés même très bien notés (« graphismes dégueulasses ») */
+export const ANNEE_VIEUX = 2010;
+/** Plus de minimum d'avis (la règle « quasi inconnu » enlevait 432 Découvertes sans demande) */
 export const AVIS_MIN = 0;
 
+/* ---------- 1. Enlevés quel que soit le jeu ---------- */
 const SERIES = [
   [/final fantasy/i, 'Final Fantasy'],
   [/devil may cry|\bdmc\b/i, 'Devil May Cry'],
@@ -31,62 +41,208 @@ const SERIES = [
   [/mega ?man|rockman/i, 'Mega Man'],
   [/blazblue/i, 'BlazBlue'],
   [/jetpack joyride/i, 'jeu mobile'],
-  [/yakuza|like a dragon|ryu ga gotoku|judgment\b|lost judgment/i, 'Yakuza (seul Yakuza 0 reste)'],
+  [/yakuza|like a dragon|ryu ga gotoku|\bjudgment\b/i, 'Yakuza (seul Yakuza 0 reste)'],
   [/^f1\b|^f1[\s®™]|formula ?1|formula one/i, 'F1 (seul F1 25 reste)'],
   [/demon'?s souls|dark souls|elden ring/i, 'Souls'],
   [/sekiro|bloodborne|\blies of p\b|\bnioh\b|lords of the fallen|mortal shell|salt and (sanctuary|sacrifice)|wo long|code vein|the surge|thymesia|black myth|wuchang|\bremnant\b|steelrising/i, 'genre Elden Ring'],
+  [/metal gear/i, 'Metal Gear'],
+  [/walking dead/i, 'The Walking Dead'],
+  // Animés et jeux japonais (sauf le meilleur One Piece, voir plus bas)
+  [/naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i, 'animé / jeu japonais'],
+  // Rythme, karaoké, danse
+  [/let'?s sing|singstar|we sing|just dance|dance central|rock band|guitar hero|beat saber|taiko|fuser|dj hero|rocksmith|sing party|karaoke|everybody dance|zumba|hatsune|thumper|avicii|metronomicon|synth riders|pistol whip|necrodancer|chime sharp|audica|parappa|no straight roads|soundfall|aaero|stray gods/i, 'karaoké / danse / rythme'],
+  // Jeux de soirée et de société (genre Let's Sing : « c'est mort »)
+  [/jackbox|quiplash|drawful|use your words|that's you|\buno\b|monopoly|risk urban|ticket to ride|chess ultra|poker|hold'em|casino|papa's quiz|clicker heroes|adventure capitalist|hungry shark/i, 'jeu de soirée / société'],
+  // Démos et bandes-annonces jouables
+  [/\bdemo\b|teaser|playstation vr worlds/i, 'démo'],
+  // Cités en exemple par Joakim
+  [/evil within/i, 'The Evil Within'],
+  [/five nights at freddy|freddy fazbear|ultimate custom night/i, 'Five Nights at Freddy\'s'],
+  [/resident evil (code|\(2002\)|revelations|7 (not a hero|end of zoe))|end of zoe|castlevania requiem|ghosts 'n goblins|wonder boy|bubble bobble|arcade game series|space invaders|gunbarich|double dragon|bomberman|dragon'?s dogma: dark arisen/i, 'vieux jeu Capcom / arcade ressorti'],
 ];
-/*
- * 19/12 : les étiquettes RAWG sont remplies par les joueurs et souvent fausses
- * (God of War « souls-like », Days Gone ou Batman « horreur », Tekken « animé », Forza « mobile »…).
- * On ne s'en sert plus que là où elles sont fiables, et toujours à plusieurs :
- * - genre Elden Ring : liste de noms seulement ;
- * - animé / JRPG : « jrpg » ET (« anime » ou tour par tour) ;
- * - horreur : ton genre « horreur » pour tes jeux ; pour les Découvertes, horreur + survival/psychological horror, hors jeux de tir.
- */
 
-const TAGS = [
-  [['top-down'], 'vue de dessus'],
-];
-const TAGS_ANIME = ['anime', 'jrpg', 'visual-novel', 'souls-like', 'soulslike'];
+/* ---------- Jeux pour enfants (genre Skylanders, Darksiders) : seuls les meilleurs (ex. Ratchet & Clank) ---------- */
+const ENFANTS = /skylanders|darksiders|disney|paw patrol|pj masks|spongebob|bob l'eponge|nickelodeon|minions|toy story|kung fu panda|peppa|bluey|my little pony|hot wheels|\blego\b|sackboy|ratchet|knack|crash bandicoot|crash team|spyro|sonic|rayman|yooka|kao the kangaroo|smurfs|schtroumpfs|astérix|asterix|gigantosaurus|ben 10|teenage mutant|tmnt|looney|scooby|trolls|shrek|madagascar|how to train your dragon|jumanji|ninjago|playmobil|barbie|monster high|transformers|minecraft|plants vs\.? zombies|peanuts|ice age|dreamworks|adventure time|steven universe|rabbids|toejam|lucky's tale|skylar & plux|ape escape|jak and daxter|\bsly\b|tearaway|costume quest|power rangers|g\.i\. joe|the last tinker|knights and bikes|portal knights/i;
+
+/* ---------- 2. Thrillers à choix (films interactifs) : seuls les meilleurs ---------- */
+const THRILLERS = /telltale|wolf among us|tales from the borderlands|heavy rain|beyond: two souls|beyond two souls|detroit: become human|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|devil in me|directive 8020|life is strange|tell me why|twin mirror|as dusk falls|erica\b|hidden agenda|casting of frank stone|late shift|the complex|immortality|road 96|the council|murdered: soul suspect|fahrenheit|indigo prophecy|five dates/i;
+
+/* ---------- 3. Robots et monstres : seuls les meilleurs ---------- */
+const ROBOTS_MONSTRES = /armored core|daemon x machina|titanfall|override|pacific rim|mechwarrior|war robots|\bmechs?\b|\bmecha\b|robot|monster hunter|wild hearts|dauntless|kaiju|earth defense force|zoids|megaton musashi|horizon (zero|forbidden|call of the mountain)|monster sanctuary|godzilla|ultraman|colossus|the riftbreaker|brigador|hawken|lost planet|vanquish|exoprimal|monster jam|monster truck/i;
+
+/* ---------- 4. Remasters (« remaster Capcom ») : seuls les meilleurs ---------- */
+const REMASTERS = /remaster|\bhd\b|collection|anniversary|arcade stadium|n\.? ?sane|reignited|classics|\bredux\b|trilogy/i;
+
+/* ---------- Étiquettes RAWG fiables ---------- */
 const TAGS_HORREUR = ['horror', 'survival-horror', 'psychological-horror'];
 const TAGS_RETRO = ['retro', 'pixel-graphics', '8-bit', '16-bit'];
+const TAGS_2D = ['2d', '2d-platformer', 'side-scroller', 'sidescroller', '2d-fighter'];
 const TAGS_TOUR = ['turn-based', 'turn-based-combat', 'turn-based-tactics'];
-// Gardés dans les fichiers publiés pour pouvoir remettre la règle VR si besoin
+const TAGS_ANIME = ['anime', 'jrpg', 'visual-novel', 'souls-like', 'soulslike'];
 const TAGS_VR = ['vr', 'virtual-reality', 'vr-only', 'vr-support-only'];
 const GENRES_MOBILE = ['Casual', 'Educational', 'Card', 'Board Games'];
 
 /** Les tags RAWG utiles au tri (on ne garde que ceux-là dans les fichiers publiés) */
-export const TAGS_UTILES = [...new Set([...TAGS.flatMap(([t]) => t), ...TAGS_ANIME, ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_TOUR, ...TAGS_VR])];
+export const TAGS_UTILES = [...new Set(['top-down', ...TAGS_ANIME, ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_2D, ...TAGS_TOUR, ...TAGS_VR])];
 
+const sansAccents = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const GARDES_N = new Set(GARDES.map(norm));
 
+/** Note sur 100 pour comparer : la plus basse de presse et joueurs (joueurs comptés à partir de 50 avis). */
+export function noteTri(info) {
+  const presse = info?.metacritic ?? null;
+  const joueurs = info?.note && (info?.votes ?? 0) >= 50 ? info.note * 20 : null;
+  if (presse == null && joueurs == null) return 0;
+  return Math.min(presse ?? Infinity, joueurs ?? Infinity);
+}
+
+/** Un des meilleurs : presse ≥ 88, sinon joueurs ≥ 4,4/5 avec 100 avis. */
+export function estMeilleur(info) {
+  const mc = info?.metacritic ?? null;
+  return mc != null ? mc >= HORREUR_MIN : (info?.note ?? 0) >= HORREUR_JOUEURS_MIN && (info?.votes ?? 0) >= 100;
+}
+
 /** Raison pour laquelle le jeu est enlevé, ou null s'il reste. */
 export function raisonTri(jeu, info, opts = {}) {
-  const nom = String(jeu?.n ?? '');
-  if (GARDES_N.has(norm(nom))) return null;
+  const nom = sansAccents(jeu?.n);
+  if (GARDES_N.has(norm(nom)) || GARDES_RE.some((re) => re.test(nom))) return null;
+  if (groupeDe(jeu, info)?.cle === 'onepiece') return null; // le meilleur One Piece est choisi plus loin
   for (const [re, raison] of SERIES) if (re.test(nom)) return raison;
   const tags = new Set(info?.tags ?? []);
   const genres = new Set(info?.genres ?? []);
-  const mc = info?.metacritic ?? null;
-  // « Les meilleurs » : presse ≥ 88, sinon joueurs ≥ 4,4/5 avec 100 avis (même barre pour horreur, rétro, avant 2013)
-  const meilleur = mc != null ? mc >= HORREUR_MIN : (info?.note ?? 0) >= HORREUR_JOUEURS_MIN && (info?.votes ?? 0) >= 100;
+  const meilleur = estMeilleur(info);
+  const sauf = `sauf les meilleurs`;
   const horreur = opts.decouverte
     ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !genres.has('Shooter')
-    : jeu?.g === 'horreur';
-  if (horreur && !meilleur) return `horreur (sous ${HORREUR_MIN}/100)`;
-  if (TAGS_RETRO.some((t) => tags.has(t)) && !meilleur) return `graphismes rétro (sous ${HORREUR_MIN}/100)`;
-  for (const [ts, raison] of TAGS) if (ts.some((t) => tags.has(t))) return raison;
+    : jeu?.g === 'horreur' || /evil within/i.test(nom);
+  if (horreur && !meilleur) return `horreur (${sauf})`;
+  if (ENFANTS.test(nom) && !meilleur) return `jeu pour enfants, genre Skylanders (${sauf})`;
+  if (THRILLERS.test(nom) && !meilleur) return `thriller à choix (${sauf})`;
+  if (ROBOTS_MONSTRES.test(nom) && !meilleur) return `robots / monstres (${sauf})`;
+  if (REMASTERS.test(nom) && !meilleur) return `remaster d'un vieux jeu (${sauf})`;
+  if (genres.has('Fighting') && !meilleur) return `jeu de combat (${sauf})`;
+  // « Arcade » sur RAWG est mis partout (Little Nightmares III…) : seulement les vrais petits jeux d'arcade
+  if (genres.has('Arcade') && !['Racing', 'Adventure', 'RPG', 'Sports', 'Strategy', 'Simulation'].some((g) => genres.has(g)) && !meilleur) return `jeu d'arcade (${sauf})`;
+  if (TAGS_RETRO.some((t) => tags.has(t)) && !meilleur) return `graphismes rétro (${sauf})`;
+  if (TAGS_2D.some((t) => tags.has(t)) && !meilleur) return `jeu en 2D (${sauf})`;
+  if (tags.has('top-down')) return 'vue de dessus';
   const tour = TAGS_TOUR.some((t) => tags.has(t));
-  if (tags.has('jrpg') && (tags.has('anime') || tour)) return 'style animé / JRPG';
+  if (tags.has('jrpg') && (tags.has('anime') || tour)) return 'animé / jeu japonais';
   if (genres.has('RPG') && tour) return 'RPG tour par tour';
   if (genres.has('Puzzle')) return 'puzzle';
   // Jeu mobile : sorti aussi sur téléphone ET petit jeu (casual, cartes…). Les gros jeux sortis sur iPhone restent.
   if (info?.mobile && GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile';
-  if (jeu?.y && jeu.y < ANNEE_MIN && !meilleur) return `ancien jeu (avant ${ANNEE_MIN}, sous ${HORREUR_MIN}/100)`;
-  if (opts.decouverte) {
-    if ((info?.parents ?? 0) > 0) return 'extension (DLC)';
-  }
+  if (jeu?.y && jeu.y < ANNEE_VIEUX) return `vieux jeu (avant ${ANNEE_VIEUX})`;
+  if (jeu?.y && jeu.y < ANNEE_MIN && !meilleur) return `ancien jeu (avant ${ANNEE_MIN}, ${sauf})`;
+  if (opts.decouverte && (info?.parents ?? 0) > 0) return 'extension (DLC)';
   return null;
+}
+
+/* ---------- 5. Un seul par catégorie : le mieux noté ---------- */
+const GROUPES = [
+  // Licences : le meilleur de chacune
+  ['batman', 'licence Batman', /batman|arkham|gotham knights/i],
+  ['marvel', 'licence Marvel', /marvel|spider-?man|avengers|deadpool|guardians of the galaxy|wolverine|x-men|iron man|midnight suns/i],
+  ['dc', 'licence DC', /\bdc\b|suicide squad|injustice|justice league|superman|aquaman|wonder woman|teen titans|the flash\b/i],
+  ['harrypotter', 'licence Harry Potter', /harry potter|hogwarts|quidditch/i],
+  ['starwars', 'licence Star Wars', /star wars/i],
+  ['onepiece', 'One Piece', /one piece/i],
+  ['lotr', 'licence Seigneur des anneaux', /middle-earth|lord of the rings|\blotr\b/i],
+  ['indiana', 'licence Indiana Jones', /indiana jones/i],
+  // Sports et courses : 1 par sport
+  ['rallye', 'rallye', /\bwrc\b|rally|loeb/i],
+  ['moto', 'moto', /motogp|^ride( \d)?\b|mxgp|supercross|tt isle of man|isle of man tt|trials (rising|fusion|of the blood)|moto racer|mx vs\.? atv|monster energy/i],
+  ['nfl', 'foot américain (NFL)', /madden|\bnfl\b|college football/i],
+  ['nba', 'basket', /nba ?2k|nba live|basketball/i],
+  ['nhl', 'hockey', /\bnhl\b|hockey/i],
+  ['mlb', 'baseball', /\bmlb\b|baseball/i],
+  ['golf', 'golf', /\bpga\b|golf(?! club: wasteland)/i],
+  ['tennis', 'tennis', /tennis|top ?spin|matchpoint/i],
+  ['mma', 'MMA / UFC', /\bufc\b|\bmma\b/i],
+  ['boxe', 'boxe', /boxing|undisputed|fight night|creed: rise|creed champions/i],
+  ['catch', 'catch', /\bwwe\b|wrestling|\baew\b/i],
+  ['skate', 'skate', /skate|tony hawk|skater xl|session:/i],
+  ['glisse', 'glisse (ski, snow)', /\bsteep\b|riders republic|shredders|snowboard|\bski\b|\bsx\d/i],
+  ['velo', 'vélo', /tour de france|pro cycling|cyclist|descenders|bmx/i],
+  ['rugby', 'rugby', /rugby/i],
+  ['cricket', 'cricket', /cricket/i],
+  ['foot', 'football (hors FIFA / PES)', /football manager|soccer|\bufl\b|rematch/i],
+  ['billard', 'billard', /\bpool\b|billiard|snooker/i],
+  ['peche', 'pêche', /fishing|pêche/i],
+  ['ferme', 'simulateur de ferme', /farming simulator|pure farming|farm(ing)? together/i],
+  ['simu', 'simulateur de métier', /mechanic simulator|thief simulator|cooking simulator|pc building simulator|house flipper|bee simulator|goat simulator|surgeon simulator|powerwash|car mechanic/i],
+  ['camion', 'camion / simulateur de conduite', /truck simulator|euro truck|american truck|snowrunner|mudrunner|expeditions: a mudrunner/i],
+];
+
+const LICENCES = new Set(['batman', 'marvel', 'dc', 'harrypotter', 'starwars', 'onepiece', 'lotr', 'indiana']);
+
+/** Groupe « un seul par catégorie » du jeu, ou null. Les courses auto (genre Racing) forment un groupe à part. */
+export function groupeDe(jeu, info) {
+  const nom = sansAccents(jeu?.n);
+  for (const [cle, libelle, re] of GROUPES) if (re.test(nom)) return { cle, libelle };
+  if ((info?.genres ?? []).includes('Racing') && !/^f1\b|^f1[\s®™]|formula/i.test(nom)) return { cle: 'auto', libelle: 'course auto' };
+  return null;
+}
+
+const EDITIONS = /\b(remastered|remaster|(definitive|complete|enhanced|ultimate|special|deluxe|gold|classic|game of the year|goty|premier|landmark|valhalla|unstoppable|slayer|console|spacer'?s choice|crimewave|full clip|season pass|ultimate evil) edition|director'?s cut|eternal collection|20 year celebration|re-?elected|re-?reckoning)\b.*$/i;
+/** Nom de base d'un jeu sans sa version : « The Witcher 3 Wild Hunt - Complete Edition » → « the witcher 3 wild hunt » */
+export function cleEdition(nom) {
+  return norm(sansAccents(nom)).replace(/\(\d{4}\)/g, '').replace(EDITIONS, '').replace(/[^a-z0-9]+/g, ' ').trim() || norm(nom);
+}
+
+/**
+ * Garde le meilleur de chaque groupe :
+ * - si tu as déjà un jeu du groupe (à toi, ou remis à la main), c'est lui qui compte, les autres partent ;
+ * - sinon, si tu as mis « Je veux » sur un ou plusieurs, ce sont eux qui restent ;
+ * - sinon le mieux noté parmi les sorties des 4 dernières années du groupe (pas un NBA 2K de 2014),
+ *   à égalité le plus récent ; une version VR n'est prise que s'il n'y a rien d'autre.
+ * liste : [{ jeu, info, protege, choisi, mien }] → Map(nom → raison) des jeux à enlever
+ */
+export function garderMeilleurs(liste) {
+  const groupes = new Map();
+  for (const x of liste) {
+    const g = groupeDe(x.jeu, x.info);
+    if (!g) continue;
+    if (!groupes.has(g.cle)) groupes.set(g.cle, { libelle: g.libelle, jeux: [] });
+    groupes.get(g.cle).jeux.push(x);
+  }
+  // Même jeu en plusieurs versions (Remastered, Definitive, Complete…) : une seule reste
+  for (const x of liste) {
+    if (groupeDe(x.jeu, x.info)) continue;
+    const cle = 'edition:' + cleEdition(x.jeu.n);
+    if (!groupes.has(cle)) groupes.set(cle, { libelle: 'même jeu en plusieurs versions', jeux: [] });
+    groupes.get(cle).jeux.push(x);
+  }
+  const enleves = new Map();
+  for (const [cle, { libelle, jeux }] of groupes) {
+    if (jeux.length < 2) continue;
+    const proteges = jeux.filter((x) => x.protege);
+    const choisis = jeux.filter((x) => x.choisi);
+    let gardes;
+    if (proteges.length) gardes = proteges;
+    else if (choisis.length) gardes = choisis; // tu as mis « Je veux » sur l'un d'eux : c'est ton choix qui reste
+    else {
+      // Doublon (versions, nom français / anglais) : celui de ta liste d'abord
+      const doublon = cle.startsWith('edition:') || cle === 'indiana';
+      const miens = doublon ? jeux.filter((x) => x.mien) : [];
+      const tous = miens.length ? miens : jeux;
+      const sansVR = tous.filter((x) => !/\bvr\b/i.test(x.jeu.n));
+      const base = sansVR.length ? sansVR : tous;
+      const licence = LICENCES.has(cle) || cle.startsWith('edition:');
+      // Sport : sorties des 6 dernières années ; licence : depuis 2013 (pas un vieux portage)
+      const depuis = licence ? ANNEE_MIN : Math.max(...base.map((x) => x.jeu.y || 0)) - 6;
+      const fenetre = base.filter((x) => (x.jeu.y || 0) >= depuis);
+      const pool = fenetre.length ? fenetre : base;
+      const notes = pool.filter((x) => noteTri(x.info) > 0);
+      // Sans aucune note : le plus récent
+      const choix = notes.length
+        ? notes.sort((a, b) => noteTri(b.info) - noteTri(a.info) || (b.jeu.y ?? 0) - (a.jeu.y ?? 0))
+        : pool.sort((a, b) => (b.jeu.y ?? 0) - (a.jeu.y ?? 0));
+      gardes = [choix[0]];
+    }
+    const noms = gardes.map((x) => x.jeu.n).join(', ');
+    for (const x of jeux) if (!gardes.includes(x)) enleves.set(x.jeu.n, `${libelle} : seul le meilleur reste (${noms})`);
+  }
+  return enleves;
 }

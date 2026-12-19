@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -104,23 +104,42 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     return n;
   }), []);
 
-  // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri.
-  // Tes ajouts à la main ne sont jamais enlevés.
+  // Tes jeux à toi (Je l'ai, En cours, Fini…) : jamais enlevés par le tri
+  const clePossedes = useMemo(() => [...donneesBase.dejaAMoi.map(gid), ...Object.entries(choix).filter(([, c]) => estPossede((c?.statut ?? '') as Statut)).map(([k]) => k)].sort().join('|'), [choix]);
+
+  // Tes « Je veux » : jamais enlevés, et dans une catégorie (rallye, Star Wars…) c'est ton choix qui reste
+  const cleChoisis = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'veux').map(([k]) => k).sort().join('|'), [choix]);
+
+  // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri,
+  // puis un seul par catégorie (rallye, NFL, licence Marvel…). Tes ajouts à la main ne sont jamais enlevés.
   const { donnees, enleves } = useMemo(() => {
     const garde = new Set(repeches);
+    const possedes = new Set(clePossedes.split('|'));
+    const choisis = new Set(cleChoisis.split('|'));
     const enleves: { jeu: Jeu; raison: string }[] = [];
-    const trier = (l: Jeu[], decouverte: boolean) => l.filter((j) => {
-      if (garde.has(j.n)) return true;
-      const raison = raisonTri(j, decouverte ? j.rawg : j.rawg ?? rawg?.jeux[gid(j.n)], { decouverte });
-      if (raison) enleves.push({ jeu: j, raison });
-      return !raison;
+    type Item = { jeu: Jeu; info: Jeu['rawg']; protege: boolean; choisi: boolean; mien: boolean; libre: boolean };
+    const trier = (l: Jeu[], decouverte: boolean): Item[] => l.flatMap((j) => {
+      const info = decouverte ? j.rawg : j.rawg ?? rawg?.jeux[gid(j.n)];
+      const protege = garde.has(j.n) || possedes.has(gid(j.n)) || choisis.has(gid(j.n)); // tes « Je veux » restent toujours
+      const it = { jeu: j, info, protege, choisi: choisis.has(gid(j.n)), mien: !decouverte, libre: false };
+      if (protege) return [it];
+      const raison = raisonTri(j, info, { decouverte });
+      if (raison) { enleves.push({ jeu: j, raison }); return []; }
+      return [it];
     });
     const ids = new Set(donneesBase.jeux.map((j) => gid(j.n)));
     const sans = (l: Jeu[]) => l.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
-    const perso = sans(ajouts);
-    const jeux = [...trier(donneesBase.jeux, false), ...perso, ...trier(sans(catalogue?.jeux ?? []), true)];
+    const perso: Item[] = sans(ajouts).map((j) => ({ jeu: j, info: j.rawg, protege: true, choisi: false, mien: true, libre: true }));
+    const tous = [...trier(donneesBase.jeux, false), ...perso, ...trier(sans(catalogue?.jeux ?? []), true)];
+    // Un jeu remis à la main reste toujours, mais ne fait pas partir les autres de sa catégorie
+    const parGroupe = garderMeilleurs(tous.filter((x) => !x.libre && !garde.has(x.jeu.n)));
+    const jeux = tous.filter((x) => {
+      const r = x.protege ? null : parGroupe.get(x.jeu.n);
+      if (r) enleves.push({ jeu: x.jeu, raison: r });
+      return !r;
+    }).map((x) => x.jeu);
     return { donnees: { ...donneesBase, jeux } as Donnees, enleves };
-  }, [catalogue, ajouts, rawg, repeches]);
+  }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis]);
 
   const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
   const retirerAjout = useCallback((nom: string) => setAjouts((l) => { const n = l.filter((x) => x.n !== nom); enregistrerAjouts(localStorage, n); return n; }), []);

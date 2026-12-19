@@ -518,3 +518,7 @@ body { background: transparent; }
 /* Diagnostic : liste des jeux enlevés par le tri */
 .liste-tri { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .liste-tri li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* Ma liste triée par catégorie : un titre par catégorie, sur toute la largeur */
+.liste-jeux > .titre-categorie { grid-column: 1 / -1; margin: 14px 2px 2px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.liste-jeux > .titre-categorie:first-child { margin-top: 0; }
