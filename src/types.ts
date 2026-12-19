@@ -14,7 +14,8 @@ export type Statut =
 
 export interface InfoRawg {
   nom?: string;
-  desc?: string; // description RAWG (anglais, résumée) pour les Découvertes
+  desc?: string; // description RAWG résumée pour les Découvertes (traduite en français si descFr)
+  descFr?: boolean; // desc traduite en français (data/descriptions-fr.json)
   slug: string;
   image: string | null;
   /** Teinte dominante de la jaquette (0–359), calculée à la publication */
@@ -69,6 +70,8 @@ export interface Donnees {
   sorties2027: [string, string, string, string][];
   bibliotheque: string[];
   dejaAMoi: string[];
+  /** Jeux de ta bibliothèque qui arrivent par les Découvertes RAWG (nom RAWG exact) : à toi, jamais proposés */
+  possedesDecouvertes?: string[];
   soldesPSStore: { finLe: string; prix: Record<string, [number, string]> };
   alertesDealabs: Record<string, [number, string]>;
   mesChoix: Record<string, Choix>;

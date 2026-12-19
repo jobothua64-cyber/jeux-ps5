@@ -77,7 +77,7 @@ export interface Contexte {
 }
 
 export function possede(d: Donnees, j: Jeu): boolean {
-  return d.dejaAMoi.includes(j.n);
+  return d.dejaAMoi.includes(j.n) || !!d.possedesDecouvertes?.includes(j.n);
 }
 
 /**

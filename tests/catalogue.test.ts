@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -58,5 +59,30 @@ describe('description RAWG résumée', () => {
     expect(resume(long).endsWith('.')).toBe(true);
     expect(resume('x'.repeat(400)).length).toBeLessThanOrEqual(320);
     expect(resume(null)).toBe('');
+  });
+});
+
+describe('descriptions en français', () => {
+  it('traduction si elle existe, rien si elle est vide, sinon l’anglais', () => {
+    const fr = { a: 'Un jeu.', b: '' };
+    const ra: Record<string, unknown> = { slug: 'a' };
+    appliquerDesc(ra, 'A game.', fr);
+    expect(ra).toMatchObject({ desc: 'Un jeu.', descFr: true });
+    const rb: Record<string, unknown> = { slug: 'b', desc: 'old' };
+    appliquerDesc(rb, 'Pre-order bonus.', fr);
+    expect(rb.desc).toBeUndefined();
+    const rc: Record<string, unknown> = { slug: 'c' };
+    appliquerDesc(rc, 'A game.', fr);
+    expect(rc).toEqual({ slug: 'c', desc: 'A game.' });
+  });
+
+  it('fichier de traductions propre', () => {
+    const fr = JSON.parse(readFileSync(new URL('../data/descriptions-fr.json', import.meta.url), 'utf8')) as Record<string, string>;
+    expect(Object.keys(fr).length).toBeGreaterThan(800);
+    for (const [slug, t] of Object.entries(fr)) {
+      expect(typeof t, slug).toBe('string');
+      expect(t, slug).not.toMatch(/###|https?:|<\/?[a-z]|\t/i);
+      expect(t.length, slug).toBeLessThanOrEqual(400);
+    }
   });
 });

@@ -105,7 +105,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   }), []);
 
   // Tes jeux à toi (Je l'ai, En cours, Fini…) : jamais enlevés par le tri
-  const clePossedes = useMemo(() => [...donneesBase.dejaAMoi.map(gid), ...Object.entries(choix).filter(([, c]) => estPossede((c?.statut ?? '') as Statut)).map(([k]) => k)].sort().join('|'), [choix]);
+  const clePossedes = useMemo(() => [...donneesBase.dejaAMoi.map(gid), ...(donneesBase.possedesDecouvertes ?? []).map(gid), ...Object.entries(choix).filter(([, c]) => estPossede((c?.statut ?? '') as Statut)).map(([k]) => k)].sort().join('|'), [choix]);
 
   // Tes « Je veux » : jamais enlevés, et dans une catégorie (rallye, Star Wars…) c'est ton choix qui reste
   const cleChoisis = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'veux').map(([k]) => k).sort().join('|'), [choix]);

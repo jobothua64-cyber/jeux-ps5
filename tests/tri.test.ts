@@ -22,10 +22,9 @@ describe('tri du 18/12/2026', () => {
     expect([...garderMeilleurs([{ jeu: { n: 'Grand Theft Auto: San Andreas', y: 2004 }, info: { metacritic: 95 } }, { jeu: { n: 'Grand Theft Auto: San Andreas – The Definitive Edition', y: 2021 }, info: { metacritic: 60 } }]).keys()]).toEqual(['Grand Theft Auto: San Andreas']);
     expect(raisonTri(j('Grand Theft Auto: San Andreas – The Definitive Edition', 2021), { metacritic: 75 })).toBeNull();
   });
-  it('horreur : seuls les meilleurs (presse ≥ 88, sinon joueurs ≥ 4,4 avec 100 avis)', () => {
-    expect(raisonTri(j('Resident Evil 2', 2019, 'horreur'), { metacritic: 91 })).toBeNull();
+  it('horreur : toute enlevée (tu as dit Non même à Resident Evil 4 et Silent Hill 2)', () => {
+    expect(raisonTri(j('Resident Evil 2', 2019, 'horreur'), { metacritic: 91 })).toBe('horreur');
     expect(raisonTri(j('Resident Evil 7', 2017, 'horreur'), { metacritic: 85 })).toMatch(/horreur/);
-    expect(raisonTri(j('Resident Evil 4', 2023, 'horreur'), { metacritic: null, note: 4.57, votes: 659 })).toBeNull();
     expect(raisonTri(j('Dead Space', 2023, 'horreur'), { metacritic: null, note: 4.33, votes: 371 })).toMatch(/horreur/);
     // Découvertes : il faut horreur + survival/psychological horror, et pas un jeu de tir (étiquettes RAWG peu fiables)
     expect(raisonTri(j('Zombies', 2020, 'horreur'), { tags: ['horror', 'survival-horror'], metacritic: 70 }, { decouverte: true })).toMatch(/horreur/);
@@ -40,10 +39,16 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('God of War', 2018), { tags: ['souls-like'], metacritic: 94 })).toBeNull(); // souls-like : noms seulement
     expect(raisonTri(j('Forza Horizon 5', 2021), { genres: ['Racing', 'Arcade'], mobile: true })).toBeNull();
     expect(raisonTri(j('B'), { tags: ['turn-based'], genres: ['RPG'] })).toBe('RPG tour par tour');
-    expect(raisonTri(j('XCOM-like'), { tags: ['turn-based'], genres: ['Strategy'] })).toBeNull();
+    expect(raisonTri(j('XCOM-like'), { tags: ['turn-based'], genres: ['Strategy'] })).toMatch(/stratégie/);
+    expect(raisonTri(j('Madden NFL 22'), { genres: ['Strategy', 'Sports'] })).toBeNull(); // sport : pas de la stratégie
+    expect(raisonTri(j('Hades'), { tags: ['roguelike'], metacritic: 93 })).toMatch(/roguelike/);
+    expect(raisonTri(j('Firewatch'), { tags: ['walking-simulator'], metacritic: 81 })).toMatch(/balade/);
+    expect(raisonTri(j('The Witcher 3: Wild Hunt – Blood and Wine'), { metacritic: 92 })).toMatch(/DLC/);
+    expect(raisonTri(j('Valorant'), { genres: ['Shooter'] }, { decouverte: true })).toBeNull();
+    expect(raisonTri({ n: 'Jeu gratuit', y: 2020, g: 'tir', k: 'F' }, { genres: ['Shooter'] }, { decouverte: true })).toMatch(/gratuit/);
     expect(raisonTri(j('C'), { tags: ['top-down'] })).toBe('vue de dessus');
     expect(raisonTri(j('D'), { tags: ['pixel-graphics'], metacritic: 75 })).toMatch(/rétro/);
-    expect(raisonTri(j('Celeste'), { tags: ['pixel-graphics'], metacritic: 92 })).toBeNull(); // rétro : les meilleurs restent
+    expect(raisonTri(j('Celeste'), { tags: ['pixel-graphics'], metacritic: 92 })).toBe('graphismes rétro'); // rétro : tout enlevé (tu as dit Non à Celeste, Undertale, Shovel Knight)
     expect(raisonTri(j('E'), { genres: ['Adventure', 'Puzzle'] })).toMatch(/puzzle/);
     expect(raisonTri(j('Unpacking'), { genres: ['Casual'] })).toBeNull(); // casual sur console seulement : reste
     expect(raisonTri(j('G'), { genres: ['Casual'], mobile: true })).toBe('jeu mobile');
@@ -59,12 +64,11 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Ghost of Yōtei', 2025, 'aventure'), { metacritic: 87, votes: 500, genres: ['Action'] }, { decouverte: true })).toBeNull();
   });
   it('19/12 : animés, soirée, rythme, enfants, The Evil Within, démos', () => {
-    // Animés / jeux japonais : seuls les meilleurs (décision du 19/12 après-midi)
-    for (const n of ['Persona 4 Golden', 'Naruto Shippuden', 'Disgaea 5', 'The Alliance Alive HD', 'Ōkami HD']) {
-      expect(raisonTri(j(n), { metacritic: 75 }), n).toMatch(/animé/);
+    // Animés / jeux japonais et puzzle : tous enlevés (tu as dit Non à Persona 5, NieR, Ōkami, Tetris Effect…)
+    for (const n of ['Persona 5 Royal', 'Naruto Shippuden', 'Disgaea 5', 'The Alliance Alive HD', 'Ōkami HD']) {
+      expect(raisonTri(j(n), { metacritic: 95 }), n).toMatch(/animé/);
     }
-    expect(raisonTri(j('Persona 5 Royal'), { metacritic: 95 })).toBeNull();
-    expect(raisonTri(j('Cocoon'), { genres: ['Puzzle'], metacritic: 88 })).toBeNull(); // puzzle : les meilleurs restent
+    expect(raisonTri(j('Tetris Effect'), { genres: ['Puzzle'], metacritic: 89 })).toBe('puzzle');
     for (const n of ['The Jackbox Party Pack 3', "Let's Sing Queen", 'Just Dance 2024', 'The Evil Within 2', 'Metal Gear Solid V', 'The Walking Dead: Season Two', 'Resident Evil 2 (1-Shot Demo)']) {
       expect(raisonTri(j(n), { metacritic: 95 }), n).not.toBeNull();
     }

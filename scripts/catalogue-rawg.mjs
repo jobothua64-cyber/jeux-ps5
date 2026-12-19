@@ -15,6 +15,7 @@ const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
 const F_CACHE = join(RACINE, 'data/catalogue-cache.json');
 const F_SORTIE = join(RACINE, 'public/catalogue.json');
 const F_RAWG = join(RACINE, 'public/rawg.json');
+const F_FR = join(RACINE, 'data/descriptions-fr.json');
 
 const CLE = (process.env.RAWG_KEY || '').trim();
 const BASE = (process.env.RAWG_BASE || 'https://api.rawg.io/api').replace(/\/$/, '');
@@ -34,6 +35,18 @@ export function resume(texte) {
   for (const p of phrases) { if ((r + p).length > 320) break; r += p; }
   if (!r) r = t.slice(0, 317).replace(/\s+\S*$/, '') + '…';
   return r.trim();
+}
+
+/**
+ * Description affichée : la traduction française (data/descriptions-fr.json) si elle existe,
+ * rien si la traduction est vide (texte RAWG sans intérêt : contenu d'édition, offre de précommande),
+ * sinon le résumé anglais de RAWG.
+ */
+export function appliquerDesc(rawg, en, fr) {
+  if (!rawg) return;
+  delete rawg.desc; delete rawg.descFr;
+  if (fr && rawg.slug in fr) { if (fr[rawg.slug]) { rawg.desc = fr[rawg.slug]; rawg.descFr = true; } return; }
+  if (en) rawg.desc = en;
 }
 
 const lire = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
@@ -231,7 +244,7 @@ async function principal() {
     if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; }
     return true;
   });
-  // Descriptions (anglais, RAWG) des Découvertes gardées : lues une fois, puis gardées dans le cache
+  // Descriptions (anglais, RAWG, traduites ensuite si possible) des Découvertes gardées : lues une fois, puis gardées dans le cache
   cache.descriptions ??= {};
   if (CLE) {
     const manquent = jeux.filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
@@ -248,7 +261,9 @@ async function principal() {
     }
     log(`Descriptions : ${lues} lues sur RAWG, ${jeux.filter((j) => cache.descriptions[j.rawg?.slug]).length} en tout.`);
   }
-  for (const j of jeux) { const d = cache.descriptions[j.rawg?.slug]; if (d) j.rawg.desc = d; }
+  const fr = lire(F_FR, {});
+  for (const j of jeux) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
+  log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
   log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
   writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, aVenir: cache.aVenir ?? [] }) + '\n');

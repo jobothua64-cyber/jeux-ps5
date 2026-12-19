@@ -248,7 +248,7 @@ export function Fiche({ jeu: jeuOuvert, fermer }: { jeu: Jeu; fermer: () => void
           <div className="ligne"><NiveauPastille jeu={jeu} /><Metacritic jeu={jeu} /><Pastilles jeu={jeu} /></div>
           <AffichePrix jeu={jeu} />
           {jeu.y > 0 && jeu.y < ANNEE_MIN && <p className="petit" style={{ margin: 0 }}>Sorti avant la PS4 ({jeu.y}) : sur PS4/PS5, souvent seulement dans une compilation, en version PS2 ou avec PS Plus Premium. Certaines versions ne sont plus vendues : vérifie sur le PS Store avant d'acheter.</p>}
-          {jeu.d ? <p style={{ margin: 0 }}>{jeu.d}</p> : infoRawg(jeu)?.desc ? <p style={{ margin: 0 }} lang="en">{infoRawg(jeu)!.desc} <small className="petit">(RAWG, en anglais)</small></p> : null}
+          {jeu.d ? <p style={{ margin: 0 }}>{jeu.d}</p> : infoRawg(jeu)?.desc ? <p style={{ margin: 0 }}><span lang={infoRawg(jeu)!.descFr ? undefined : 'en'}>{infoRawg(jeu)!.desc}</span> <small className="petit">{infoRawg(jeu)!.descFr ? '(RAWG, traduit en français)' : '(RAWG, en anglais)'}</small></p> : null}
           {amazon?.w && <p className="petit" style={{ margin: 0 }}>Note de ton ancien panier Amazon : {amazon.w}</p>}
           {g && <p className="petit" style={{ margin: 0 }}>Tes choix · {g.label} : {g.veux} / {g.veux + g.non} gardés</p>}
 
