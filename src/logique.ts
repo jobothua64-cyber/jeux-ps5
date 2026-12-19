@@ -1,5 +1,5 @@
 import type { NomIcone } from './icones';
-import type { Donnees, Jeu, MesChoix, Statut } from './types';
+import type { Donnees, EntreeIndex, Jeu, MesChoix, Statut } from './types';
 
 /* =========================================================
    Identifiant
@@ -1028,4 +1028,62 @@ export function actusPourMoi<T extends { jeux: string[]; date: string | null }>(
     return s === 'veux' ? 3 : estPossede(s) ? 2 : estDecouverte(j) ? 0 : 1;
   };
   return items.map((x) => ({ ...x, score: Math.max(0, ...x.jeux.map(poids)) }));
+}
+
+/** Jeu de l'index de recherche (hors de ta liste) au format de l'appli. Données RAWG uniquement. */
+export function depuisIndex(e: EntreeIndex, prefixeImage: string): Jeu {
+  return {
+    n: e.n, y: e.y || 0, p: e.p, g: e.g, m: e.m, t: e.t, d: '', src: 'rawg',
+    rawg: { slug: e.s ?? '', image: e.i ? prefixeImage + e.i : null, captures: [], metacritic: e.c ?? null, released: null, note: e.r ?? null, genres: e.e ?? [], duree: e.h ?? null },
+  };
+}
+
+/** Genres détaillés (rangées de Collection), en français. Un jeu peut en avoir plusieurs. */
+export const GENRES_DETAIL: { id: string; label: string; rawg?: string[] }[] = [
+  { id: 'action', label: 'Action', rawg: ['Action'] },
+  { id: 'aventure', label: 'Aventure', rawg: ['Adventure'] },
+  { id: 'rpg', label: 'RPG et quêtes', rawg: ['RPG'] },
+  { id: 'tir', label: 'Tir', rawg: ['Shooter'] },
+  { id: 'coop', label: 'À plusieurs (coop)' },
+  { id: 'course', label: 'Course', rawg: ['Racing'] },
+  { id: 'sport', label: 'Sport', rawg: ['Sports'] },
+  { id: 'plateforme', label: 'Plateforme', rawg: ['Platformer'] },
+  { id: 'simulation', label: 'Simulation', rawg: ['Simulation'] },
+  { id: 'strategie', label: 'Stratégie', rawg: ['Strategy'] },
+  { id: 'mmo', label: 'Multijoueur en ligne', rawg: ['Massively Multiplayer'] },
+  { id: 'inde', label: 'Indé', rawg: ['Indie'] },
+  { id: 'detente', label: 'Détente', rawg: ['Casual', 'Family'] },
+  { id: 'arcade', label: 'Arcade', rawg: ['Arcade'] },
+  { id: 'reflexion', label: 'Réflexion', rawg: ['Puzzle', 'Board Games', 'Card'] },
+  { id: 'combat', label: 'Combat', rawg: ['Fighting'] },
+];
+/** Sans genre RAWG : on déduit de ta catégorie */
+const GENRE_DETAIL_DE_CATEGORIE: Record<string, string[]> = {
+  tir: ['action', 'tir'], rpg: ['rpg'], course: ['course'], aventure: ['action', 'aventure'], inde: ['inde'],
+  sf: ['action'], postapo: ['action'], horreur: ['action'], coop: [],
+};
+
+export function genresDetail(j: Jeu, genresRawg: string[] = []): string[] {
+  const l = GENRES_DETAIL.filter((g) => g.rawg?.some((x) => genresRawg.includes(x))).map((g) => g.id);
+  const r = l.length ? l : [...(GENRE_DETAIL_DE_CATEGORIE[j.g] ?? ['aventure'])];
+  if ((j.m.includes('c') || j.m.includes('l')) && !r.includes('coop')) r.push('coop');
+  return r;
+}
+
+/** Recherche par nom (tous les mots, sans accents). */
+export function nomCorrespond(nom: string, q: string): boolean {
+  const n = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const nn = n(nom).replace(/[^a-z0-9]+/g, ' ');
+  const mots = n(q).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+  return mots.length > 0 && mots.every((m) => nn.includes(m));
+}
+
+/** Jeux de départ des rangées « Parce que tu aimes… » : tes meilleurs jeux à toi et tes Je veux. Change chaque jour. */
+export function jeuxAimes(ctx: Contexte, n = 3, jour = Math.floor(ctx.maintenant.getTime() / 86400000)): Jeu[] {
+  const l = ctx.donnees.jeux
+    .filter((j) => { const st = statutDe(ctx, j); return (st === 'veux' || ((st === 'fini' || st === 'encours' || st === 'aie' || st === 'rejouer') && j.t >= 2)); })
+    .sort((a, b) => b.t - a.t || compareNom(a.n, b.n));
+  if (l.length <= n) return l;
+  const depart = (jour * 7) % l.length;
+  return Array.from({ length: n }, (_, i) => l[(depart + i * Math.max(1, Math.floor(l.length / n))) % l.length]);
 }

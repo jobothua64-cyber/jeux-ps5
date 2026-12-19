@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import brut from '../data/jeux-ps5-donnees.json';
-import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, InfoRawg, Jeu, MesChoix, Statut } from './types';
-import { appliquerCorrections, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
+import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
 import { raisonTri, garderMeilleurs } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
@@ -13,6 +13,9 @@ export interface ActionToast { label: string; faire: () => void }
 interface Toast { id: number; titre: string; texte: string; action?: ActionToast }
 
 interface Etat {
+  /** Tous les autres jeux PS4/PS5 vus sur RAWG (recherche), chargés à la demande */
+  indexJeux: Jeu[] | null;
+  chargerIndex: () => void;
   ctx: Contexte;
   choix: MesChoix;
   definirStatut: (j: Jeu, s: Statut) => void;
@@ -82,6 +85,15 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const maintenant = useMaintenant();
   const [rawg, setRawg] = useState<DonneesRawg | null>(null);
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
+  const [indexJeux, setIndexJeux] = useState<Jeu[] | null>(null);
+  const indexDemande = useRef(false);
+  const chargerIndex = useCallback(() => {
+    if (indexDemande.current) return;
+    indexDemande.current = true;
+    fetch(`${import.meta.env.BASE_URL}index-jeux.json`).then((r) => (r.ok ? r.json() : null))
+      .then((x: IndexJeux | null) => setIndexJeux((x?.jeux ?? []).filter((e) => e?.n).map((e) => depuisIndex(e, x!.prefixeImage))))
+      .catch(() => { setIndexJeux([]); });
+  }, []);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [journalVersion, setJV] = useState(0);
   const idToast = useRef(0);
@@ -251,7 +263,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

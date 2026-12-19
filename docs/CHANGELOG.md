@@ -1,5 +1,10 @@
 # Journal des versions
 
+## v6.6 — 19/12/2026 soir
+- Recherche dans tous les jeux PS4/PS5 vus sur RAWG, même hors de ta liste ; ajout à ta liste depuis la fiche.
+- Collection en rangées par genre (Action, Aventure, RPG et quêtes, Tir, À plusieurs…), « Tout voir » par genre.
+- Jeux similaires : rangées « Parce que tu aimes X » et bouton « ≈ Similaires » sur chaque jeu.
+
 ## v6.5 — 19/12/2026 soir
 - Descriptions des Découvertes en français (833 jeux traduits, marqués « RAWG, traduit en français »).
   Textes RAWG sans intérêt (bonus d'édition, précommande) : plus de description.

@@ -8,6 +8,7 @@ export const ICONES = {
   accueil: <path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" />,
   swipe: <><rect x="6" y="3" width="12" height="17" rx="2.5" /><path d="M2 8l2 3-2 3M22 8l-2 3 2 3" /></>,
   collection: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  rangees: <><rect x="3" y="4" width="5" height="6" rx="1" /><rect x="10" y="4" width="5" height="6" rx="1" /><rect x="17" y="4" width="4" height="6" rx="1" /><rect x="3" y="14" width="5" height="6" rx="1" /><rect x="10" y="14" width="5" height="6" rx="1" /><rect x="17" y="14" width="4" height="6" rx="1" /></>,
   liste: <path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" />,
   panier: <><path d="M3 4h3l2 11h11l2-8H7" /><circle cx="9" cy="19" r="1.5" /><circle cx="18" cy="19" r="1.5" /></>,
   profil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,

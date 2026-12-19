@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Donnees, MesChoix } from '../src/types';
 import * as L from '../src/logique';
-import { chargerChoix, lireSauvegarde, creerSauvegarde, rappelExport, CLE_EXPORT, type Stockage } from '../src/sauvegarde';
+import { chargerChoix, nettoyerAjout, lireSauvegarde, creerSauvegarde, rappelExport, CLE_EXPORT, type Stockage } from '../src/sauvegarde';
 
 const d = brut as unknown as Donnees;
 const AVANT = new Date('2026-12-16T20:00:00Z');
@@ -322,5 +322,35 @@ describe('sauvegarde', () => {
     s.setItem(CLE_EXPORT, '2026-12-01T00:00:00Z');
     expect(rappelExport(s, new Date('2026-12-10T00:00:00Z'))).toBe(false);
     expect(rappelExport(s, new Date('2026-12-16T00:00:00Z'))).toBe(true);
+  });
+});
+
+describe('recherche hors liste et rangées par genre', () => {
+  it('jeu de l’index → jeu de l’appli (image remise en entier)', () => {
+    const j = L.depuisIndex({ n: 'Jeu Test', y: 2021, p: 'PS5', g: 'tir', m: 's', t: 1, s: 'jeu-test', i: 'games/a/b.jpg', c: 81, e: ['Shooter'] }, 'https://media.rawg.io/media/');
+    expect(j.rawg?.image).toBe('https://media.rawg.io/media/games/a/b.jpg');
+    expect(j.rawg?.metacritic).toBe(81);
+    expect(j.src).toBe('rawg');
+  });
+
+  it('genres détaillés : plusieurs par jeu, coop ajoutée, repli sur ta catégorie', () => {
+    const base = { n: 'X', y: 2020, p: 'PS5' as const, d: '', t: 1 };
+    expect(L.genresDetail({ ...base, g: 'rpg', m: 'sc' }, ['Action', 'RPG'])).toEqual(['action', 'rpg', 'coop']);
+    expect(L.genresDetail({ ...base, g: 'course', m: 's' }, [])).toEqual(['course']);
+    expect(L.genresDetail({ ...base, g: 'inde', m: 's' }, ['Casual'])).toEqual(['detente']);
+  });
+
+  it('recherche par nom : tous les mots, sans accents ni ponctuation', () => {
+    expect(L.nomCorrespond('Marvel’s Spider-Man 2', 'spider man')).toBe(true);
+    expect(L.nomCorrespond('Pokémon', 'pokemon')).toBe(true);
+    expect(L.nomCorrespond('Elden Ring', 'ring zelda')).toBe(false);
+    expect(L.nomCorrespond('Elden Ring', '  ')).toBe(false);
+  });
+
+  it('jeu ajouté depuis la recherche : sa fiche RAWG est gardée, rien d’autre', () => {
+    const j = nettoyerAjout({ n: 'Jeu Test', y: 2021, p: 'PS5', g: 'tir', m: 's', t: 1, rawg: { slug: 'jeu-test', image: 'https://media.rawg.io/media/x.jpg', metacritic: 81, genres: ['Shooter'], pirate: 'x' } });
+    expect(j?.rawg).toMatchObject({ slug: 'jeu-test', image: 'https://media.rawg.io/media/x.jpg', metacritic: 81, genres: ['Shooter'] });
+    expect(j?.rawg).not.toHaveProperty('pirate');
+    expect(nettoyerAjout({ n: 'Autre', rawg: { slug: 'a', image: 'https://exemple.com/x.jpg' } })?.rawg?.image).toBeNull();
   });
 });

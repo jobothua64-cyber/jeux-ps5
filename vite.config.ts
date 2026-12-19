@@ -40,9 +40,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // L'index de recherche (tous les jeux PS4/PS5) est lourd : chargé seulement quand on cherche
+        globIgnores: ['**/index-jeux.json'],
         navigateFallback: 'index.html',
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('/index-jeux.json'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'index-jeux', expiration: { maxEntries: 2 } },
+          },
           {
             urlPattern: ({ url }) => url.hostname === 'media.rawg.io',
             handler: 'CacheFirst',

@@ -129,7 +129,23 @@ export function nettoyerAjout(x: unknown): Jeu | null {
   const m = typeof o.m === 'string' && /^[slceo]{1,5}$/.test(o.m) ? o.m : 's';
   const t = typeof o.t === 'number' && Number.isInteger(o.t) && o.t >= -2 && o.t <= 3 ? o.t : -1;
   const d = typeof o.d === 'string' ? o.d.slice(0, 200) : '';
-  return { n, y, p, g, m, t, d, src: 'perso' };
+  const j: Jeu = { n, y, p, g, m, t, d, src: 'perso' };
+  // Jeu ajouté depuis la recherche : on garde sa fiche RAWG (image sur media.rawg.io seulement)
+  const r = o.rawg as Record<string, unknown> | undefined;
+  if (r && typeof r === 'object' && typeof r.slug === 'string' && /^[a-z0-9-]{1,120}$/.test(r.slug)) {
+    const num = (v: unknown, max: number) => (typeof v === 'number' && v >= 0 && v <= max ? v : null);
+    j.rawg = {
+      slug: r.slug,
+      image: typeof r.image === 'string' && r.image.startsWith('https://media.rawg.io/') ? r.image.slice(0, 300) : null,
+      captures: [],
+      metacritic: num(r.metacritic, 100),
+      released: null,
+      note: num(r.note, 5),
+      duree: num(r.duree, 1000),
+      genres: Array.isArray(r.genres) ? r.genres.filter((x): x is string => typeof x === 'string').slice(0, 3).map((x) => x.slice(0, 40)) : [],
+    };
+  }
+  return j;
 }
 
 export function lireAjouts(s: Stockage | undefined): Jeu[] {
