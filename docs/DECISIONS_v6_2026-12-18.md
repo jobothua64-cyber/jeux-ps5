@@ -33,3 +33,4 @@
 | 29 | Un jeu enlevé peut être remis à la main (Moi → Diagnostic) | Claude (rien de silencieux) | Aucune perte définitive |
 | 30 | Trop enlevé (600 Découvertes restantes) : on retire les règles ajoutées par Claude sans demande (quasi inconnu, VR, casual console) ; on garde toutes celles de Joakim | Joakim (« t'as pas abusé ») + Claude (erreur reconnue) | Environ +500 à +650 Découvertes, à vérifier en ligne |
 | 31 | Petits jeux casual sur console et jeux quasi inconnus gardés ; avant 2013 et rétro : seuls les meilleurs (même barre que l'horreur) | Joakim (19/12) | Red Dead Redemption, les grands jeux rétro reviennent |
+| 32 | Étiquettes RAWG fausses trop souvent : plus jamais seules pour enlever un jeu (noms, ton genre, ou 2 étiquettes ensemble) | Claude (erreur reconnue, « t'as pas enlevé des trucs ? ») | 65 de tes jeux reviennent (dont God of War, Returnal, Prey, Stray, Forza Horizon 5) |

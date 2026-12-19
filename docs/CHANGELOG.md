@@ -11,6 +11,11 @@
 - Correction du soir (trop de jeux enlevés : 600 Découvertes restantes sur 2 373) : retrait de 3 règles que Joakim
   n'avait pas demandées : « quasi inconnu » (432 jeux), réalité virtuelle (69), « casual » sur console (Unpacking,
   PowerWash…). « Jeu mobile » = sorti aussi sur téléphone ET petit jeu (casual, arcade, cartes).
+- 19/12 : erreur corrigée : les étiquettes RAWG (remplies par les joueurs) enlevaient à tort 136 de tes jeux
+  (God of War « souls-like », Days Gone / Batman / Death Stranding « horreur », Tekken « animé », Forza « mobile »…).
+  Genre Elden Ring : liste de noms ; animé/JRPG : « jrpg » + animé ou tour par tour ; horreur : ton genre pour tes jeux,
+  horreur + survival/psychological pour les Découvertes (hors tir) ; mobile : casual/cartes seulement. 136 → 71.
+  Diagnostic : ceux que tu avais choisis sont en tête, marqués.
 - 19/12 : avant 2013 et graphismes rétro : seuls les meilleurs restent (presse ≥ 88, sinon joueurs ≥ 4,4/5), comme l'horreur.
 - Moi → Diagnostic : liste des jeux enlevés avec la raison, bouton « Remettre » (tes choix sont gardés).
 

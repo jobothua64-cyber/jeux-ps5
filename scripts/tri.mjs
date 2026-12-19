@@ -8,7 +8,7 @@
  * opts : { decouverte }  true pour les jeux du catalogue (règles en plus)
  */
 
-export const VERSION_TRI = 1;
+export const VERSION_TRI = 1; // ne change que si de nouvelles données RAWG sont nécessaires
 
 /** Les seuls gardés dans leur série : le meilleur Yakuza et le dernier F1 */
 export const GARDES = ['Yakuza 0', 'F1 25'];
@@ -34,23 +34,30 @@ const SERIES = [
   [/yakuza|like a dragon|ryu ga gotoku|judgment\b|lost judgment/i, 'Yakuza (seul Yakuza 0 reste)'],
   [/^f1\b|^f1[\s®™]|formula ?1|formula one/i, 'F1 (seul F1 25 reste)'],
   [/demon'?s souls|dark souls|elden ring/i, 'Souls'],
-  [/sekiro|bloodborne|\blies of p\b|\bnioh\b|lords of the fallen|mortal shell|salt and (sanctuary|sacrifice)|wo long|code vein|the surge|thymesia|black myth/i, 'genre Elden Ring'],
+  [/sekiro|bloodborne|\blies of p\b|\bnioh\b|lords of the fallen|mortal shell|salt and (sanctuary|sacrifice)|wo long|code vein|the surge|thymesia|black myth|wuchang|\bremnant\b|steelrising/i, 'genre Elden Ring'],
 ];
+/*
+ * 19/12 : les étiquettes RAWG sont remplies par les joueurs et souvent fausses
+ * (God of War « souls-like », Days Gone ou Batman « horreur », Tekken « animé », Forza « mobile »…).
+ * On ne s'en sert plus que là où elles sont fiables, et toujours à plusieurs :
+ * - genre Elden Ring : liste de noms seulement ;
+ * - animé / JRPG : « jrpg » ET (« anime » ou tour par tour) ;
+ * - horreur : ton genre « horreur » pour tes jeux ; pour les Découvertes, horreur + survival/psychological horror, hors jeux de tir.
+ */
 
 const TAGS = [
-  [['souls-like', 'soulslike'], 'genre Elden Ring'],
-  [['anime', 'jrpg', 'visual-novel'], 'style animé / JRPG'],
   [['top-down'], 'vue de dessus'],
 ];
+const TAGS_ANIME = ['anime', 'jrpg', 'visual-novel', 'souls-like', 'soulslike'];
 const TAGS_HORREUR = ['horror', 'survival-horror', 'psychological-horror'];
 const TAGS_RETRO = ['retro', 'pixel-graphics', '8-bit', '16-bit'];
 const TAGS_TOUR = ['turn-based', 'turn-based-combat', 'turn-based-tactics'];
 // Gardés dans les fichiers publiés pour pouvoir remettre la règle VR si besoin
 const TAGS_VR = ['vr', 'virtual-reality', 'vr-only', 'vr-support-only'];
-const GENRES_MOBILE = ['Casual', 'Arcade', 'Educational', 'Card', 'Board Games'];
+const GENRES_MOBILE = ['Casual', 'Educational', 'Card', 'Board Games'];
 
 /** Les tags RAWG utiles au tri (on ne garde que ceux-là dans les fichiers publiés) */
-export const TAGS_UTILES = [...new Set([...TAGS.flatMap(([t]) => t), ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_TOUR, ...TAGS_VR])];
+export const TAGS_UTILES = [...new Set([...TAGS.flatMap(([t]) => t), ...TAGS_ANIME, ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_TOUR, ...TAGS_VR])];
 
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const GARDES_N = new Set(GARDES.map(norm));
@@ -65,12 +72,17 @@ export function raisonTri(jeu, info, opts = {}) {
   const mc = info?.metacritic ?? null;
   // « Les meilleurs » : presse ≥ 88, sinon joueurs ≥ 4,4/5 avec 100 avis (même barre pour horreur, rétro, avant 2013)
   const meilleur = mc != null ? mc >= HORREUR_MIN : (info?.note ?? 0) >= HORREUR_JOUEURS_MIN && (info?.votes ?? 0) >= 100;
-  if ((jeu?.g === 'horreur' || TAGS_HORREUR.some((t) => tags.has(t))) && !meilleur) return `horreur (sous ${HORREUR_MIN}/100)`;
+  const horreur = opts.decouverte
+    ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !genres.has('Shooter')
+    : jeu?.g === 'horreur';
+  if (horreur && !meilleur) return `horreur (sous ${HORREUR_MIN}/100)`;
   if (TAGS_RETRO.some((t) => tags.has(t)) && !meilleur) return `graphismes rétro (sous ${HORREUR_MIN}/100)`;
   for (const [ts, raison] of TAGS) if (ts.some((t) => tags.has(t))) return raison;
-  if (genres.has('RPG') && TAGS_TOUR.some((t) => tags.has(t))) return 'RPG tour par tour';
+  const tour = TAGS_TOUR.some((t) => tags.has(t));
+  if (tags.has('jrpg') && (tags.has('anime') || tour)) return 'style animé / JRPG';
+  if (genres.has('RPG') && tour) return 'RPG tour par tour';
   if (genres.has('Puzzle')) return 'puzzle';
-  // Jeu mobile : sorti aussi sur téléphone ET petit jeu (casual, arcade, cartes…). Les gros jeux sortis sur iPhone restent.
+  // Jeu mobile : sorti aussi sur téléphone ET petit jeu (casual, cartes…). Les gros jeux sortis sur iPhone restent.
   if (info?.mobile && GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile';
   if (jeu?.y && jeu.y < ANNEE_MIN && !meilleur) return `ancien jeu (avant ${ANNEE_MIN}, sous ${HORREUR_MIN}/100)`;
   if (opts.decouverte) {

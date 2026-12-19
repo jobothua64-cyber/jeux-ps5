@@ -17,10 +17,18 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Resident Evil 7', 2017, 'horreur'), { metacritic: 85 })).toMatch(/horreur/);
     expect(raisonTri(j('Resident Evil 4', 2023, 'horreur'), { metacritic: null, note: 4.57, votes: 659 })).toBeNull();
     expect(raisonTri(j('Dead Space', 2023, 'horreur'), { metacritic: null, note: 4.33, votes: 371 })).toMatch(/horreur/);
-    expect(raisonTri(j('Jeu tagué', 2020, 'aventure'), { tags: ['survival-horror'], metacritic: 70 })).toMatch(/horreur/);
+    // Découvertes : il faut horreur + survival/psychological horror, et pas un jeu de tir (étiquettes RAWG peu fiables)
+    expect(raisonTri(j('Zombies', 2020, 'horreur'), { tags: ['horror', 'survival-horror'], metacritic: 70 }, { decouverte: true })).toMatch(/horreur/);
+    expect(raisonTri(j('Batman', 2015, 'horreur'), { tags: ['horror'], metacritic: 81 }, { decouverte: true })).toBeNull();
+    expect(raisonTri(j('Metro', 2019, 'horreur'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 81 }, { decouverte: true })).toBeNull();
+    // Tes jeux : seul ton genre « horreur » compte, pas l'étiquette RAWG
+    expect(raisonTri(j('Days Gone', 2019, 'postapo'), { tags: ['horror', 'survival-horror'], metacritic: 74 })).toBeNull();
   });
   it('animé, JRPG, tour par tour, vue de dessus, rétro, puzzle, mobile, ancien', () => {
-    expect(raisonTri(j('A'), { tags: ['anime'] })).toBe('style animé / JRPG');
+    expect(raisonTri(j('A'), { tags: ['anime', 'jrpg'] })).toBe('style animé / JRPG');
+    expect(raisonTri(j('Tekken 8'), { tags: ['anime'] })).toBeNull(); // « anime » seul : étiquette peu fiable
+    expect(raisonTri(j('God of War', 2018), { tags: ['souls-like'], metacritic: 94 })).toBeNull(); // souls-like : noms seulement
+    expect(raisonTri(j('Forza Horizon 5', 2021), { genres: ['Racing', 'Arcade'], mobile: true })).toBeNull();
     expect(raisonTri(j('B'), { tags: ['turn-based'], genres: ['RPG'] })).toBe('RPG tour par tour');
     expect(raisonTri(j('XCOM-like'), { tags: ['turn-based'], genres: ['Strategy'] })).toBeNull();
     expect(raisonTri(j('C'), { tags: ['top-down'] })).toBe('vue de dessus');
@@ -28,7 +36,7 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Celeste'), { tags: ['pixel-graphics'], metacritic: 92 })).toBeNull(); // rétro : les meilleurs restent
     expect(raisonTri(j('E'), { genres: ['Adventure', 'Puzzle'] })).toBe('puzzle');
     expect(raisonTri(j('Unpacking'), { genres: ['Casual'] })).toBeNull(); // casual sur console seulement : reste
-    expect(raisonTri(j('G'), { genres: ['Arcade'], mobile: true })).toBe('jeu mobile');
+    expect(raisonTri(j('G'), { genres: ['Casual'], mobile: true })).toBe('jeu mobile');
     expect(raisonTri(j('Gros jeu aussi sur iPhone'), { genres: ['Action'], mobile: true })).toBeNull();
     expect(raisonTri(j('Jeu VR'), { tags: ['vr'] })).toBeNull();
     expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'], metacritic: 85 })).toMatch(/ancien/);
