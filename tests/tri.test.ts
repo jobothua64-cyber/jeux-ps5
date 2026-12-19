@@ -16,7 +16,10 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j("Baldur's Gate III", 2023), { genres: ['RPG'], tags: ['turn-based'] })).toBeNull();
     expect(raisonTri(j('The Witcher 3: Wild Hunt', 2015), {})).toBeNull();
     // Vieux jeux PS2 ressortis sur PS4 : enlevés ; la version refaite (Definitive Edition) reste
-    expect(raisonTri(j('Grand Theft Auto: Vice City', 2002), { metacritic: 94 })).toMatch(/vieux jeu/);
+    // Vieux jeux (avant 2013) : seuls les meilleurs restent ; la version refaite remplace l'ancienne (doublon)
+    expect(raisonTri(j('Grand Theft Auto: Vice City', 2002), { metacritic: 94 })).toBeNull();
+    expect(raisonTri(j('Syphon Filter', 1999), { metacritic: 80 })).toMatch(/ancien/);
+    expect([...garderMeilleurs([{ jeu: { n: 'Grand Theft Auto: San Andreas', y: 2004 }, info: { metacritic: 95 } }, { jeu: { n: 'Grand Theft Auto: San Andreas – The Definitive Edition', y: 2021 }, info: { metacritic: 60 } }]).keys()]).toEqual(['Grand Theft Auto: San Andreas']);
     expect(raisonTri(j('Grand Theft Auto: San Andreas – The Definitive Edition', 2021), { metacritic: 75 })).toBeNull();
   });
   it('horreur : seuls les meilleurs (presse ≥ 88, sinon joueurs ≥ 4,4 avec 100 avis)', () => {
@@ -32,7 +35,7 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Days Gone', 2019, 'postapo'), { tags: ['horror', 'survival-horror'], metacritic: 74 })).toBeNull();
   });
   it('animé, JRPG, tour par tour, vue de dessus, rétro, puzzle, mobile, ancien', () => {
-    expect(raisonTri(j('A'), { tags: ['anime', 'jrpg'] })).toBe('animé / jeu japonais');
+    expect(raisonTri(j('A'), { tags: ['anime', 'jrpg'] })).toMatch(/animé/);
     expect(raisonTri(j('Tekken 8'), { tags: ['anime'] })).toBeNull(); // « anime » seul : étiquette peu fiable
     expect(raisonTri(j('God of War', 2018), { tags: ['souls-like'], metacritic: 94 })).toBeNull(); // souls-like : noms seulement
     expect(raisonTri(j('Forza Horizon 5', 2021), { genres: ['Racing', 'Arcade'], mobile: true })).toBeNull();
@@ -41,12 +44,12 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('C'), { tags: ['top-down'] })).toBe('vue de dessus');
     expect(raisonTri(j('D'), { tags: ['pixel-graphics'], metacritic: 75 })).toMatch(/rétro/);
     expect(raisonTri(j('Celeste'), { tags: ['pixel-graphics'], metacritic: 92 })).toBeNull(); // rétro : les meilleurs restent
-    expect(raisonTri(j('E'), { genres: ['Adventure', 'Puzzle'] })).toBe('puzzle');
+    expect(raisonTri(j('E'), { genres: ['Adventure', 'Puzzle'] })).toMatch(/puzzle/);
     expect(raisonTri(j('Unpacking'), { genres: ['Casual'] })).toBeNull(); // casual sur console seulement : reste
     expect(raisonTri(j('G'), { genres: ['Casual'], mobile: true })).toBe('jeu mobile');
     expect(raisonTri(j('Gros jeu aussi sur iPhone'), { genres: ['Action'], mobile: true })).toBeNull();
     expect(raisonTri(j('Jeu VR'), { tags: ['vr'] })).toBeNull();
-    expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'], metacritic: 85 })).toMatch(/vieux jeu/); // avant 2010 : enlevé même bien noté
+    expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'], metacritic: 85 })).toMatch(/ancien/);
     expect(raisonTri(j('Child of Light', 2011), { metacritic: 80 })).toMatch(/ancien/);
     expect(raisonTri(j('Red Dead Redemption', 2010), { metacritic: 95 })).toBeNull(); // avant 2013 : les meilleurs restent
   });
@@ -56,7 +59,13 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Ghost of Yōtei', 2025, 'aventure'), { metacritic: 87, votes: 500, genres: ['Action'] }, { decouverte: true })).toBeNull();
   });
   it('19/12 : animés, soirée, rythme, enfants, The Evil Within, démos', () => {
-    for (const n of ['Persona 4 Golden', 'Naruto Shippuden', 'Disgaea 5', 'The Alliance Alive HD', 'Ōkami HD', 'The Jackbox Party Pack 3', "Let's Sing Queen", 'Just Dance 2024', 'The Evil Within 2', 'Metal Gear Solid V', 'The Walking Dead: Season Two', 'Resident Evil 2 (1-Shot Demo)']) {
+    // Animés / jeux japonais : seuls les meilleurs (décision du 19/12 après-midi)
+    for (const n of ['Persona 4 Golden', 'Naruto Shippuden', 'Disgaea 5', 'The Alliance Alive HD', 'Ōkami HD']) {
+      expect(raisonTri(j(n), { metacritic: 75 }), n).toMatch(/animé/);
+    }
+    expect(raisonTri(j('Persona 5 Royal'), { metacritic: 95 })).toBeNull();
+    expect(raisonTri(j('Cocoon'), { genres: ['Puzzle'], metacritic: 88 })).toBeNull(); // puzzle : les meilleurs restent
+    for (const n of ['The Jackbox Party Pack 3', "Let's Sing Queen", 'Just Dance 2024', 'The Evil Within 2', 'Metal Gear Solid V', 'The Walking Dead: Season Two', 'Resident Evil 2 (1-Shot Demo)']) {
       expect(raisonTri(j(n), { metacritic: 95 }), n).not.toBeNull();
     }
     expect(raisonTri(j('Skylanders Imaginators'), { metacritic: 80 })).toMatch(/enfants/);

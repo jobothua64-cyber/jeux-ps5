@@ -1,5 +1,10 @@
 # Journal des versions
 
+## v6.2 — 19/12/2026 après-midi
+- Vieux jeux d'avant 2010, puzzle, animés et jeux japonais : les meilleurs reviennent (presse ≥ 88, sinon joueurs ≥ 4,4/5).
+  Exemples : Persona 5, Dragon Quest XI, NieR Automata, Tetris Effect, Cocoon, GTA Vice City, Uncharted 2.
+- Doublon ancienne / nouvelle version (GTA San Andreas → Definitive Edition) : la nouvelle reste.
+
 ## v6.1 « Un seul par catégorie » — 19/12/2026
 - Un seul jeu par catégorie : rallye, course auto, moto, chaque sport (NFL, basket, hockey, golf, tennis…), ferme, métier ;
   le meilleur de chaque licence (Batman, Marvel, DC, Harry Potter, Star Wars, One Piece…).

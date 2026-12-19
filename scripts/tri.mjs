@@ -24,10 +24,8 @@ const GARDES_RE = [/^baldur'?s gate (3|iii)$/i, /^elden ring$/i, /^the witcher 3
  *  note des joueurs ≥ 4,4/5 (= 88/100) avec au moins 100 avis */
 export const HORREUR_MIN = 88;
 export const HORREUR_JOUEURS_MIN = 4.4;
-/** Jeux d'avant cette année : « jeux d'anciens temps », seuls les meilleurs restent */
+/** Jeux d'avant cette année : « jeux d'anciens temps », seuls les meilleurs restent (GTA Vice City compris, décision du 19/12 après-midi) */
 export const ANNEE_MIN = 2013;
-/** Avant cette année (PS1, PS2, début PS3) : enlevés même très bien notés (« graphismes dégueulasses ») */
-export const ANNEE_VIEUX = 2010;
 /** Plus de minimum d'avis (la règle « quasi inconnu » enlevait 432 Découvertes sans demande) */
 export const AVIS_MIN = 0;
 
@@ -47,8 +45,6 @@ const SERIES = [
   [/sekiro|bloodborne|\blies of p\b|\bnioh\b|lords of the fallen|mortal shell|salt and (sanctuary|sacrifice)|wo long|code vein|the surge|thymesia|black myth|wuchang|\bremnant\b|steelrising/i, 'genre Elden Ring'],
   [/metal gear/i, 'Metal Gear'],
   [/walking dead/i, 'The Walking Dead'],
-  // Animés et jeux japonais (sauf le meilleur One Piece, voir plus bas)
-  [/naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i, 'animé / jeu japonais'],
   // Rythme, karaoké, danse
   [/let'?s sing|singstar|we sing|just dance|dance central|rock band|guitar hero|beat saber|taiko|fuser|dj hero|rocksmith|sing party|karaoke|everybody dance|zumba|hatsune|thumper|avicii|metronomicon|synth riders|pistol whip|necrodancer|chime sharp|audica|parappa|no straight roads|soundfall|aaero|stray gods/i, 'karaoké / danse / rythme'],
   // Jeux de soirée et de société (genre Let's Sing : « c'est mort »)
@@ -60,6 +56,9 @@ const SERIES = [
   [/five nights at freddy|freddy fazbear|ultimate custom night/i, 'Five Nights at Freddy\'s'],
   [/resident evil (code|\(2002\)|revelations|7 (not a hero|end of zoe))|end of zoe|castlevania requiem|ghosts 'n goblins|wonder boy|bubble bobble|arcade game series|space invaders|gunbarich|double dragon|bomberman|dragon'?s dogma: dark arisen/i, 'vieux jeu Capcom / arcade ressorti'],
 ];
+
+/* ---------- Animés et jeux japonais : seuls les meilleurs (le meilleur One Piece est choisi à part) ---------- */
+const ANIME = /naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i;
 
 /* ---------- Jeux pour enfants (genre Skylanders, Darksiders) : seuls les meilleurs (ex. Ratchet & Clank) ---------- */
 const ENFANTS = /skylanders|darksiders|disney|paw patrol|pj masks|spongebob|bob l'eponge|nickelodeon|minions|toy story|kung fu panda|peppa|bluey|my little pony|hot wheels|\blego\b|sackboy|ratchet|knack|crash bandicoot|crash team|spyro|sonic|rayman|yooka|kao the kangaroo|smurfs|schtroumpfs|astérix|asterix|gigantosaurus|ben 10|teenage mutant|tmnt|looney|scooby|trolls|shrek|madagascar|how to train your dragon|jumanji|ninjago|playmobil|barbie|monster high|transformers|minecraft|plants vs\.? zombies|peanuts|ice age|dreamworks|adventure time|steven universe|rabbids|toejam|lucky's tale|skylar & plux|ape escape|jak and daxter|\bsly\b|tearaway|costume quest|power rangers|g\.i\. joe|the last tinker|knights and bikes|portal knights/i;
@@ -117,6 +116,7 @@ export function raisonTri(jeu, info, opts = {}) {
     ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !genres.has('Shooter')
     : jeu?.g === 'horreur' || /evil within/i.test(nom);
   if (horreur && !meilleur) return `horreur (${sauf})`;
+  if (ANIME.test(nom) && !meilleur) return `animé / jeu japonais (${sauf})`;
   if (ENFANTS.test(nom) && !meilleur) return `jeu pour enfants, genre Skylanders (${sauf})`;
   if (THRILLERS.test(nom) && !meilleur) return `thriller à choix (${sauf})`;
   if (ROBOTS_MONSTRES.test(nom) && !meilleur) return `robots / monstres (${sauf})`;
@@ -128,12 +128,11 @@ export function raisonTri(jeu, info, opts = {}) {
   if (TAGS_2D.some((t) => tags.has(t)) && !meilleur) return `jeu en 2D (${sauf})`;
   if (tags.has('top-down')) return 'vue de dessus';
   const tour = TAGS_TOUR.some((t) => tags.has(t));
-  if (tags.has('jrpg') && (tags.has('anime') || tour)) return 'animé / jeu japonais';
+  if (tags.has('jrpg') && (tags.has('anime') || tour) && !meilleur) return `animé / jeu japonais (${sauf})`;
   if (genres.has('RPG') && tour) return 'RPG tour par tour';
-  if (genres.has('Puzzle')) return 'puzzle';
+  if (genres.has('Puzzle') && !meilleur) return `puzzle (${sauf})`;
   // Jeu mobile : sorti aussi sur téléphone ET petit jeu (casual, cartes…). Les gros jeux sortis sur iPhone restent.
   if (info?.mobile && GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile';
-  if (jeu?.y && jeu.y < ANNEE_VIEUX) return `vieux jeu (avant ${ANNEE_VIEUX})`;
   if (jeu?.y && jeu.y < ANNEE_MIN && !meilleur) return `ancien jeu (avant ${ANNEE_MIN}, ${sauf})`;
   if (opts.decouverte && (info?.parents ?? 0) > 0) return 'extension (DLC)';
   return null;
@@ -188,7 +187,7 @@ export function groupeDe(jeu, info) {
 const EDITIONS = /\b(remastered|remaster|(definitive|complete|enhanced|ultimate|special|deluxe|gold|classic|game of the year|goty|premier|landmark|valhalla|unstoppable|slayer|console|spacer'?s choice|crimewave|full clip|season pass|ultimate evil) edition|director'?s cut|eternal collection|20 year celebration|re-?elected|re-?reckoning)\b.*$/i;
 /** Nom de base d'un jeu sans sa version : « The Witcher 3 Wild Hunt - Complete Edition » → « the witcher 3 wild hunt » */
 export function cleEdition(nom) {
-  return norm(sansAccents(nom)).replace(/\(\d{4}\)/g, '').replace(EDITIONS, '').replace(/[^a-z0-9]+/g, ' ').trim() || norm(nom);
+  return norm(sansAccents(nom)).replace(/\(\d{4}\)/g, '').replace(EDITIONS, '').replace(/[^a-z0-9]+/g, ' ').replace(/( the)? *$/, '').trim() || norm(nom);
 }
 
 /**
