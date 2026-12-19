@@ -61,6 +61,8 @@ const SERIES = [
 const ANIME = /naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i;
 
 /* ---------- Extensions vendues à part (RAWG ne les marque pas toujours comme DLC) ---------- */
+/** Horreur repérée au nom (décision du 19/12 au soir : « horreur, vampires, etc. ») */
+const HORREUR_NOM = /vampire|vampyr|dracula|werewolf|\bzombi|resident evil|silent hill|dead space|outlast|amnesia|layers of fear|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|the devil in me|evil within|five nights at freddy|poppy playtime|dead by daylight|friday the 13th|texas chain saw|the callisto|alien: isolation|blair witch|the medium\b|visage\b|scorn\b|the mortuary/i;
 const DLC = /blood and wine|hearts of stone|left behind|taken king|iceborne|reaper of souls|afterbirth|burial at sea|the following\b|mooncrash|freedom cry|far harbor|nuka-world|automatron|wasteland workshop|shadowkeep|forsaken|beyond light|warmind|curse of osiris|rise of iron|house of wolves|the dark below|trespasser|phantom liberty|the consequence|the executioner|the assignment|not a hero|end of zoe|in the name of the tsar|they shall not pass|second assault|naval strike|lost on mars|legacy of the first blade|peril on gorgon|heist of the handsome|elsweyr|greymoor|summerset|baba yaga|cold darkness|bad blood|the foundation|the heist|turf wars|silver lining|city that never sleeps|delicious last course/i;
 
 /* ---------- Jeux pour enfants (genre Skylanders, Darksiders) : seuls les meilleurs (ex. Ratchet & Clank) ---------- */
@@ -117,11 +119,12 @@ export function raisonTri(jeu, info, opts = {}) {
   const genres = new Set(info?.genres ?? []);
   const meilleur = estMeilleur(info);
   const sauf = `sauf les meilleurs`;
+  // Découvertes : horreur + survival/psychological horror (les jeux de tir aussi depuis le 19/12 au soir) ; tes jeux : ton genre « horreur »
   const horreur = opts.decouverte
-    ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !genres.has('Shooter')
-    : jeu?.g === 'horreur' || /evil within/i.test(nom);
+    ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !/^metro\b/i.test(nom) // Metro : ta série (Metro Exodus dans tes Je veux)
+    : jeu?.g === 'horreur';
   // Décisions du 19/12 au soir, d'après tes « Non » du swipe (tu as écarté même les meilleurs de ces genres)
-  if (horreur) return 'horreur';
+  if (horreur || HORREUR_NOM.test(nom)) return 'horreur';
   if (ANIME.test(nom)) return 'animé / jeu japonais';
   if (DLC.test(nom)) return 'extension (DLC)';
   if (ENFANTS.test(nom) && !meilleur) return `jeu pour enfants, genre Skylanders (${sauf})`;
@@ -134,7 +137,7 @@ export function raisonTri(jeu, info, opts = {}) {
   if (TAGS_RETRO.some((t) => tags.has(t))) return 'graphismes rétro';
   if (TAGS_ROGUE.some((t) => tags.has(t))) return 'roguelike (genre Hades, Dead Cells)';
   if (TAGS_BALADE.some((t) => tags.has(t))) return 'jeu de balade / narratif (genre Firewatch)';
-  if (TAGS_2D.some((t) => tags.has(t)) && !meilleur) return `jeu en 2D (${sauf})`;
+  if (TAGS_2D.some((t) => tags.has(t))) return 'jeu en 2D'; // tous, même les meilleurs (19/12 au soir)
   if (tags.has('top-down')) return 'vue de dessus';
   const tour = TAGS_TOUR.some((t) => tags.has(t));
   if (tags.has('jrpg') && (tags.has('anime') || tour) && !meilleur) return `animé / jeu japonais (${sauf})`;

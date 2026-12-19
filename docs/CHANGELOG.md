@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v6.7 — 19/12/2026 soir
+- Jeux en 2D tous enlevés ; horreur élargie (vampires, loups-garous, zombies, jeux de tir d'horreur).
+- Genres faux corrigés (NBA 2K21, Call of Duty: WWII, Black Ops 4… n'étaient pas de l'horreur ou du post-apo).
+
 ## v6.6 — 19/12/2026 soir
 - Recherche dans tous les jeux PS4/PS5 vus sur RAWG, même hors de ta liste ; ajout à ta liste depuis la fiche.
 - Collection en rangées par genre (Action, Aventure, RPG et quêtes, Tir, À plusieurs…), « Tout voir » par genre.

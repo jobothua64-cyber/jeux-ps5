@@ -29,7 +29,12 @@ describe('tri du 18/12/2026', () => {
     // Découvertes : il faut horreur + survival/psychological horror, et pas un jeu de tir (étiquettes RAWG peu fiables)
     expect(raisonTri(j('Zombies', 2020, 'horreur'), { tags: ['horror', 'survival-horror'], metacritic: 70 }, { decouverte: true })).toMatch(/horreur/);
     expect(raisonTri(j('Batman', 2015, 'horreur'), { tags: ['horror'], metacritic: 81 }, { decouverte: true })).toBeNull();
-    expect(raisonTri(j('Metro', 2019, 'horreur'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 81 }, { decouverte: true })).toBeNull();
+    expect(raisonTri(j('Metro 2033 Redux', 2014, 'tir'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 88 }, { decouverte: true })).toBeNull();
+    // Depuis le 19/12 au soir : jeux de tir d'horreur aussi, et horreur repérée au nom (vampires, loups-garous, zombies…)
+    expect(raisonTri(j('Dead Island 2', 2023, 'tir'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 73 }, { decouverte: true })).toBe('horreur');
+    expect(raisonTri(j('Vampyr', 2018, 'aventure'), { metacritic: 72 }, { decouverte: true })).toBe('horreur');
+    expect(raisonTri(j('Vampire: The Masquerade – Swansong', 2022, 'rpg'), { metacritic: 60 })).toBe('horreur');
+    expect(raisonTri(j('Werewolf: The Apocalypse - Earthblood', 2021, 'aventure'), {}, { decouverte: true })).toBe('horreur');
     // Tes jeux : seul ton genre « horreur » compte, pas l'étiquette RAWG
     expect(raisonTri(j('Days Gone', 2019, 'postapo'), { tags: ['horror', 'survival-horror'], metacritic: 74 })).toBeNull();
   });
@@ -93,5 +98,8 @@ describe('tri du 18/12/2026', () => {
     expect(cleEdition('Valhalla Hills')).not.toBe(cleEdition('Ultimate Chicken Horse'));
     const e = garderMeilleurs([it('Diablo III', 2014, 80), it('Diablo III: Eternal Collection', 2018, 85)]);
     expect([...e.keys()]).toEqual(['Diablo III']);
+  });
+  it('2D : tous enlevés, même les meilleurs (19/12 au soir)', () => {
+    expect(raisonTri(j('Jeu 2D', 2021, 'inde'), { tags: ['2d'], metacritic: 92 }, { decouverte: true })).toBe('jeu en 2D');
   });
 });
