@@ -78,6 +78,8 @@ export interface Contexte {
   gouts?: Record<string, string>;
   /** Ordre des jeux selon tes goûts (0 = le premier du swipe) */
   rangGouts?: Record<string, number>;
+  /** Sélection Claude : nom du jeu → pourquoi */
+  selection?: Record<string, string>;
 }
 
 export function possede(d: Donnees, j: Jeu): boolean {
@@ -215,7 +217,7 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
       break;
     case 'decouvertes':
       // Les jeux remis selon tes goûts y sont aussi (Spider-Man 2… sont des jeux de ta liste de base)
-      l = j.filter((x) => aTrier(ctx, x) && (estDecouverte(x) || !!ctx.gouts?.[x.n]));
+      l = j.filter((x) => aTrier(ctx, x) && (estDecouverte(x) || !!ctx.gouts?.[x.n] || !!ctx.selection?.[x.n]));
       break;
     default:
       l = j.filter((x) => aTrier(ctx, x));

@@ -258,7 +258,7 @@ export function Swipe() {
                   {modeRevoir && actuel && <span className="pastille rose">{nomStatut(actuel as Statut)}</span>}
                 </div>
                 <AffichePrix jeu={jeu} compact />
-                {ctx.gouts?.[jeu.n] && <p className="selon-gouts" data-testid="selon-gouts"><b>Selon tes goûts</b> · {ctx.gouts[jeu.n]}</p>}
+                {ctx.selection?.[jeu.n] ? <p className="selon-gouts" data-testid="selection-claude"><b>Sélection Claude</b> · {ctx.selection[jeu.n]}</p> : ctx.gouts?.[jeu.n] && <p className="selon-gouts" data-testid="selon-gouts"><b>Selon tes goûts</b> · {ctx.gouts[jeu.n]}</p>}
                 {jeu.d ? <p className="desc">{jeu.d}</p> : (() => {
                   // Découverte : pas de texte inventé, la description et les faits RAWG
                   const r = infoRawg(jeu);

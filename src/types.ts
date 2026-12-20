@@ -52,6 +52,8 @@ export interface Jeu {
   rawg?: InfoRawg;
   /** Genre ou niveau corrigé par toi dans l'appli */
   corr?: boolean;
+  /** Sélection Claude : pourquoi Claude te le propose (son avis, pas une donnée RAWG) */
+  sel?: string;
 }
 
 export interface LignePanier {
@@ -157,6 +159,8 @@ export interface Catalogue {
   /** Découvertes enlevées par le tri à la publication, par raison */
   enleves?: Record<string, number>;
   jeux: Jeu[];
+  /** Sélection Claude (data/selection-claude.json), fiches RAWG, hors tri */
+  selection?: Jeu[];
   aVenir: { n: string; date: string | null; slug: string; image: string | null; suivis: number }[];
 }
 

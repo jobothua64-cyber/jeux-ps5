@@ -186,6 +186,20 @@ test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ 
   await expect(page.getByRole('dialog', { name: 'Fiche de Zeta Test Quest' })).toContainText('Incontournable ✎');
 });
 
+test('Sélection Claude : en tête du swipe, même vieux et sans note', async ({ page }) => {
+  const sel = { n: 'Omega Pick Test', y: 2005, p: 'PS4', g: 'tir', m: 's', t: -1, d: '', src: 'rawg', sel: 'tu as les deux premiers', rawg: { slug: 'omega-pick-test', image: null, captures: [], metacritic: null, released: '2005-01-01', note: null, votes: 0, duree: null, age: null, genres: ['Shooter'] } };
+  await page.route('**/catalogue.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', message: 'ok', jeux: [], selection: [sel], aVenir: [] } }));
+  await page.reload();
+  const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'Découvertes' }) });
+  await expect(bloc.getByTestId('info-selection')).toContainText('Sélection Claude : 1 pépites');
+  await bloc.getByRole('button', { name: 'Swiper les découvertes' }).click();
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const carte = page.getByTestId('carte-swipe');
+  await expect(carte).toHaveAttribute('aria-label', 'Omega Pick Test');
+  await expect(carte.getByTestId('selection-claude')).toContainText('Sélection Claude · tu as les deux premiers');
+});
+
 test('recherche globale (bouton loupe et touche /)', async ({ page }) => {
   await page.getByRole('button', { name: 'Rechercher' }).click();
   await page.getByLabel('Rechercher partout').fill('god of war');

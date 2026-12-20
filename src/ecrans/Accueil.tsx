@@ -193,13 +193,14 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
     ) : null,
     decouvertes: (
       <Section titre="Découvertes" icone="explorer">
-        {catalogue?.jeux?.length ? (
+        {catalogue?.jeux?.length || catalogue?.selection?.length ? (
           <div className="pile" style={{ gap: 8 }}>
             <div className="grille3" style={{ gap: 8 }}>
-              <div className="panneau plat compteur"><b>{catalogue.jeux.length}</b><span>ajoutés</span></div>
+              <div className="panneau plat compteur"><b>{(catalogue.jeux?.length ?? 0) + (catalogue.selection?.length ?? 0)}</b><span>ajoutés</span></div>
               <div className="panneau plat compteur jaune"><b>{aSwiperDecouvertes}</b><span>à trier</span></div>
               <div className="panneau plat compteur rose"><b>{ctx.donnees.jeux.filter((j) => j.src === 'rawg' && statutDe(ctx, j) === 'veux').length}</b><span>Je veux</span></div>
             </div>
+            {!!ctx.selection && Object.keys(ctx.selection).length > 0 && <p className="petit" style={{ margin: 0 }} data-testid="info-selection"><b>Sélection Claude</b> : {Object.keys(ctx.selection).filter((n) => pioche(ctx, 'decouvertes').some((j) => j.n === n)).length} pépites choisies à la main d’après tes listes, en tête du swipe.</p>}
             <button className="btn" onClick={() => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); aller('swipe'); }}>Swiper les découvertes</button>
             <div className="petit">Mis à jour le {catalogue.genere ? new Date(catalogue.genere).toLocaleDateString('fr-FR') : '—'} · {catalogue.regle ?? 'RAWG'}</div>
           </div>
