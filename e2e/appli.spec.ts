@@ -451,6 +451,7 @@ test('Collection : rangées par genre, « Parce que tu aimes », Similaires', as
 
 test('recherche : jeux hors de ta liste (index RAWG), ajout à la liste', async ({ page }) => {
   await page.route(/index-jeux\.json/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ genere: null, prefixeImage: 'https://media.rawg.io/media/', jeux: [{ n: 'Zorblax Quest Test', y: 2022, p: 'PS5', g: 'rpg', m: 's', t: 1, s: 'zorblax', c: 77, e: ['RPG'] }] }) }));
+  await page.reload(); // l'index est chargé dès l'ouverture (swipe selon tes goûts)
   await page.getByRole('button', { name: 'Rechercher' }).click();
   await page.getByLabel('Rechercher partout').fill('zorblax');
   const res = page.getByTestId('resultat-hors-liste');
@@ -473,3 +474,24 @@ test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page
   await expect(carte).not.toHaveAttribute('aria-label', 'Indiana Jones and the Great Circle');
 });
 
+
+test('swipe : les meilleurs jeux de l’index selon tes goûts, sans tes refus fermes', async ({ page }) => {
+  const e = (n: string, extra: object) => ({ n, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: n.toLowerCase().replace(/ /g, '-'), e: ['Shooter'], c: 86, q: 86, ...extra });
+  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 60 })] } }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Lancer le swipe' }).click();
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const carte = page.getByTestId('carte-swipe');
+  await expect(carte).toBeVisible();
+  const vus: string[] = [];
+  for (let k = 0; k < 12 && await carte.getByTestId('selon-gouts').count(); k++) {
+    const n = (await carte.getAttribute('aria-label'))!;
+    vus.push(n);
+    await page.getByRole('button', { name: 'Plus tard' }).click();
+    await expect(carte).not.toHaveAttribute('aria-label', n);
+  }
+  expect(vus).toContain('Zorg Tir Ultime');
+  expect(vus).not.toContain('Pixel Refus');
+  expect(vus).not.toContain('Petite Note');
+});

@@ -15,7 +15,8 @@
 
 // 2 : ajout des étiquettes 2D ; 3 : roguelike et « walking simulator » (les Découvertes sont relues une fois sur RAWG)
 // 4 : isométrique, zombies, vikings, vampires, fantasy, dragons (20/12/2026)
-export const VERSION_TRI = 4;
+// 5 : tous les jeux PS4/PS5 de RAWG, réserve « selon tes goûts » (20/12/2026)
+export const VERSION_TRI = 5;
 
 /** Toujours gardés (demandés par Joakim) : le meilleur Yakuza, le dernier F1, et les « meilleurs » cités le 19/12 */
 // 20/12 : Baldur's Gate III et The Witcher 3 retirés (tu les as mis en Non, et plus de RPG fantasy)
@@ -298,7 +299,7 @@ export function garderMeilleurs(liste) {
    par leur nom ne reviennent jamais.
    ========================================================= */
 
-const RAISONS_FERMES = /^(vampires|horreur|zombies|vikings|jeu d'avant 2010|dragons|RPG fantasy|réalité virtuelle|vue isométrique|vue de dessus|jeu en 2D|jeu d'arcade|animé|note sous|extension|démo|jeu mobile|même jeu en plusieurs versions|One Piece|licence Indiana Jones)/; // Indiana Jones : même jeu en français et en anglais
+const RAISONS_FERMES = /^(vampires|horreur|zombies|vikings|jeu d'avant 2010|dragons|RPG fantasy|réalité virtuelle|vue isométrique|vue de dessus|jeu en 2D|jeu d'arcade|animé|note sous|extension|démo|jeu mobile|même jeu en plusieurs versions|One Piece|licence Indiana Jones|graphismes rétro)/; // Indiana Jones : même jeu en français et en anglais
 const RAISONS_SERIES = new Set(SERIES.map(([, r]) => r));
 
 /** La raison peut-elle être levée par tes goûts ? (non pour tes refus fermes et les séries écartées par leur nom) */
@@ -346,4 +347,43 @@ export function selonGouts(jeu, info, refs) {
   if (s.aimes.length) return `même série que ${s.aimes.slice(0, 2).join(' et ')}`;
   if (st.aimes.length >= 2 && st.aimes.length >= 2 * st.non) return `même studio que ${st.aimes.slice(0, 2).join(' et ')}`;
   return null;
+}
+
+/**
+ * Les n jeux qui collent le mieux à tes goûts (20/12 : « remets les 300 meilleurs selon mes goûts »).
+ * cands : [{ jeu, info, q, molle }] jeux pas encore triés (q : note de tri sur 100 ; molle : enlevé avant pour une
+ *   raison tirée de tes Non, genre puzzle ou stratégie : passe après, sauf série aimée) ; refs : comme selonGouts.
+ * Score : ton taux de oui dans le genre de l'appli (40 %), dans ses genres RAWG (30 %), la note (20 %),
+ * la date de sortie (10 %, tu dis plus souvent oui aux jeux récents) ; une série que tu aimes passe devant,
+ * une série que tu as écartée est exclue.
+ * Rend [{ jeu, raison, score }] du meilleur au moins bon ; raison = phrase courte pour la carte.
+ */
+export function classerGouts(cands, refs, n, libellesGenres = {}) {
+  const parG = new Map();
+  const parGenre = new Map();
+  const parSerie = new Map();
+  const compte = (m, k, aime) => { const c = m.get(k) ?? { oui: 0, tot: 0 }; c.tot++; if (aime) c.oui++; m.set(k, c); };
+  for (const r of refs) {
+    compte(parG, r.jeu.g, r.aime);
+    for (const g of r.info?.genres ?? []) compte(parGenre, g, r.aime);
+    const s = cleSerie(r.jeu.n);
+    if (s) { const c = parSerie.get(s) ?? { oui: 0, non: 0, noms: [] }; if (r.aime) { c.oui++; if (c.noms.length < 2) c.noms.push(r.jeu.n); } else c.non++; parSerie.set(s, c); }
+  }
+  const taux = (c) => ((c?.oui ?? 0) + 1) / ((c?.tot ?? 0) + 2);
+  const res = [];
+  for (const { jeu, info, q, molle } of cands) {
+    const serie = parSerie.get(cleSerie(jeu.n));
+    if (serie && serie.non > serie.oui) continue;
+    const tg = taux(parG.get(jeu.g));
+    const genres = info?.genres ?? [];
+    const tr = genres.length ? genres.reduce((a, g) => a + taux(parGenre.get(g)), 0) / genres.length : 0.3;
+    const y = jeu.y ?? 0;
+    const score = 0.4 * tg + 0.3 * tr + 0.2 * ((q ?? 0) / 100) + 0.1 * (y >= 2018 ? 1 : y >= 2014 ? 0.5 : 0) + (serie?.oui ? 0.5 : molle ? -0.2 : 0);
+    const cg = parG.get(jeu.g);
+    const raison = serie?.oui
+      ? `même série que ${serie.noms.join(' et ')}`
+      : `${libellesGenres[jeu.g] ?? jeu.g} : tu en as gardé ${cg?.oui ?? 0} sur ${cg?.tot ?? 0}`;
+    res.push({ jeu, raison, score });
+  }
+  return res.sort((a, b) => b.score - a.score || String(a.jeu.n).localeCompare(String(b.jeu.n))).slice(0, n);
 }

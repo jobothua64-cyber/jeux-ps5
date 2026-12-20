@@ -76,6 +76,8 @@ export interface Contexte {
   maintenant: Date;
   /** Jeux remis selon tes goûts (nom → « même série que … ») : en tête du swipe */
   gouts?: Record<string, string>;
+  /** Ordre des jeux selon tes goûts (0 = le premier du swipe) */
+  rangGouts?: Record<string, number>;
 }
 
 export function possede(d: Donnees, j: Jeu): boolean {
@@ -228,8 +230,9 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
       return melanger(l.sort((a, b) => compareNom(a.n, b.n)), f.graine ?? 1);
     default: {
       // Conseillé : les jeux remis selon tes goûts d'abord
-      const g = ctx.gouts ?? {};
-      return l.sort((x, y) => Number(!!g[y.n]) - Number(!!g[x.n]) || ordrePioche(x, y));
+      const r = ctx.rangGouts ?? {};
+      const rang = (j: Jeu) => r[j.n] ?? Infinity;
+      return l.sort((x, y) => (rang(x) === rang(y) ? 0 : rang(x) < rang(y) ? -1 : 1) || ordrePioche(x, y));
     }
   }
 }

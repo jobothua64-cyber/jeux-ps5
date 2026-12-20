@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleEdition, cleSerie, garderMeilleurs, groupeDe, raisonMolle, raisonTri, selonGouts, studioDe } from '../scripts/tri.mjs';
+import { classerGouts, cleEdition, cleSerie, garderMeilleurs, groupeDe, raisonMolle, raisonTri, selonGouts, studioDe } from '../scripts/tri.mjs';
 
 const j = (n: string, y = 2020, g = 'aventure', k?: string) => ({ n, y, g, k });
 
@@ -149,5 +149,24 @@ describe('selon tes goûts (20/12)', () => {
   });
   it('Rage 2 n\'est pas une course auto', () => {
     expect(groupeDe({ n: 'Rage 2' }, { genres: ['Action', 'Shooter', 'Racing'] })).toBeNull();
+  });
+});
+
+describe('les 300 meilleurs selon tes goûts (20/12)', () => {
+  const ref = (n: string, g: string, aime: boolean, genres: string[] = []) => ({ jeu: { n, g }, info: { genres }, aime });
+  const refs = [ref('Tir A', 'tir', true, ['Shooter']), ref('Tir B', 'tir', true, ['Shooter']), ref('Course A', 'course', false, ['Racing']), ref('Course B', 'course', false, ['Racing']), ref('Wolfenstein: The New Order', 'tir', false, ['Shooter']), ref('Metro Exodus', 'postapo', true, ['Shooter'])];
+  const c = (n: string, g: string, genres: string[], q = 80, y = 2020) => ({ jeu: { n, g, y }, info: { genres }, q });
+  it('ton genre préféré passe devant celui que tu refuses', () => {
+    const r = classerGouts([c('Vroum', 'course', ['Racing']), c('Tir C', 'tir', ['Shooter'])], refs, 10, { tir: 'Tir' });
+    expect(r.map((x) => x.jeu.n)).toEqual(['Tir C', 'Vroum']);
+    expect(r[0].raison).toBe('Tir : tu en as gardé 2 sur 3');
+  });
+  it('une série que tu aimes passe devant, une série écartée est exclue', () => {
+    const r = classerGouts([c('Tir C', 'tir', ['Shooter']), c('Metro Redux', 'postapo', ['Shooter'], 76, 2014), c('Wolfenstein II', 'tir', ['Shooter'], 90)], refs, 10);
+    expect(r.map((x) => x.jeu.n)).toEqual(['Metro Redux', 'Tir C']);
+    expect(r[0].raison).toBe('même série que Metro Exodus');
+  });
+  it('limité à n', () => {
+    expect(classerGouts(Array.from({ length: 5 }, (_, k) => c(`Jeu ${k}`, 'tir', ['Shooter'])), refs, 3)).toHaveLength(3);
   });
 });

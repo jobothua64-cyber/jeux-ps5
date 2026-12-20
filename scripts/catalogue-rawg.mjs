@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
+import { NOTE_MIN_DECOUVERTE, noteTri, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -21,6 +21,8 @@ const F_INDEX = join(RACINE, 'public/index-jeux.json');
 const CLE = (process.env.RAWG_KEY || '').trim();
 const BASE = (process.env.RAWG_BASE || 'https://api.rawg.io/api').replace(/\/$/, '');
 const MAX_PAGES = Number(process.env.CATALOGUE_MAX_PAGES || 110); // 40 jeux par page
+// 20/12 : « trier tous les jeux qui existent » : tous les jeux PS4/PS5 de RAWG (s'arrête à la dernière page)
+const TOUT_PAGES = Number(process.env.CATALOGUE_TOUT_PAGES || 400);
 const PAUSE_MS = Number(process.env.RAWG_PAUSE_MS ?? 250);
 const RAFRAICHIR_JOURS = 7;
 export const VOTES_MIN = 20;
@@ -181,7 +183,18 @@ export function entreeIndex(j) {
   if (r.note) e.r = r.note;
   if (r.genres?.length) e.e = r.genres;
   if (r.duree) e.h = r.duree;
+  // Pour le swipe « selon tes goûts » : note de tri (q) et refus ferme (x) calculés ici, avec les étiquettes RAWG
+  const q = Math.round(noteTri(r));
+  if (q) e.q = q;
+  const raison = raisonTri(j, r, { decouverte: true });
+  if (raison && !raisonMolle(raison) && !raison.startsWith('note sous')) e.x = 1;
+  else if (raisonMolle(raison)) e.w = 1; // raison « molle » (puzzle, stratégie…) : passe après dans le swipe
   return e;
+}
+
+/** Jeu assez connu pour l'index (recherche et swipe « selon tes goûts ») */
+export function utileIndex(x) {
+  return !!x?.metacritic || (x?.ratings_count ?? 0) >= 5 || (x?.added ?? 0) >= 50;
 }
 
 /* ---------- Appels ---------- */
@@ -211,7 +224,9 @@ async function appel(chemin, params) {
 async function parcourir(params, pagesMax, garde, tous) {
   const r = [];
   for (let page = 1; page <= pagesMax; page++) {
-    const j = await appel('/games', { ...params, page_size: 40, page });
+    let j;
+    // Une page qui échoue en cours de route arrête ce parcours, sans perdre les pages déjà lues
+    try { j = await appel('/games', { ...params, page_size: 40, page }); } catch (e) { if (page === 1) throw e; log(`Parcours arrêté page ${page} (${masquer(e.message)})`); break; }
     for (const x of j?.results ?? []) { if (tous && x.slug && !tous.has(x.slug)) tous.set(x.slug, x); if (garde(x)) r.push(x); }
     if (!j?.next) break;
   }
@@ -247,12 +262,13 @@ async function principal() {
       // 1. presse ≥ 50
       ajoute(await parcourir({ platforms: plateformes, metacritic: '50,100', ordering: '-metacritic' }, Math.ceil(MAX_PAGES * 0.55), garder, tous));
       // 2. joueurs ≥ 2,5/5 avec assez de votes : les plus suivis d'abord
-      ajoute(await parcourir({ platforms: plateformes, ordering: '-added' }, Math.floor(MAX_PAGES * 0.45), garder, tous));
+      ajoute(await parcourir({ platforms: plateformes, ordering: '-added' }, TOUT_PAGES, garder, tous));
       // 3. sorties à venir sur PS5 (pour le calendrier), sans filtre de note
       const futur = new Date(maintenant.getTime() + 400 * 86400000).toISOString().slice(0, 10);
       const aVenir = await parcourir({ platforms: String(ids.ps5), dates: `${maintenant.toISOString().slice(0, 10)},${futur}`, ordering: '-added' }, 2, () => true);
       cache.jeux = [...vus.values()].map((x) => convertir(x, ids));
-      cache.index = [...tous.values()].map((x) => entreeIndex(convertir(x, ids)));
+      // Index : les jeux connus (note presse, ou au moins 5 avis, ou 50 joueurs qui les suivent) ; pas les milliers de jeux sans aucun avis
+      cache.index = [...tous.values()].filter(utileIndex).map((x) => entreeIndex(convertir(x, ids)));
       cache.aVenir = aVenir.map((x) => ({ n: x.name, date: x.released, slug: x.slug, image: x.background_image ?? null, suivis: x.added ?? 0 }));
       cache.le = maintenant.toISOString();
       cache.versionTri = VERSION_TRI;
@@ -315,6 +331,8 @@ async function principal() {
   });
   writeFileSync(F_INDEX, JSON.stringify({ genere: cache.le ?? null, prefixeImage: PREFIXE_IMAGE, jeux: index }) + '\n');
   log(`Index de recherche : ${index.length} autres jeux PS4/PS5.`);
+  const reserve = index.filter((e) => !e.x && (e.q ?? 0) >= NOTE_MIN_DECOUVERTE && (e.y ?? 0) >= 2010);
+  log(`Réserve « selon tes goûts » : ${reserve.length} jeux sans refus ferme, note ≥ ${NOTE_MIN_DECOUVERTE}, depuis 2010.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
