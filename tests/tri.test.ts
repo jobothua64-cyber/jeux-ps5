@@ -170,3 +170,15 @@ describe('les 300 meilleurs selon tes goûts (20/12)', () => {
     expect(classerGouts(Array.from({ length: 5 }, (_, k) => c(`Jeu ${k}`, 'tir', ['Shooter'])), refs, 3)).toHaveLength(3);
   });
 });
+
+describe('extensions et éditions d’un jeu déjà trié (20/12)', () => {
+  const refs = [{ jeu: { n: 'Metro Exodus', g: 'postapo' }, info: { genres: ['Shooter'] }, aime: true }, { jeu: { n: 'Helldivers 2', g: 'coop' }, info: {}, aime: true }, { jeu: { n: 'Horizon Zero Dawn Remastered', g: 'postapo' }, info: {}, aime: true }];
+  const c = (n: string) => ({ jeu: { n, g: 'postapo', y: 2020 }, info: { genres: ['Shooter'] }, q: 80 });
+  it('exclues ; les suites numérotées restent', () => {
+    const r = classerGouts([c("Metro Exodus: Sam's Story"), c('Helldivers II'), c('Horizon Zero Dawn Complete Edition'), c('Horizon Zero Dawn: The Frozen Wilds'), c('Metro Exodus 2: Suite')], refs, 10);
+    expect(r.map((x) => x.jeu.n)).toEqual(['Metro Exodus 2: Suite']);
+  });
+  it('deux éditions du même jeu à trier : une seule', () => {
+    expect(classerGouts([c('Far Cry 4'), c('Far Cry 4 Gold Edition')], refs, 10)).toHaveLength(1);
+  });
+});

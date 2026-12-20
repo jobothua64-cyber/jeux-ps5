@@ -308,7 +308,7 @@ export function raisonMolle(raison) {
 }
 
 const MOTS_VIDES = new Set(['the', 'a', 'an', 'of', 'de', 'la', 'le', 'les', 'marvel', 'marvels', 'tom', 'clancy', 'clancys', 'sid', 'meiers', 'ea', 'sports', 'lego']);
-const MOTS_COMMUNS = new Set(['dead', 'super', 'little', 'shadow', 'shadows', 'final', 'world', 'star', 'call', 'grand', 'red', 'god', 'need', 'dark', 'black', 'new', 'last', 'lost', 'space', 'ghost', 'mass', 'just', 'battle', 'death', 'age', 'night', 'city', 'war', 'wars', 'rise', 'legend', 'tales', 'dragon', 'monster', 'kingdom', 'outer', 'sea', 'blood', 'iron', 'fire', 'king', 'the', 'one', 'deep', 'sleeping', 'beyond', 'days', 'heavy', 'gran', 'metal', 'crash', 'project']);
+const MOTS_COMMUNS = new Set(['dead', 'super', 'little', 'shadow', 'shadows', 'final', 'world', 'star', 'call', 'grand', 'red', 'god', 'need', 'dark', 'black', 'new', 'last', 'lost', 'space', 'ghost', 'mass', 'just', 'battle', 'death', 'age', 'night', 'city', 'war', 'wars', 'rise', 'legend', 'tales', 'dragon', 'monster', 'kingdom', 'outer', 'sea', 'blood', 'iron', 'fire', 'king', 'the', 'one', 'deep', 'sleeping', 'beyond', 'days', 'heavy', 'gran', 'metal', 'crash', 'project', 'journey', 'escape', 'legends', 'heroes', 'trials', 'stories', 'planet', 'island', 'house', 'zero', 'alien', 'hidden']);
 
 /** Clé de série : « Marvel's Spider-Man 2 » → « spider man », « Far Cry 4 » → « far cry », « Metro Redux » → « metro » */
 export function cleSerie(nom) {
@@ -349,6 +349,14 @@ export function selonGouts(jeu, info, refs) {
   return null;
 }
 
+const ROMAINS = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8' };
+/** Clé d'un jeu sans son édition, chiffres romains en chiffres : « Helldivers II » = « Helldivers 2 » */
+export function cleVariante(nom) {
+  const n = sansAccents(nom).toLowerCase().replace(/\b(ii|iii|iv|vi|vii|viii)\b/g, (m) => ROMAINS[m]).replace(/[’']/g, '');
+  const avecSep = n.replace(EDITIONS, '').replace(/\(\d{4}\)/g, '').replace(/[^a-z0-9:\- ]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:-]+$/, '').trim();
+  return avecSep;
+}
+
 /**
  * Les n jeux qui collent le mieux à tes goûts (20/12 : « remets les 300 meilleurs selon mes goûts »).
  * cands : [{ jeu, info, q, molle }] jeux pas encore triés (q : note de tri sur 100 ; molle : enlevé avant pour une
@@ -370,8 +378,20 @@ export function classerGouts(cands, refs, n, libellesGenres = {}) {
     if (s) { const c = parSerie.get(s) ?? { oui: 0, non: 0, noms: [] }; if (r.aime) { c.oui++; if (c.noms.length < 2) c.noms.push(r.jeu.n); } else c.non++; parSerie.set(s, c); }
   }
   const taux = (c) => ((c?.oui ?? 0) + 1) / ((c?.tot ?? 0) + 2);
+  // Extensions et autres éditions d'un jeu déjà trié : « Metro Exodus: Sam's Story », « Helldivers II »… exclues
+  const bases = new Set(refs.map((r) => cleVariante(r.jeu.n)));
+  const variante = (n) => {
+    const k = cleVariante(n);
+    if (bases.has(k)) return true;
+    const i = k.search(/ ?: | - /);
+    return i > 0 && bases.has(k.slice(0, i).trim()) && !/^[\s:-]*(\d|[ivx]+\b)/.test(k.slice(i));
+  };
+  const vues = new Set();
   const res = [];
-  for (const { jeu, info, q, molle } of cands) {
+  for (const { jeu, info, q, molle } of [...cands].sort((a, b) => (b.q ?? 0) - (a.q ?? 0))) {
+    const k = cleVariante(jeu.n);
+    if (variante(jeu.n) || vues.has(k)) continue;
+    vues.add(k);
     const serie = parSerie.get(cleSerie(jeu.n));
     if (serie && serie.non > serie.oui) continue;
     const tg = taux(parG.get(jeu.g));

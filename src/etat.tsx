@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, NOTE_MIN_DECOUVERTE } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -183,22 +183,27 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     const jeux = [...tousItems.filter((x) => x.mien), ...perso, ...tousItems.filter((x) => !x.mien)].filter((x) => visibles.has(x)).map((x) => x.jeu);
     const rangGouts: Record<string, number> = {};
     Object.keys(gouts).forEach((n, k) => { rangGouts[n] = k; });
-    // Tous les jeux PS4/PS5 de RAWG (20/12) : ceux que tu as déjà triés restent dans tes listes,
-    // et les 300 qui collent le mieux à tes goûts (sans tes refus fermes, note ≥ 75, depuis 2010) vont dans le swipe
+    // Les 300 meilleurs selon tes goûts (20/12) : tout ce qui reste à trier (tes jeux, les Découvertes, et tous les
+    // autres jeux PS4/PS5 de RAWG sans tes refus fermes, note ≥ 75, depuis 2010) est classé ensemble ;
+    // les jeux de RAWG hors des 300 attendent (« 300 de plus »), ceux que tu as déjà triés restent dans tes listes
+    const tries = new Set(cleTries.split('|'));
+    const libre = (j: Jeu) => !tries.has(gid(j.n)) && !possedes.has(gid(j.n));
     let reserveGouts = 0;
-    if (indexJeux?.length) {
-      const tries = new Set(cleTries.split('|'));
-      const libres = indexJeux.filter((j) => !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
-      const dejaTries = libres.filter((j) => tries.has(gid(j.n)) || possedes.has(gid(j.n)));
-      const refsTout = [...refs, ...dejaTries.map((j) => ({ jeu: j, info: j.rawg, aime: !refuses.has(gid(j.n)) }))];
-      const cands = libres.filter((j) => { const m = indexMeta.get(j.n); return !tries.has(gid(j.n)) && !possedes.has(gid(j.n)) && m && !m.x && m.q >= NOTE_MIN_DECOUVERTE && (j.y ?? 0) >= 2010; })
-        .map((j) => ({ jeu: j, info: j.rawg, q: indexMeta.get(j.n)?.q ?? 0, molle: indexMeta.get(j.n)?.w }));
-      const choisisGouts = classerGouts(cands, refsTout, 300, donneesBase.genres);
-      reserveGouts = cands.length - choisisGouts.length;
-      const debut = Object.keys(rangGouts).length;
-      choisisGouts.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debut + k; });
-      jeux.push(...dejaTries, ...choisisGouts.map((c) => c.jeu));
-    }
+    const libres = (indexJeux ?? []).filter((j) => !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
+    const dejaTries = libres.filter((j) => !libre(j));
+    const refsTout = [...refs, ...dejaTries.map((j) => ({ jeu: j, info: j.rawg, aime: !refuses.has(gid(j.n)) }))];
+    const infoDe = (x: { jeu: Jeu; info: Jeu['rawg'] }) => x.info ?? x.jeu.rawg;
+    const candsListe = [...visibles].filter((x) => libre(x.jeu) && !gouts[x.jeu.n])
+      .map((x) => ({ jeu: x.jeu, info: infoDe(x), q: noteTri(infoDe(x)), molle: false }));
+    const candsRawg = libres.filter((j) => { const m = indexMeta.get(j.n); return libre(j) && m && !m.x && m.q >= NOTE_MIN_DECOUVERTE && (j.y ?? 0) >= 2010; })
+      .map((j) => ({ jeu: j, info: j.rawg, q: indexMeta.get(j.n)?.q ?? 0, molle: !!indexMeta.get(j.n)?.w }));
+    const classes = classerGouts([...candsListe, ...candsRawg], refsTout, 300, donneesBase.genres);
+    const pris = new Set(classes.map((c) => c.jeu.n));
+    reserveGouts = candsRawg.filter((c) => !pris.has(c.jeu.n)).length;
+    const debut = Object.keys(rangGouts).length;
+    classes.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debut + k; });
+    const listeIds = new Set(jeux.map((j) => j.n));
+    jeux.push(...dejaTries, ...classes.filter((c) => !listeIds.has(c.jeu.n)).map((c) => c.jeu));
     return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts, rangGouts, reserveGouts };
   }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses, cleTries, indexJeux, indexMeta]);
 

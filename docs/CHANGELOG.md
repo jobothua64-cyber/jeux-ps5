@@ -3,6 +3,7 @@
 ## v7.0 — 20/12/2026
 - Tous les jeux PS4/PS5 connus de RAWG sont lus (plus seulement les 2 600 premiers).
 - Swipe : les 300 qui collent le mieux à tes goûts, avec la raison sur la carte ; « 300 de plus » quand tu as fini, jusqu'au bout.
+- Tout ce qui reste à trier est classé ensemble ; extensions et doublons d'éditions retirés.
 
 ## v6.9 — 20/12/2026
 - Swipe selon tes goûts : les jeux de la même série ou du même studio que tes jeux reviennent en tête (ex. Spider-Man 2 parce que tu as Spider-Man), avec la raison sur la carte.
