@@ -54,6 +54,8 @@ export interface Jeu {
   corr?: boolean;
   /** Sélection Claude : pourquoi Claude te le propose (son avis, pas une donnée RAWG) */
   sel?: string;
+  /** Repêché : raison pour laquelle le tri l'avait enlevé */
+  rep?: string;
 }
 
 export interface LignePanier {
@@ -161,6 +163,8 @@ export interface Catalogue {
   jeux: Jeu[];
   /** Sélection Claude (data/selection-claude.json), fiches RAWG, hors tri */
   selection?: Jeu[];
+  /** Repêchés : les mieux notés des catégories enlevées par le tri, avec rep = raison */
+  repeche?: Jeu[];
   aVenir: { n: string; date: string | null; slug: string; image: string | null; suivis: number }[];
 }
 

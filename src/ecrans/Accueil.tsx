@@ -201,6 +201,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
               <div className="panneau plat compteur rose"><b>{ctx.donnees.jeux.filter((j) => j.src === 'rawg' && statutDe(ctx, j) === 'veux').length}</b><span>Je veux</span></div>
             </div>
             {!!ctx.selection && Object.keys(ctx.selection).length > 0 && <p className="petit" style={{ margin: 0 }} data-testid="info-selection"><b>Sélection Claude</b> : {Object.keys(ctx.selection).filter((n) => pioche(ctx, 'decouvertes').some((j) => j.n === n)).length} pépites choisies à la main d’après tes listes, en tête du swipe.</p>}
+            {!!ctx.repris && Object.keys(ctx.repris).length > 0 && <p className="petit" style={{ margin: 0 }} data-testid="info-repris"><b>Repêchés</b> : {Object.keys(ctx.repris).length} jeux parmi les mieux notés des catégories cachées (horreur, 2D, fantasy…), pour vérifier que tu ne rates rien.</p>}
             <button className="btn" onClick={() => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); aller('swipe'); }}>Swiper les découvertes</button>
             <div className="petit">Mis à jour le {catalogue.genere ? new Date(catalogue.genere).toLocaleDateString('fr-FR') : '—'} · {catalogue.regle ?? 'RAWG'}</div>
           </div>

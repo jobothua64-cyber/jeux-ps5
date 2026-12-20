@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -138,7 +138,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri,
   // puis un seul par catégorie (rallye, NFL, licence Marvel…). Tes ajouts à la main ne sont jamais enlevés.
-  const { donnees, enleves, gouts, rangGouts, reserveGouts, selection } = useMemo(() => {
+  const { donnees, enleves, gouts, rangGouts, reserveGouts, selection, repris } = useMemo(() => {
     // Sélection Claude (20/12) : choisis à la main d'après tes listes, jamais enlevés par le tri
     const selGid = new Map((catalogue?.selection ?? []).filter((j) => j?.n && j.sel).map((j) => [gid(j.n), j.sel as string]));
     const garde = new Set(repeches);
@@ -198,7 +198,30 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     // la Sélection Claude passe avant tout le reste du swipe
     const selection: Record<string, string> = {};
     for (const x of visibles) { const p = selGid.get(gid(x.jeu.n)); if (p) { selection[x.jeu.n] = p; rangGouts[x.jeu.n] = -100000 + [...selGid.keys()].indexOf(gid(x.jeu.n)); } }
-    const candsListe = [...visibles].filter((x) => libre(x.jeu) && !gouts[x.jeu.n] && !selection[x.jeu.n])
+    // Repêchés (20/12 soir) : les 50 mieux notés des catégories enlevées que tu n'as pas encore triés,
+    // au plus 5 par catégorie ; juste après la Sélection Claude. S'il n'en reste presque rien à garder, tu as fait le tour.
+    const repris: Record<string, string> = {};
+    {
+      const cands = [
+        ...enleves.map((e) => ({ jeu: e.jeu, info: e.jeu.rawg ?? rawg?.jeux[gid(e.jeu.n)], raison: e.raison, dehors: false })),
+        ...(catalogue?.repeche ?? []).filter((j) => j?.n && !jeux.some((x) => gid(x.n) === gid(j.n))).map((j) => ({ jeu: j, info: j.rawg, raison: j.rep ?? '', dehors: true })),
+      ].filter((c) => c.raison && !PAS_REPECHABLE.test(c.raison) && libre(c.jeu) && !selGid.has(gid(c.jeu.n)) && noteTri(c.info) > 0)
+        .sort((a, b) => noteTri(b.info) - noteTri(a.info));
+      const parRaison: Record<string, number> = {};
+      const pris = new Set<string>();
+      for (const c of cands) {
+        if (Object.keys(repris).length >= 50) break;
+        const r = c.raison.replace(/ \(sauf les meilleurs\)/, '');
+        if ((parRaison[r] ?? 0) >= 5 || pris.has(cleVariante(c.jeu.n))) continue;
+        parRaison[r] = (parRaison[r] ?? 0) + 1; pris.add(cleVariante(c.jeu.n));
+        repris[c.jeu.n] = r;
+        rangGouts[c.jeu.n] = -50000 + Object.keys(repris).length;
+        visibles.add({ jeu: c.jeu, info: c.info, protege: true, choisi: false, mien: !c.dehors, libre: false, refuse: false });
+        if (!c.dehors) { const k = enleves.findIndex((e) => e.jeu === c.jeu); if (k >= 0) enleves.splice(k, 1); }
+        if (!jeux.includes(c.jeu)) jeux.push(c.jeu);
+      }
+    }
+    const candsListe = [...visibles].filter((x) => libre(x.jeu) && !gouts[x.jeu.n] && !selection[x.jeu.n] && !repris[x.jeu.n])
       .map((x) => ({ jeu: x.jeu, info: infoDe(x), q: noteTri(infoDe(x)), molle: false }));
     const candsRawg = libres.filter((j) => { const m = indexMeta.get(j.n); return libre(j) && m && !m.x && m.q >= NOTE_MIN_DECOUVERTE && (j.y ?? 0) >= 2010; })
       .map((j) => ({ jeu: j, info: j.rawg, q: indexMeta.get(j.n)?.q ?? 0, molle: !!indexMeta.get(j.n)?.w }));
@@ -209,7 +232,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     classes.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debut + k; });
     const listeIds = new Set(jeux.map((j) => j.n));
     jeux.push(...dejaTries, ...classes.filter((c) => !listeIds.has(c.jeu.n)).map((c) => c.jeu));
-    return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts, rangGouts, reserveGouts, selection };
+    return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts, rangGouts, reserveGouts, selection, repris };
   }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses, cleTries, indexJeux, indexMeta]);
 
   const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
@@ -302,7 +325,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   // Tes corrections de genre / niveau : recalculées seulement quand elles changent.
   const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
   const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts, rangGouts, selection }), [donneesCorrigees, choix, maintenant, gouts, rangGouts, selection]);
+  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris }), [donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris]);
   ctxRef.current = ctx;
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);

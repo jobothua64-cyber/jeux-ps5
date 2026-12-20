@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v7.3 — 20/12/2026 soir
+- « Repêchés » : les 50 mieux notés des catégories cachées (horreur, 2D, fantasy, avant 2010…), pour vérifier que tu ne rates rien.
+- Sélection Claude : 26 jeux de plus choisis à la main.
+
 ## v7.2 — 20/12/2026 soir
 - « Sélection Claude » : 60 pépites choisies à la main d'après tes listes (même anciennes ou sans note), en tête du swipe avec la raison sur la carte.
 

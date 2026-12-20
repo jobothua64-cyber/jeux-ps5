@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleVariante, estVarianteDe, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
+import { cleVariante, estVarianteDe, PAS_REPECHABLE, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -218,6 +218,25 @@ export function trouverSelection(nom, resultats) {
   return ok.sort((a, b) => (b.added ?? 0) - (a.added ?? 0))[0] ?? null;
 }
 
+
+/**
+ * Les mieux notés de chaque catégorie enlevée (au plus parCat par raison, total au plus max), du mieux noté au moins bon.
+ * retires : [{ j, raison }] ; ok(j) : jeu acceptable (pas dans ta liste…). Rend des jeux avec rep = raison.
+ */
+export function repecher(retires, ok = () => true, parCat = 8, max = 200) {
+  const vus = new Set(), parRaison = {}, out = [];
+  const tries = [...retires].filter((r) => r?.j?.n && !PAS_REPECHABLE.test(r.raison) && ok(r.j))
+    .sort((a, b) => noteTri(b.j.rawg) - noteTri(a.j.rawg) || (b.j.rawg?.votes ?? 0) - (a.j.rawg?.votes ?? 0));
+  for (const { j, raison } of tries) {
+    const k = cleSelection(j.n);
+    if (vus.has(k) || (parRaison[raison] ?? 0) >= parCat || !noteTri(j.rawg)) continue;
+    vus.add(k); parRaison[raison] = (parRaison[raison] ?? 0) + 1;
+    out.push({ ...j, rawg: { ...j.rawg }, rep: raison });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 /* ---------- Appels ---------- */
 
 let requetes = 0;
@@ -309,6 +328,7 @@ async function principal() {
   const slugsMiens = new Set(Object.values(rawg.jeux ?? {}).map((x) => x.slug));
   const ids = new Set();
   const enleves = {};
+  const retires = []; // jeux enlevés par le tri, avec la raison : pour les « repêchés »
   for (const j of cache.jeux ?? []) j.g = corrigerGenre(j.g, j.rawg?.genres);
   for (const e of cache.index ?? []) e.g = corrigerGenre(e.g, e.e);
   const jeux = (cache.jeux ?? []).filter((j) => {
@@ -317,7 +337,7 @@ async function principal() {
     ids.add(id);
     // Tri du 18/12/2026 : séries, horreur, rétro, animé, puzzle, mobile, quasi inconnus… (raison gardée)
     const raison = raisonTri(j, j.rawg, { decouverte: true });
-    if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; }
+    if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; retires.push({ j, raison }); return false; }
     return true;
   });
   // Sélection Claude : jeux choisis à la main d'après tes listes, cherchés une fois sur RAWG (PS4/PS5 seulement),
@@ -364,7 +384,8 @@ async function principal() {
   // Descriptions (anglais, RAWG, traduites ensuite si possible) des Découvertes gardées : lues une fois, puis gardées dans le cache
   cache.descriptions ??= {};
   if (CLE) {
-    const manquent = [...selection.filter((j) => j.src === 'rawg'), ...jeux].filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
+    const avance = repecher(retires, (j) => !miens.has(gid(j.n)) && !slugsMiens.has(j.rawg?.slug));
+    const manquent = [...selection.filter((j) => j.src === 'rawg'), ...avance, ...jeux].filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
     let lues = 0;
     for (const j of manquent) {
       try {
@@ -382,7 +403,7 @@ async function principal() {
   const basesListe = new Set(donnees.jeux.map((j) => cleVariante(j.n)));
   // tous les jeux connus : ta liste, le catalogue et l'index (« Little Nightmares » n'est que dans l'index)
   const nomsCatalogue = new Set([...jeux.map((j) => cleVariante(j.n)), ...(cache.index ?? []).map((e) => cleVariante(e.n))]);
-  const retirer = (j, raison) => { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; };
+  const retirer = (j, raison) => { enleves[raison] = (enleves[raison] ?? 0) + 1; retires.push({ j, raison }); return false; };
   const gardes = jeux.filter((j) => {
     const k = cleVariante(j.n);
     if (basesListe.has(k)) return retirer(j, 'même jeu en plusieurs versions');
@@ -395,12 +416,16 @@ async function principal() {
   // un jeu de la sélection n'est publié qu'une fois (« Assassin's Creed III: Remastered » = « Assassin’s Creed III »)
   const clesSel = new Set(selection.map((j) => cleSelection(j.n)));
   jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)) && !clesSel.has(cleSelection(j.n))));
+  // Repêchés (20/12 soir) : les mieux notés de chaque catégorie enlevée, pour vérifier que tu ne rates rien ;
+  // l'appli en montre 50 que tu n'as pas encore triés. Pas les extensions, doublons, démos, VR ni jeux mobiles.
+  const repeche = repecher(retires, (j) => !clesSel.has(cleSelection(j.n)) && !miens.has(gid(j.n)) && !slugsMiens.has(j.rawg?.slug));
+  log(`Repêchés : ${repeche.length} jeux proposés (les mieux notés de ${new Set(repeche.map((j) => j.rep)).size} catégories enlevées).`);
   const fr = lire(F_FR, {});
-  for (const j of [...jeux, ...selection.filter((x) => x.src === 'rawg')]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
+  for (const j of [...jeux, ...selection.filter((x) => x.src === 'rawg'), ...repeche]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
   log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
   log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
-  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, selection, aVenir: cache.aVenir ?? [] }) + '\n');
+  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, selection, repeche, aVenir: cache.aVenir ?? [] }) + '\n');
   log(`Catalogue publié : ${jeux.length} jeux (hors tes ${donnees.jeux.length}).`);
   // Index de recherche : tous les autres jeux PS4/PS5 vus sur RAWG (ni dans ta liste, ni dans le catalogue publié)
   const pris = new Set([...miens, ...jeux.map((j) => gid(j.n)), ...idsSel]);
