@@ -72,10 +72,11 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Child of Light', 2011), { metacritic: 80 })).toMatch(/ancien/);
     expect(raisonTri(j('Red Dead Redemption', 2010), { metacritic: 95 })).toBeNull(); // avant 2013 : les meilleurs restent
   });
-  it('Découvertes : DLC enlevés ; note minimum 75/100 (20/12)', () => {
-    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toBe('note sous 75/100');
-    expect(raisonTri(j('H2'), { metacritic: 74 }, { decouverte: true })).toBe('note sous 75/100');
-    expect(raisonTri(j('H3'), { metacritic: 82, note: 3.6, votes: 400 }, { decouverte: true })).toBe('note sous 75/100'); // joueurs 72 : la plus basse compte
+  it('Découvertes : DLC enlevés ; note minimum 60/100 (20/12 soir)', () => {
+    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toBe('note sous 60/100');
+    expect(raisonTri(j('H2'), { metacritic: 59 }, { decouverte: true })).toBe('note sous 60/100');
+    expect(raisonTri(j('H2b'), { metacritic: 60 }, { decouverte: true })).toBeNull();
+    expect(raisonTri(j('H3'), { metacritic: 82, note: 2.9, votes: 400 }, { decouverte: true })).toBe('note sous 60/100'); // joueurs 58 : la plus basse compte
     expect(raisonTri(j('H4'), { metacritic: 74 })).toBeNull(); // ta liste : pas de minimum
     expect(raisonTri(j('I'), { votes: 500, parents: 1 }, { decouverte: true })).toMatch(/DLC/);
     expect(raisonTri(j('Ghost of Yōtei', 2025, 'aventure'), { metacritic: 87, votes: 500, genres: ['Action'] }, { decouverte: true })).toBeNull();
@@ -140,7 +141,7 @@ describe('selon tes goûts (20/12)', () => {
     expect(selonGouts({ n: 'inFAMOUS Second Son' }, { devs: ['Sucker Punch Productions'] }, [a, r('Ghost of Yotei', true, ['Sucker Punch Productions']), r('Sly 2', false, ['Sucker Punch Productions']), r('Sly 3', false, ['Sucker Punch Productions'])])).toBeNull();
   });
   it('tes refus fermes ne reviennent jamais', () => {
-    for (const x of ['zombies (sauf les meilleurs)', 'horreur (sauf les meilleurs)', 'jeu en 2D', 'RPG fantasy', 'réalité virtuelle', 'note sous 75/100', 'Doom', "jeu d'avant 2010 (graphismes datés)", 'même jeu en plusieurs versions : seul le meilleur reste (X)', 'licence Indiana Jones : seul le meilleur reste (X)']) expect(raisonMolle(x)).toBe(false);
+    for (const x of ['zombies (sauf les meilleurs)', 'horreur (sauf les meilleurs)', 'jeu en 2D', 'RPG fantasy', 'réalité virtuelle', 'note sous 60/100', 'Doom', "jeu d'avant 2010 (graphismes datés)", 'même jeu en plusieurs versions : seul le meilleur reste (X)', 'licence Indiana Jones : seul le meilleur reste (X)']) expect(raisonMolle(x)).toBe(false);
     for (const x of ["remaster d'un vieux jeu (sauf les meilleurs)", 'licence Marvel : seul le meilleur reste (X)', 'robots / monstres (sauf les meilleurs)']) expect(raisonMolle(x)).toBe(true);
   });
   it('un jeu en Non ne prend pas la place des autres', () => {

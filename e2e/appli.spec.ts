@@ -477,7 +477,7 @@ test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page
 
 test('swipe : les meilleurs jeux de l’index selon tes goûts, sans tes refus fermes', async ({ page }) => {
   const e = (n: string, extra: object) => ({ n, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: n.toLowerCase().replace(/ /g, '-'), e: ['Shooter'], c: 86, q: 86, ...extra });
-  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 60 })] } }));
+  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 55 })] } }));
   await page.reload();
   // Dans ta liste (swipe) : le bon jeu ; hors de ta liste : le refus ferme et la note trop basse
   await page.getByRole('button', { name: 'Rechercher' }).click();

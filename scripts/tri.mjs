@@ -32,7 +32,7 @@ export const ANNEE_MIN = 2013;
 /** Plus de minimum d'avis (la règle « quasi inconnu » enlevait 432 Découvertes sans demande) */
 export const AVIS_MIN = 0;
 /** Découvertes : note minimum (la plus basse de presse et joueurs), décision du 20/12/2026 */
-export const NOTE_MIN_DECOUVERTE = 75;
+export const NOTE_MIN_DECOUVERTE = 60; // 20/12 soir : « 60 sur 100 min » (avant : 75)
 
 /* ---------- 1. Enlevés quel que soit le jeu ---------- */
 const SERIES = [
@@ -295,7 +295,7 @@ export function garderMeilleurs(liste) {
    Un jeu enlevé pour une raison « molle » (remaster, jeu pour enfants, un seul par catégorie…) revient
    dans le swipe s'il est de la même série, ou du même studio, que des jeux que tu as ou que tu veux.
    Tes refus fermes du 20/12 (horreur, zombies, vikings, vampires, VR, 2D, isométrique, vue de dessus,
-   arcade, avant 2010, dragons, RPG fantasy, animé, note sous 75) et les séries que tu as écartées
+   arcade, avant 2010, dragons, RPG fantasy, animé, note sous 60) et les séries que tu as écartées
    par leur nom ne reviennent jamais.
    ========================================================= */
 
