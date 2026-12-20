@@ -2,6 +2,7 @@
 
 ## v6.9 — 20/12/2026
 - Swipe selon tes goûts : les jeux de la même série ou du même studio que tes jeux reviennent en tête (ex. Spider-Man 2 parce que tu as Spider-Man), avec la raison sur la carte.
+- Ces jeux sont aussi dans « Swiper les découvertes ».
 - Tes « Non » ne cachent plus d'autres jeux de leur catégorie ; Rage 2 n'est plus rangé en course auto.
 
 ## v6.8 — 20/12/2026

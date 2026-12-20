@@ -170,6 +170,13 @@ test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ 
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
   const carte = page.getByTestId('carte-swipe');
+  // Les jeux remis selon tes goûts passent d'abord (20/12), puis les Découvertes
+  await expect(carte.getByTestId('selon-gouts')).toBeVisible();
+  for (let k = 0; k < 10 && await carte.getByTestId('selon-gouts').count(); k++) {
+    const avant = await carte.getAttribute('aria-label');
+    await page.getByRole('button', { name: 'Plus tard' }).click();
+    await expect(carte).not.toHaveAttribute('aria-label', avant!);
+  }
   await expect(carte).toHaveAttribute('aria-label', 'Zeta Test Quest');
   await expect(carte).toContainText('auto');
   await expect(carte).toContainText('≈ 20 h de jeu');
@@ -465,3 +472,4 @@ test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page
   await expect(carte.getByTestId('selon-gouts')).toContainText(/Selon tes goûts · même (série|studio) que/);
   await expect(carte).not.toHaveAttribute('aria-label', 'Indiana Jones and the Great Circle');
 });
+

@@ -212,7 +212,8 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
       l = j.filter((x) => aTrier(ctx, x) && !estDecouverte(x));
       break;
     case 'decouvertes':
-      l = j.filter((x) => aTrier(ctx, x) && estDecouverte(x));
+      // Les jeux remis selon tes goûts y sont aussi (Spider-Man 2… sont des jeux de ta liste de base)
+      l = j.filter((x) => aTrier(ctx, x) && (estDecouverte(x) || !!ctx.gouts?.[x.n]));
       break;
     default:
       l = j.filter((x) => aTrier(ctx, x));

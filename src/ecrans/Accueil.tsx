@@ -3,7 +3,7 @@ import { useEtat } from '../etat';
 import { useReglages, WIDGETS, type Widget } from '../reglages';
 import { AffichePrix, CompteARebours, CreditRawg, exporterSauvegarde, Fiche, Jaquette, Section } from '../composants';
 import { LigneActu } from './Actus';
-import { actusPourMoi, compteurs, euros, franchises, gid, miensATrier, niveau, prochainAchat, rang, recommandations, soldesActives, statutDe, veuxEnSoldes, XP_PAR_NIVEAU } from '../logique';
+import { actusPourMoi, compteurs, euros, franchises, gid, miensATrier, niveau, pioche, prochainAchat, rang, recommandations, soldesActives, statutDe, veuxEnSoldes, XP_PAR_NIVEAU } from '../logique';
 import { CLE_OBJECTIF, jourLocal, lireJournal, lireJours, rappelExport, serie } from '../sauvegarde';
 import type { Jeu } from '../types';
 import type { Ecran } from '../App';
@@ -72,6 +72,8 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
   const enCours = ctx.donnees.jeux.filter((j) => statutDe(ctx, j) === 'encours');
   const mesATrier = miensATrier(ctx);
   const decouvertes = c.trier - mesATrier;
+  // Bloc Découvertes : à trier + jeux remis selon tes goûts, le même nombre que le swipe « Découvertes »
+  const aSwiperDecouvertes = pioche(ctx, 'decouvertes').length;
 
   const voir = (e: Ecran) => aller(e);
   const NOUV: [NomIcone, string, () => void][] = [
@@ -195,7 +197,7 @@ export function Accueil({ aller }: { aller: (e: Ecran) => void }) {
           <div className="pile" style={{ gap: 8 }}>
             <div className="grille3" style={{ gap: 8 }}>
               <div className="panneau plat compteur"><b>{catalogue.jeux.length}</b><span>ajoutés</span></div>
-              <div className="panneau plat compteur jaune"><b>{decouvertes}</b><span>à trier</span></div>
+              <div className="panneau plat compteur jaune"><b>{aSwiperDecouvertes}</b><span>à trier</span></div>
               <div className="panneau plat compteur rose"><b>{ctx.donnees.jeux.filter((j) => j.src === 'rawg' && statutDe(ctx, j) === 'veux').length}</b><span>Je veux</span></div>
             </div>
             <button className="btn" onClick={() => { localStorage.setItem('ta-liste-ps5:swipe', JSON.stringify({ mode: 'decouvertes', f: {} })); aller('swipe'); }}>Swiper les découvertes</button>
