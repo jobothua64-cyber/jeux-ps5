@@ -61,11 +61,11 @@ test('« Remettre en jeu »', async ({ page }) => {
   await collectionLignes(page);
   const onglet = page.getByRole('tab', { name: /Écartés/ });
   await onglet.click();
-  await expect(onglet).toContainText('71');
+  await expect(onglet).toContainText('82');
   const carte = page.getByTestId('carte-jeu').first();
   const nom = await carte.getByRole('heading').textContent();
   await carte.getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(onglet).toContainText('70');
+  await expect(onglet).toContainText('81');
   await expect(page.getByTestId('carte-jeu').getByRole('heading', { name: nom!, exact: true })).toHaveCount(0);
 });
 
@@ -109,7 +109,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
   await collectionLignes(page);
   await page.getByRole('tab', { name: /Écartés/ }).click();
   await page.getByTestId('carte-jeu').first().getByRole('button', { name: 'Remettre en jeu' }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('70');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('81');
 
   await nav(page, 'Moi');
   await page.getByText('Restaurer', { exact: true }).click();
@@ -121,7 +121,7 @@ test('exportation puis restauration de la sauvegarde', async ({ page }) => {
 
   await nav(page, 'Collection');
   await page.getByRole('tab', { name: /Écartés/ }).click();
-  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('71');
+  await expect(page.getByRole('tab', { name: /Écartés/ })).toContainText('82');
 });
 
 test('changer de style et garder le choix', async ({ page }) => {
@@ -456,4 +456,11 @@ test('recherche : jeux hors de ta liste (index RAWG), ajout à la liste', async 
   await page.getByLabel('Rechercher partout').fill('zorblax quest');
   await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
   await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(0);
+});
+
+test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page }) => {
+  await nav(page, 'Swipe');
+  const carte = page.getByTestId('carte-swipe');
+  await expect(carte).toBeVisible();
+  await expect(carte.getByTestId('selon-gouts')).toContainText(/Selon tes goûts · même (série|studio) que/);
 });

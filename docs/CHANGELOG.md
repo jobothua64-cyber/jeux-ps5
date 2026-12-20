@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v6.9 — 20/12/2026
+- Swipe selon tes goûts : les jeux de la même série ou du même studio que tes jeux reviennent en tête (ex. Spider-Man 2 parce que tu as Spider-Man), avec la raison sur la carte.
+- Tes « Non » ne cachent plus d'autres jeux de leur catégorie ; Rage 2 n'est plus rangé en course auto.
+
 ## v6.8 — 20/12/2026
 - Découvertes : note minimum 75/100 (environ 170 restent, au lieu de 640).
 - Enlevés : réalité virtuelle, vue isométrique, arcade, jeux d'avant 2010, dragons, RPG fantasy, vampires.

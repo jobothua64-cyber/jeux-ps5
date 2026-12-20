@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -40,6 +40,8 @@ interface Etat {
   infoRawg: (j: Jeu) => InfoRawg | undefined;
   /** Jeux enlevés par le tri du 18/12/2026, avec la raison ; « repêcher » les remet */
   enleves: { jeu: Jeu; raison: string }[];
+  /** Jeux remis dans le swipe selon tes goûts (nom → « même série que … ») */
+  gouts: Record<string, string>;
   repeches: string[];
   repecher: (nom: string, remettre: boolean) => void;
   toasts: Toast[];
@@ -121,37 +123,56 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   // Tes « Je veux » : jamais enlevés, et dans une catégorie (rallye, Star Wars…) c'est ton choix qui reste
   const cleChoisis = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'veux').map(([k]) => k).sort().join('|'), [choix]);
+  // Tes « Non » : ils ne prennent jamais la place d'un autre jeu de leur catégorie
+  const cleRefuses = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'non').map(([k]) => k).sort().join('|'), [choix]);
 
   // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri,
   // puis un seul par catégorie (rallye, NFL, licence Marvel…). Tes ajouts à la main ne sont jamais enlevés.
-  const { donnees, enleves } = useMemo(() => {
+  const { donnees, enleves, gouts } = useMemo(() => {
     const garde = new Set(repeches);
     const possedes = new Set(clePossedes.split('|'));
     const choisis = new Set(cleChoisis.split('|'));
+    const refuses = new Set(cleRefuses.split('|'));
     const enleves: { jeu: Jeu; raison: string }[] = [];
-    type Item = { jeu: Jeu; info: Jeu['rawg']; protege: boolean; choisi: boolean; mien: boolean; libre: boolean };
+    type Item = { jeu: Jeu; info: Jeu['rawg']; protege: boolean; choisi: boolean; mien: boolean; libre: boolean; refuse: boolean };
+    const tousItems: Item[] = [];
+    const caches: { it: Item; raison: string }[] = [];
     const trier = (l: Jeu[], decouverte: boolean): Item[] => l.flatMap((j) => {
       const info = decouverte ? j.rawg : j.rawg ?? rawg?.jeux[gid(j.n)];
       const protege = garde.has(j.n) || possedes.has(gid(j.n)) || choisis.has(gid(j.n)); // tes « Je veux » restent toujours
-      const it = { jeu: j, info, protege, choisi: choisis.has(gid(j.n)), mien: !decouverte, libre: false };
+      const it = { jeu: j, info, protege, choisi: choisis.has(gid(j.n)), mien: !decouverte, libre: false, refuse: refuses.has(gid(j.n)) };
+      tousItems.push(it);
       if (protege) return [it];
       const raison = raisonTri(j, info, { decouverte });
-      if (raison) { enleves.push({ jeu: j, raison }); return []; }
+      if (raison) { caches.push({ it, raison }); return []; }
       return [it];
     });
     const ids = new Set(donneesBase.jeux.map((j) => gid(j.n)));
     const sans = (l: Jeu[]) => l.filter((j) => j?.n && !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
-    const perso: Item[] = sans(ajouts).map((j) => ({ jeu: j, info: j.rawg, protege: true, choisi: false, mien: true, libre: true }));
+    const perso: Item[] = sans(ajouts).map((j) => ({ jeu: j, info: j.rawg, protege: true, choisi: false, mien: true, libre: true, refuse: refuses.has(gid(j.n)) }));
     const tous = [...trier(donneesBase.jeux, false), ...perso, ...trier(sans(catalogue?.jeux ?? []), true)];
     // Un jeu remis à la main reste toujours, mais ne fait pas partir les autres de sa catégorie
     const parGroupe = garderMeilleurs(tous.filter((x) => !x.libre && !garde.has(x.jeu.n)));
-    const jeux = tous.filter((x) => {
+    const gardes = tous.filter((x) => {
       const r = x.protege ? null : parGroupe.get(x.jeu.n);
-      if (r) enleves.push({ jeu: x.jeu, raison: r });
+      if (r) caches.push({ it: x, raison: r });
       return !r;
-    }).map((x) => x.jeu);
-    return { donnees: { ...donneesBase, jeux } as Donnees, enleves };
-  }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis]);
+    });
+    // Selon tes goûts (20/12) : un jeu caché pour une raison « molle » revient s'il est de la même série
+    // ou du même studio que des jeux que tu as ou que tu veux (tes refus fermes ne reviennent jamais)
+    const refs = [...tousItems, ...perso].filter((x) => possedes.has(gid(x.jeu.n)) || choisis.has(gid(x.jeu.n)) || x.refuse)
+      .map((x) => ({ jeu: x.jeu, info: x.info, aime: !x.refuse }));
+    const gouts: Record<string, string> = {};
+    const remis = new Set<string>();
+    for (const { it, raison } of caches) {
+      const g = raisonMolle(raison) ? selonGouts(it.jeu, it.info, refs) : null;
+      if (g) { gouts[it.jeu.n] = g; remis.add(it.jeu.n); } else enleves.push({ jeu: it.jeu, raison });
+    }
+    // Ordre d'origine gardé : tes jeux, tes ajouts, puis les Découvertes
+    const visibles = new Set([...gardes, ...caches.filter((c) => remis.has(c.it.jeu.n)).map((c) => c.it)]);
+    const jeux = [...tousItems.filter((x) => x.mien), ...perso, ...tousItems.filter((x) => !x.mien)].filter((x) => visibles.has(x)).map((x) => x.jeu);
+    return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts };
+  }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses]);
 
   const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
   const retirerAjout = useCallback((nom: string) => setAjouts((l) => { const n = l.filter((x) => x.n !== nom); enregistrerAjouts(localStorage, n); return n; }), []);
@@ -243,7 +264,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   // Tes corrections de genre / niveau : recalculées seulement quand elles changent.
   const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
   const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant }), [donneesCorrigees, choix, maintenant]);
+  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts }), [donneesCorrigees, choix, maintenant, gouts]);
   ctxRef.current = ctx;
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
@@ -263,7 +284,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, gouts, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 
