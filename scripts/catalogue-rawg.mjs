@@ -348,19 +348,23 @@ async function principal() {
   }
   const selection = [];
   const idsSel = new Set();
+  // un jeu déjà dans ta liste de base (souvent caché par le tri, jamais montré) garde son nom de ta liste :
+  // l'appli le reconnaît et le remet en tête
+  const baseParCle = new Map(donnees.jeux.map((j) => [cleSelection(j.n), j]));
+  const baseParSlug = new Map(Object.entries(rawg.jeux ?? {}).map(([k, x]) => [x.slug, donnees.jeux.find((j) => gid(j.n) === k)]));
   for (const c of choixClaude) {
     const j = cache.selection[c.n];
-    if (!j) continue;
-    const id = gid(j.n);
-    if (miens.has(id) || slugsMiens.has(j.rawg?.slug) || idsSel.has(id)) continue; // déjà dans ta liste
-    idsSel.add(id);
-    selection.push({ ...j, rawg: { ...j.rawg }, sel: c.pourquoi });
+    const base = baseParCle.get(cleSelection(c.n)) ?? (j && (baseParCle.get(cleSelection(j.n)) ?? baseParSlug.get(j.rawg?.slug)));
+    const pub = base ? { ...base, sel: c.pourquoi } : j ? { ...j, rawg: { ...j.rawg }, sel: c.pourquoi } : null;
+    if (!pub || idsSel.has(gid(pub.n))) continue;
+    idsSel.add(gid(pub.n));
+    selection.push(pub);
   }
   log(`Sélection Claude : ${selection.length} jeux publiés sur ${choixClaude.length} choisis.`);
   // Descriptions (anglais, RAWG, traduites ensuite si possible) des Découvertes gardées : lues une fois, puis gardées dans le cache
   cache.descriptions ??= {};
   if (CLE) {
-    const manquent = [...selection, ...jeux].filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
+    const manquent = [...selection.filter((j) => j.src === 'rawg'), ...jeux].filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
     let lues = 0;
     for (const j of manquent) {
       try {
@@ -390,7 +394,7 @@ async function principal() {
   jeux.length = 0;
   jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)))); // un jeu de la sélection n'est publié qu'une fois
   const fr = lire(F_FR, {});
-  for (const j of [...jeux, ...selection]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
+  for (const j of [...jeux, ...selection.filter((x) => x.src === 'rawg')]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
   log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
   log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
