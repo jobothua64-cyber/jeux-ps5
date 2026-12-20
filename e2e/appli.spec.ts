@@ -463,4 +463,5 @@ test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page
   const carte = page.getByTestId('carte-swipe');
   await expect(carte).toBeVisible();
   await expect(carte.getByTestId('selon-gouts')).toContainText(/Selon tes goûts · même (série|studio) que/);
+  await expect(carte).not.toHaveAttribute('aria-label', 'Indiana Jones and the Great Circle');
 });

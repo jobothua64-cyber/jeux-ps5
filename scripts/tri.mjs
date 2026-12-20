@@ -298,7 +298,7 @@ export function garderMeilleurs(liste) {
    par leur nom ne reviennent jamais.
    ========================================================= */
 
-const RAISONS_FERMES = /^(vampires|horreur|zombies|vikings|jeu d'avant 2010|dragons|RPG fantasy|réalité virtuelle|vue isométrique|vue de dessus|jeu en 2D|jeu d'arcade|animé|note sous|extension|démo|jeu mobile|même jeu en plusieurs versions|One Piece)/;
+const RAISONS_FERMES = /^(vampires|horreur|zombies|vikings|jeu d'avant 2010|dragons|RPG fantasy|réalité virtuelle|vue isométrique|vue de dessus|jeu en 2D|jeu d'arcade|animé|note sous|extension|démo|jeu mobile|même jeu en plusieurs versions|One Piece|licence Indiana Jones)/; // Indiana Jones : même jeu en français et en anglais
 const RAISONS_SERIES = new Set(SERIES.map(([, r]) => r));
 
 /** La raison peut-elle être levée par tes goûts ? (non pour tes refus fermes et les séries écartées par leur nom) */
