@@ -162,7 +162,7 @@ describe('découvrir', () => {
 describe('compléments RAWG', () => {
   it('detailsDe garde durée, genres, studios', () => {
     expect(detailsDe({ playtime: 12, genres: [{ name: 'Action' }], developers: [{ name: 'Studio A' }], publishers: [{ name: 'Éditeur' }], rating: 4.2, ratings_count: 300, esrb_rating: { name: 'Mature' } }))
-      .toEqual({ duree: 12, genres: ['Action'], devs: ['Studio A'], editeurs: ['Éditeur'], note: 4.2, votes: 300, age: 'Mature', tags: [], mobile: false, v: 4 });
+      .toEqual({ duree: 12, genres: ['Action'], devs: ['Studio A'], editeurs: ['Éditeur'], note: 4.2, votes: 300, age: 'Mature', tags: [], mobile: false, v: 5 });
     expect(detailsDe({ tags: [{ slug: 'anime' }, { slug: 'singleplayer' }], parent_platforms: [{ platform: { slug: 'ios' } }] })).toMatchObject({ tags: ['anime'], mobile: true });
     expect(detailsDe({}).duree).toBeNull();
   });
