@@ -421,3 +421,6 @@ export function estVarianteDe(nom, bases) {
   const i = k.search(/ ?: | - /);
   return i > 0 && bases.has(k.slice(0, i).trim()) && !/^[\s:-]*(\d|[ivx]+\b)/.test(k.slice(i));
 }
+
+/** Raisons du tri qui ne font jamais un jeu à repêcher : ce ne sont pas d'autres jeux, ou ils ne se jouent pas sans casque ou téléphone */
+export const PAS_REPECHABLE = /plusieurs versions|extension|démo|réalité virtuelle|jeu mobile/i;

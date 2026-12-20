@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { appliquerDesc, corrigerGenre, entreeIndex, prefixeConnu, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN, cleSelection, trouverSelection } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, corrigerGenre, entreeIndex, prefixeConnu, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN, cleSelection, trouverSelection, repecher } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -144,5 +144,22 @@ describe('Sélection Claude (20/12)', () => {
     expect(l.length).toBeGreaterThan(30);
     expect(new Set(l.map((x) => cleSelection(x.n))).size).toBe(l.length);
     for (const x of l) expect(x.pourquoi.length).toBeGreaterThan(5);
+  });
+});
+
+describe('Repêchés (20/12 soir)', () => {
+  const jeu = (n: string, mc: number) => ({ n, y: 2016, rawg: { metacritic: mc, note: null, votes: 100 } });
+  it('les mieux notés de chaque catégorie, pas les extensions ni la VR, au plus parCat par raison', () => {
+    const r = repecher([
+      { j: jeu('Horreur A', 90), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Horreur B', 85), raison: 'horreur (sauf les meilleurs)' },
+      { j: jeu('Horreur C', 80), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Fantasy A', 70), raison: 'RPG fantasy' },
+      { j: jeu('DLC A', 95), raison: 'extension (DLC)' }, { j: jeu('VR A', 95), raison: 'réalité virtuelle' },
+    ], () => true, 2);
+    expect(r.map((x: { n: string }) => x.n)).toEqual(['Horreur A', 'Horreur B', 'Fantasy A']);
+    expect(r[0].rep).toBe('horreur (sauf les meilleurs)');
+  });
+  it('respecte le filtre (tes jeux) et ne prend pas les jeux sans note', () => {
+    const r = repecher([{ j: jeu('Mien', 90), raison: 'puzzle' }, { j: { n: 'Sans note', y: 2020, rawg: {} }, raison: 'puzzle' }], (j: { n: string }) => j.n !== 'Mien');
+    expect(r).toEqual([]);
   });
 });

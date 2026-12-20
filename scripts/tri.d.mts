@@ -21,3 +21,4 @@ export function classerGouts<J extends { n: string; y?: number; g?: string }>(ca
 export function cleVariante(nom: string): string;
 export function raisonDesc(desc: string | null | undefined, info?: InfoTri | null): string | null;
 export function estVarianteDe(nom: string, bases: Set<string>): boolean;
+export const PAS_REPECHABLE: RegExp;
