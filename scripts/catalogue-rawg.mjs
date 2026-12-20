@@ -392,7 +392,9 @@ async function principal() {
     return r ? retirer(j, r) : true;
   });
   jeux.length = 0;
-  jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)))); // un jeu de la sélection n'est publié qu'une fois
+  // un jeu de la sélection n'est publié qu'une fois (« Assassin's Creed III: Remastered » = « Assassin’s Creed III »)
+  const clesSel = new Set(selection.map((j) => cleSelection(j.n)));
+  jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)) && !clesSel.has(cleSelection(j.n))));
   const fr = lire(F_FR, {});
   for (const j of [...jeux, ...selection.filter((x) => x.src === 'rawg')]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
   log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
@@ -405,7 +407,7 @@ async function principal() {
   const vusIndex = new Set();
   const index = [...(cache.index ?? []), ...(cache.jeux ?? []).map(entreeIndex)].filter((e) => {
     const id = gid(e.n ?? '');
-    if (!id || pris.has(id) || slugsMiens.has(e.s) || vusIndex.has(id)) return false;
+    if (!id || pris.has(id) || slugsMiens.has(e.s) || vusIndex.has(id) || clesSel.has(cleSelection(e.n ?? ''))) return false;
     vusIndex.add(id);
     return true;
   });
