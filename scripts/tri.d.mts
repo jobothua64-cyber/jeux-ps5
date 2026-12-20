@@ -18,3 +18,4 @@ export function studioDe(info?: (InfoTri & { devs?: string[] }) | null): string;
 export function selonGouts(jeu: { n: string }, info: (InfoTri & { devs?: string[] }) | null | undefined, refs: { jeu: { n: string }; info?: (InfoTri & { devs?: string[] }) | null; aime: boolean }[]): string | null;
 export const NOTE_MIN_DECOUVERTE: number;
 export function classerGouts<J extends { n: string; y?: number; g?: string }>(cands: { jeu: J; info?: { genres?: string[] } | null; q?: number; molle?: boolean }[], refs: { jeu: { n: string; g?: string }; info?: { genres?: string[] } | null; aime: boolean }[], n: number, libellesGenres?: Record<string, string>): { jeu: J; raison: string; score: number }[];
+export function cleVariante(nom: string): string;

@@ -170,9 +170,9 @@ test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ 
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
   const carte = page.getByTestId('carte-swipe');
-  // Les jeux remis selon tes goûts passent d'abord (20/12), puis les Découvertes
+  // Tout est classé selon tes goûts (20/12) : on passe les cartes jusqu'à la Découverte du test
   await expect(carte.getByTestId('selon-gouts')).toBeVisible();
-  for (let k = 0; k < 10 && await carte.getByTestId('selon-gouts').count(); k++) {
+  for (let k = 0; k < 80 && await carte.getAttribute('aria-label') !== 'Zeta Test Quest'; k++) {
     const avant = await carte.getAttribute('aria-label');
     await page.getByRole('button', { name: 'Plus tard' }).click();
     await expect(carte).not.toHaveAttribute('aria-label', avant!);
@@ -479,19 +479,25 @@ test('swipe : les meilleurs jeux de l’index selon tes goûts, sans tes refus f
   const e = (n: string, extra: object) => ({ n, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: n.toLowerCase().replace(/ /g, '-'), e: ['Shooter'], c: 86, q: 86, ...extra });
   await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 60 })] } }));
   await page.reload();
-  await page.getByRole('button', { name: 'Lancer le swipe' }).click();
+  // Dans ta liste (swipe) : le bon jeu ; hors de ta liste : le refus ferme et la note trop basse
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  const champ = page.getByLabel('Rechercher partout');
+  await champ.fill('zorg tir');
+  await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
+  for (const n of ['pixel refus', 'petite note']) {
+    await champ.fill(n);
+    await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await nav(page, 'Swipe');
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
   const carte = page.getByTestId('carte-swipe');
-  await expect(carte).toBeVisible();
-  const vus: string[] = [];
-  for (let k = 0; k < 12 && await carte.getByTestId('selon-gouts').count(); k++) {
+  await expect(carte.getByTestId('selon-gouts')).toBeVisible();
+  for (let k = 0; k < 80 && await carte.getAttribute('aria-label') !== 'Zorg Tir Ultime'; k++) {
     const n = (await carte.getAttribute('aria-label'))!;
-    vus.push(n);
     await page.getByRole('button', { name: 'Plus tard' }).click();
     await expect(carte).not.toHaveAttribute('aria-label', n);
   }
-  expect(vus).toContain('Zorg Tir Ultime');
-  expect(vus).not.toContain('Pixel Refus');
-  expect(vus).not.toContain('Petite Note');
+  await expect(carte).toHaveAttribute('aria-label', 'Zorg Tir Ultime');
 });
