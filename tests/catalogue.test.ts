@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { appliquerDesc, corrigerGenre, entreeIndex, prefixeConnu, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, corrigerGenre, entreeIndex, prefixeConnu, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN, cleSelection, trouverSelection } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -124,5 +124,25 @@ describe('extensions repérées par le nom et la description (20/12 soir)', () =
     expect(prefixeConnu("metro exodus: sams story", new Set(['metro exodus']))).toBe(true);
     expect(prefixeConnu('metro exodus 2: suite', new Set(['metro exodus']))).toBe(false);
     expect(prefixeConnu('far cry: 4', new Set(['far cry']))).toBe(false);
+  });
+});
+
+describe('Sélection Claude (20/12)', () => {
+  it('compare les noms sans ponctuation ni « Marvel’s »', () => {
+    expect(cleSelection("Marvel's Spider-Man 2")).toBe(cleSelection('Spider-Man 2'));
+    expect(cleSelection('Red Faction Guerrilla Re-Mars-tered')).toBe(cleSelection('Red Faction: Guerrilla Re-Mars-tered'));
+    expect(cleSelection('Metro Redux')).not.toBe(cleSelection('Metro Exodus'));
+  });
+  it('prend le jeu au même nom, le plus suivi, jamais un autre', () => {
+    const r = [{ name: 'Days Gone 2', added: 900 }, { name: 'Days Gone', added: 500 }, { name: 'Days Gone', added: 50 }];
+    expect(trouverSelection('Days Gone', r)).toEqual({ name: 'Days Gone', added: 500 });
+    expect(trouverSelection('Titanfall 2', r)).toBeNull();
+    expect(trouverSelection('Titanfall 2', undefined)).toBeNull();
+  });
+  it('la liste de Claude a un pourquoi pour chaque jeu, sans doublon', () => {
+    const l = JSON.parse(readFileSync('data/selection-claude.json', 'utf8')).jeux as { n: string; pourquoi: string }[];
+    expect(l.length).toBeGreaterThan(30);
+    expect(new Set(l.map((x) => cleSelection(x.n))).size).toBe(l.length);
+    for (const x of l) expect(x.pourquoi.length).toBeGreaterThan(5);
   });
 });

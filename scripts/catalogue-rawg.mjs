@@ -17,6 +17,7 @@ const F_SORTIE = join(RACINE, 'public/catalogue.json');
 const F_RAWG = join(RACINE, 'public/rawg.json');
 const F_FR = join(RACINE, 'data/descriptions-fr.json');
 const F_INDEX = join(RACINE, 'public/index-jeux.json');
+const F_SELECTION = join(RACINE, 'data/selection-claude.json');
 
 const CLE = (process.env.RAWG_KEY || '').trim();
 const BASE = (process.env.RAWG_BASE || 'https://api.rawg.io/api').replace(/\/$/, '');
@@ -203,6 +204,20 @@ export function utileIndex(x) {
   return !!x?.metacritic || (x?.ratings_count ?? 0) >= 5 || (x?.added ?? 0) >= 50;
 }
 
+/* ---------- Sélection Claude (20/12/2026) ---------- */
+
+/** Clé de comparaison des noms de la sélection : sans ponctuation, sans « Tom Clancy's » ni « Marvel's » devant */
+export function cleSelection(nom) {
+  return cleVariante(nom).replace(/^(tom clancys|marvels|sid meiers) /, '').replace(/[^a-z0-9]/g, '');
+}
+
+/** Le jeu RAWG qui porte ce nom parmi des résultats de recherche (le plus suivi s'il y en a plusieurs), sinon null */
+export function trouverSelection(nom, resultats) {
+  const k = cleSelection(nom);
+  const ok = (resultats ?? []).filter((x) => x?.name && cleSelection(x.name) === k);
+  return ok.sort((a, b) => (b.added ?? 0) - (a.added ?? 0))[0] ?? null;
+}
+
 /* ---------- Appels ---------- */
 
 let requetes = 0;
@@ -261,6 +276,7 @@ async function principal() {
         if (!p?.next) break;
       }
       if (!ids.ps4 || !ids.ps5) throw new Error('identifiants PS4/PS5 introuvables');
+      cache.ids = ids;
       const plateformes = `${ids.ps4},${ids.ps5}`;
       const vus = new Map();
       const tous = new Map(); // tout ce que RAWG renvoie, gardé ou non : pour la recherche
@@ -278,6 +294,8 @@ async function principal() {
       cache.aVenir = aVenir.map((x) => ({ n: x.name, date: x.released, slug: x.slug, image: x.background_image ?? null, suivis: x.added ?? 0 }));
       cache.le = maintenant.toISOString();
       cache.versionTri = VERSION_TRI;
+      // nouvelle lecture complète : on recherche à nouveau les jeux de la sélection pas trouvés la dernière fois
+      for (const [n, v] of Object.entries(cache.selection ?? {})) if (!v) delete cache.selection[n];
       message = `${cache.jeux.length} jeux récupérés sur RAWG (${requetes} requêtes).`;
     } catch (e) {
       message = `RAWG indisponible (${masquer(e.message)}) : catalogue repris du cache.`;
@@ -302,10 +320,47 @@ async function principal() {
     if (raison) { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; }
     return true;
   });
+  // Sélection Claude : jeux choisis à la main d'après tes listes, cherchés une fois sur RAWG (PS4/PS5 seulement),
+  // puis gardés dans le cache ; ils ne passent pas par le tri (même vieux, mal notés ou sans note)
+  const choixClaude = lire(F_SELECTION, { jeux: [] }).jeux ?? [];
+  cache.selection ??= {};
+  // d'abord les jeux déjà lus dans le catalogue (marche aussi sans clé)
+  for (const c of choixClaude) if (!cache.selection[c.n]) { const d = (cache.jeux ?? []).find((j) => cleSelection(j.n) === cleSelection(c.n)); if (d) cache.selection[c.n] = d; }
+  if (CLE && choixClaude.some((c) => !(c.n in cache.selection))) {
+    try {
+      if (!cache.ids?.ps4 || !cache.ids?.ps5) {
+        const p = await appel('/platforms', { page_size: 50 });
+        const ids = {};
+        for (const x of p?.results ?? []) { if (x.slug === 'playstation4') ids.ps4 = x.id; if (x.slug === 'playstation5') ids.ps5 = x.id; }
+        if (ids.ps4 && ids.ps5) cache.ids = ids;
+      }
+      if (cache.ids?.ps4 && cache.ids?.ps5) {
+        for (const c of choixClaude.filter((x) => !(x.n in cache.selection))) {
+          const r = await appel('/games', { search: c.n, search_precise: true, platforms: `${cache.ids.ps4},${cache.ids.ps5}`, page_size: 10 });
+          const x = trouverSelection(c.n, r?.results);
+          cache.selection[c.n] = x ? convertir(x, cache.ids) : null;
+          if (!x) log(`Sélection : « ${c.n} » pas trouvé sur PS4/PS5 (RAWG propose : ${(r?.results ?? []).slice(0, 3).map((y) => y.name).join(' ; ') || 'rien'})`);
+        }
+      }
+    } catch (e) {
+      log(`Sélection : recherche arrêtée (${masquer(e.message)}), la suite à la prochaine publication.`);
+    }
+  }
+  const selection = [];
+  const idsSel = new Set();
+  for (const c of choixClaude) {
+    const j = cache.selection[c.n];
+    if (!j) continue;
+    const id = gid(j.n);
+    if (miens.has(id) || slugsMiens.has(j.rawg?.slug) || idsSel.has(id)) continue; // déjà dans ta liste
+    idsSel.add(id);
+    selection.push({ ...j, rawg: { ...j.rawg }, sel: c.pourquoi });
+  }
+  log(`Sélection Claude : ${selection.length} jeux publiés sur ${choixClaude.length} choisis.`);
   // Descriptions (anglais, RAWG, traduites ensuite si possible) des Découvertes gardées : lues une fois, puis gardées dans le cache
   cache.descriptions ??= {};
   if (CLE) {
-    const manquent = jeux.filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
+    const manquent = [...selection, ...jeux].filter((j) => j.rawg?.slug && !(j.rawg.slug in cache.descriptions)).slice(0, DESC_MAX);
     let lues = 0;
     for (const j of manquent) {
       try {
@@ -333,16 +388,16 @@ async function principal() {
     return r ? retirer(j, r) : true;
   });
   jeux.length = 0;
-  jeux.push(...gardes);
+  jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)))); // un jeu de la sélection n'est publié qu'une fois
   const fr = lire(F_FR, {});
-  for (const j of jeux) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
+  for (const j of [...jeux, ...selection]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
   log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
   log(`Tri : ${Object.values(enleves).reduce((a, b) => a + b, 0)} découvertes enlevées`, JSON.stringify(enleves));
   writeFileSync(F_CACHE, JSON.stringify(cache) + '\n');
-  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, aVenir: cache.aVenir ?? [] }) + '\n');
+  writeFileSync(F_SORTIE, JSON.stringify({ genere: cache.le ?? null, message, regle: 'Metacritic ≥ 50, ou note des joueurs RAWG ≥ 2,5/5 avec au moins 20 votes, puis tri du 18/12/2026', enleves, jeux, selection, aVenir: cache.aVenir ?? [] }) + '\n');
   log(`Catalogue publié : ${jeux.length} jeux (hors tes ${donnees.jeux.length}).`);
   // Index de recherche : tous les autres jeux PS4/PS5 vus sur RAWG (ni dans ta liste, ni dans le catalogue publié)
-  const pris = new Set([...miens, ...jeux.map((j) => gid(j.n))]);
+  const pris = new Set([...miens, ...jeux.map((j) => gid(j.n)), ...idsSel]);
   const vusIndex = new Set();
   const index = [...(cache.index ?? []), ...(cache.jeux ?? []).map(entreeIndex)].filter((e) => {
     const id = gid(e.n ?? '');

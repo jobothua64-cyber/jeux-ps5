@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v7.2 — 20/12/2026 soir
+- « Sélection Claude » : 60 pépites choisies à la main d'après tes listes (même anciennes ou sans note), en tête du swipe avec la raison sur la carte.
+
 ## v7.1 — 20/12/2026 soir
 - Note minimum 60/100 (au lieu de 75) : environ 670 jeux de plus possibles selon tes goûts.
 - Extensions, doublons d'éditions et horreur cachée retirés des Découvertes ; 11 descriptions traduites.
