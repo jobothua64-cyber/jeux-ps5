@@ -321,7 +321,8 @@ async function principal() {
   }
   // Extensions et éditions d'un jeu connu (ta liste ou un autre jeu du catalogue), puis ce que dit la description
   const basesListe = new Set(donnees.jeux.map((j) => cleVariante(j.n)));
-  const nomsCatalogue = new Set(jeux.map((j) => cleVariante(j.n)));
+  // tous les jeux connus : ta liste, le catalogue et l'index (« Little Nightmares » n'est que dans l'index)
+  const nomsCatalogue = new Set([...jeux.map((j) => cleVariante(j.n)), ...(cache.index ?? []).map((e) => cleVariante(e.n))]);
   const retirer = (j, raison) => { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; };
   const gardes = jeux.filter((j) => {
     const k = cleVariante(j.n);
