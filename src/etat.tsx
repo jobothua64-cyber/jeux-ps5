@@ -184,7 +184,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     const rangGouts: Record<string, number> = {};
     Object.keys(gouts).forEach((n, k) => { rangGouts[n] = k; });
     // Les 300 meilleurs selon tes goûts (20/12) : tout ce qui reste à trier (tes jeux, les Découvertes, et tous les
-    // autres jeux PS4/PS5 de RAWG sans tes refus fermes, note ≥ 75, depuis 2010) est classé ensemble ;
+    // autres jeux PS4/PS5 de RAWG sans tes refus fermes, note ≥ 60, depuis 2010) est classé ensemble ;
     // les jeux de RAWG hors des 300 attendent (« 300 de plus »), ceux que tu as déjà triés restent dans tes listes
     const tries = new Set(cleTries.split('|'));
     const libre = (j: Jeu) => !tries.has(gid(j.n)) && !possedes.has(gid(j.n));

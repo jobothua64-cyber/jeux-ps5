@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v7.1 — 20/12/2026 soir
+- Note minimum 60/100 (au lieu de 75) : environ 670 jeux de plus possibles selon tes goûts.
+
 ## v7.0 — 20/12/2026
 - Tous les jeux PS4/PS5 connus de RAWG sont lus (plus seulement les 2 600 premiers).
 - Swipe : les 300 qui collent le mieux à tes goûts, avec la raison sur la carte ; « 300 de plus » quand tu as fini, jusqu'au bout.
