@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { appliquerDesc, corrigerGenre, entreeIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, corrigerGenre, entreeIndex, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -101,5 +101,20 @@ describe('genres corrigés', () => {
     expect(corrigerGenre('postapo', ['Shooter', 'Action'])).toBe('tir'); // Black Ops 4
     expect(corrigerGenre('horreur', ['Action', 'Adventure'])).toBe('horreur');
     expect(corrigerGenre('sf', ['Shooter'])).toBe('sf');
+  });
+});
+
+describe('index : tous les jeux PS4/PS5 connus (20/12)', () => {
+  it('garde les jeux avec une note presse, 5 avis ou 50 joueurs ; pas les inconnus', () => {
+    expect(utileIndex({ metacritic: 70 })).toBe(true);
+    expect(utileIndex({ ratings_count: 5 })).toBe(true);
+    expect(utileIndex({ added: 50 })).toBe(true);
+    expect(utileIndex({ ratings_count: 1, added: 3 })).toBe(false);
+  });
+  it('refus ferme (x) et raison molle (w) notés dans l’index', () => {
+    const base = { y: 2020, p: 'PS5', g: 'inde', m: 's', t: 1 };
+    expect(entreeIndex({ ...base, n: 'Pixel', rawg: { slug: 'p', genres: ['Indie'], tags: ['2d'], metacritic: 85 } }).x).toBe(1);
+    expect(entreeIndex({ ...base, n: 'Casse-tête', rawg: { slug: 'c', genres: ['Puzzle'], tags: [], metacritic: 85 } }).w).toBe(1);
+    expect(entreeIndex({ ...base, n: 'Bon jeu', rawg: { slug: 'b', genres: ['Shooter'], tags: [], metacritic: 85 } })).toMatchObject({ q: 85 });
   });
 });

@@ -14,7 +14,7 @@ function lireMode(): { mode: ModePioche; f: FiltresPioche } {
 }
 
 export function Swipe() {
-  const { ctx, choix, definirStatut, remplacerChoix, profil, xp, infoRawg } = useEtat();
+  const { ctx, choix, definirStatut, remplacerChoix, profil, xp, infoRawg, reserveGouts } = useEtat();
   const [{ mode, f }, setReglage] = useState(lireMode);
   // La pioche est figée à l'ouverture ; elle se refait seulement si tu changes de catégorie.
   const [deck, setDeck] = useState<Jeu[]>(() => pioche(ctx, mode, f));
@@ -202,7 +202,8 @@ export function Swipe() {
           <div className="panneau vide-etat" style={{ marginTop: 40 }}>
             <span className="gros-ico" aria-hidden><Ico n="coche" taille={40} /></span>
             <p style={{ margin: '0 0 10px' }}>{deck.length ? 'Tout est trié ici. Bravo !' : 'Rien à trier dans cette catégorie.'}</p>
-            <button className="btn rose" onClick={() => changer('tout', {})}>Tout le reste</button>
+            {reserveGouts > 0 && <p className="petit" data-testid="reserve-gouts" style={{ margin: '0 0 10px' }}>Encore <b>{reserveGouts}</b> jeux PS4/PS5 possibles selon tes goûts, après les 300 du swipe.</p>}
+            <button className="btn rose" onClick={() => changer('tout', {})}>{reserveGouts > 0 ? '300 de plus selon tes goûts' : 'Tout le reste'}</button>
           </div>
         ) : (
           <>

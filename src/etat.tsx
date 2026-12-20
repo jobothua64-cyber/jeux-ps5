@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs, raisonMolle, selonGouts } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, NOTE_MIN_DECOUVERTE } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -42,6 +42,8 @@ interface Etat {
   enleves: { jeu: Jeu; raison: string }[];
   /** Jeux remis dans le swipe selon tes goûts (nom → « même série que … ») */
   gouts: Record<string, string>;
+  /** Jeux possibles selon tes goûts pas encore triés, au-delà des 300 du swipe */
+  reserveGouts: number;
   repeches: string[];
   repecher: (nom: string, remettre: boolean) => void;
   toasts: Toast[];
@@ -89,13 +91,20 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [indexJeux, setIndexJeux] = useState<Jeu[] | null>(null);
   const indexDemande = useRef(false);
+  const [indexMeta, setIndexMeta] = useState<Map<string, { q: number; x: boolean; w: boolean }>>(() => new Map());
   const chargerIndex = useCallback(() => {
     if (indexDemande.current) return;
     indexDemande.current = true;
     fetch(`${import.meta.env.BASE_URL}index-jeux.json`).then((r) => (r.ok ? r.json() : null))
-      .then((x: IndexJeux | null) => setIndexJeux((x?.jeux ?? []).filter((e) => e?.n).map((e) => depuisIndex(e, x!.prefixeImage))))
+      .then((x: IndexJeux | null) => {
+        const l = (x?.jeux ?? []).filter((e) => e?.n);
+        setIndexMeta(new Map(l.map((e) => [e.n, { q: e.q ?? 0, x: !!e.x, w: !!e.w }])));
+        setIndexJeux(l.map((e) => depuisIndex(e, x!.prefixeImage)));
+      })
       .catch(() => { setIndexJeux([]); });
   }, []);
+  // L'index (tous les jeux PS4/PS5 de RAWG) sert au swipe « selon tes goûts » : chargé dès l'ouverture
+  useEffect(() => { chargerIndex(); }, [chargerIndex]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [journalVersion, setJV] = useState(0);
   const idToast = useRef(0);
@@ -124,11 +133,12 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   // Tes « Je veux » : jamais enlevés, et dans une catégorie (rallye, Star Wars…) c'est ton choix qui reste
   const cleChoisis = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'veux').map(([k]) => k).sort().join('|'), [choix]);
   // Tes « Non » : ils ne prennent jamais la place d'un autre jeu de leur catégorie
+  const cleTries = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut).map(([k]) => k).sort().join('|'), [choix]);
   const cleRefuses = useMemo(() => Object.entries(choix).filter(([, c]) => c?.statut === 'non').map(([k]) => k).sort().join('|'), [choix]);
 
   // Tes jeux + les découvertes RAWG (jamais de doublon de nom), moins ceux enlevés par le tri,
   // puis un seul par catégorie (rallye, NFL, licence Marvel…). Tes ajouts à la main ne sont jamais enlevés.
-  const { donnees, enleves, gouts } = useMemo(() => {
+  const { donnees, enleves, gouts, rangGouts, reserveGouts } = useMemo(() => {
     const garde = new Set(repeches);
     const possedes = new Set(clePossedes.split('|'));
     const choisis = new Set(cleChoisis.split('|'));
@@ -171,8 +181,26 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     // Ordre d'origine gardé : tes jeux, tes ajouts, puis les Découvertes
     const visibles = new Set([...gardes, ...caches.filter((c) => remis.has(c.it.jeu.n)).map((c) => c.it)]);
     const jeux = [...tousItems.filter((x) => x.mien), ...perso, ...tousItems.filter((x) => !x.mien)].filter((x) => visibles.has(x)).map((x) => x.jeu);
-    return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts };
-  }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses]);
+    const rangGouts: Record<string, number> = {};
+    Object.keys(gouts).forEach((n, k) => { rangGouts[n] = k; });
+    // Tous les jeux PS4/PS5 de RAWG (20/12) : ceux que tu as déjà triés restent dans tes listes,
+    // et les 300 qui collent le mieux à tes goûts (sans tes refus fermes, note ≥ 75, depuis 2010) vont dans le swipe
+    let reserveGouts = 0;
+    if (indexJeux?.length) {
+      const tries = new Set(cleTries.split('|'));
+      const libres = indexJeux.filter((j) => !ids.has(gid(j.n)) && (ids.add(gid(j.n)), true));
+      const dejaTries = libres.filter((j) => tries.has(gid(j.n)) || possedes.has(gid(j.n)));
+      const refsTout = [...refs, ...dejaTries.map((j) => ({ jeu: j, info: j.rawg, aime: !refuses.has(gid(j.n)) }))];
+      const cands = libres.filter((j) => { const m = indexMeta.get(j.n); return !tries.has(gid(j.n)) && !possedes.has(gid(j.n)) && m && !m.x && m.q >= NOTE_MIN_DECOUVERTE && (j.y ?? 0) >= 2010; })
+        .map((j) => ({ jeu: j, info: j.rawg, q: indexMeta.get(j.n)?.q ?? 0, molle: indexMeta.get(j.n)?.w }));
+      const choisisGouts = classerGouts(cands, refsTout, 300, donneesBase.genres);
+      reserveGouts = cands.length - choisisGouts.length;
+      const debut = Object.keys(rangGouts).length;
+      choisisGouts.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debut + k; });
+      jeux.push(...dejaTries, ...choisisGouts.map((c) => c.jeu));
+    }
+    return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts, rangGouts, reserveGouts };
+  }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses, cleTries, indexJeux, indexMeta]);
 
   const ajouterJeu = useCallback((j: Jeu) => setAjouts((l) => { const n = [...l.filter((x) => gid(x.n) !== gid(j.n)), j]; enregistrerAjouts(localStorage, n); return n; }), []);
   const retirerAjout = useCallback((nom: string) => setAjouts((l) => { const n = l.filter((x) => x.n !== nom); enregistrerAjouts(localStorage, n); return n; }), []);
@@ -264,7 +292,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   // Tes corrections de genre / niveau : recalculées seulement quand elles changent.
   const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
   const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts }), [donneesCorrigees, choix, maintenant, gouts]);
+  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts, rangGouts }), [donneesCorrigees, choix, maintenant, gouts, rangGouts]);
   ctxRef.current = ctx;
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
@@ -284,7 +312,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, gouts, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, gouts, reserveGouts, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 
