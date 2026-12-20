@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NOTE_MIN_DECOUVERTE, noteTri, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
+import { cleVariante, estVarianteDe, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -193,6 +193,12 @@ export function entreeIndex(j) {
 }
 
 /** Jeu assez connu pour l'index (recherche et swipe « selon tes goûts ») */
+/** « metro exodus: sams story » → « metro exodus » est connu, et le sous-titre n'est pas un numéro */
+export function prefixeConnu(k, connus) {
+  const i = k.search(/ ?: | - /);
+  return i > 0 && connus.has(k.slice(0, i).trim()) && !/^[\s:-]*(\d|[ivx]+\b)/.test(k.slice(i));
+}
+
 export function utileIndex(x) {
   return !!x?.metacritic || (x?.ratings_count ?? 0) >= 5 || (x?.added ?? 0) >= 50;
 }
@@ -313,6 +319,20 @@ async function principal() {
     }
     log(`Descriptions : ${lues} lues sur RAWG, ${jeux.filter((j) => cache.descriptions[j.rawg?.slug]).length} en tout.`);
   }
+  // Extensions et éditions d'un jeu connu (ta liste ou un autre jeu du catalogue), puis ce que dit la description
+  const basesListe = new Set(donnees.jeux.map((j) => cleVariante(j.n)));
+  const nomsCatalogue = new Set(jeux.map((j) => cleVariante(j.n)));
+  const retirer = (j, raison) => { enleves[raison] = (enleves[raison] ?? 0) + 1; return false; };
+  const gardes = jeux.filter((j) => {
+    const k = cleVariante(j.n);
+    if (basesListe.has(k)) return retirer(j, 'même jeu en plusieurs versions');
+    const autres = new Set([...basesListe, ...[...nomsCatalogue].filter((x) => x !== k)]);
+    if (estVarianteDe(j.n, autres)) return retirer(j, 'extension (DLC)');
+    const r = raisonDesc(cache.descriptions[j.rawg?.slug], j.rawg);
+    return r ? retirer(j, r) : true;
+  });
+  jeux.length = 0;
+  jeux.push(...gardes);
   const fr = lire(F_FR, {});
   for (const j of jeux) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
   log(`Descriptions en français : ${jeux.filter((j) => j.rawg?.descFr).length} sur ${jeux.length}.`);
@@ -329,6 +349,19 @@ async function principal() {
     vusIndex.add(id);
     return true;
   });
+  // Extensions et éditions d'un autre jeu connu : jamais dans le swipe (restent cherchables)
+  const tousNoms = [...basesListe, ...jeux.map((j) => cleVariante(j.n)), ...index.map((e) => cleVariante(e.n))];
+  const connus = new Set(tousNoms);
+  const cleCatalogue = new Set(jeux.map((j) => cleVariante(j.n)));
+  const meilleure = new Map(); // même jeu plusieurs fois dans l'index : on garde la mieux notée
+  for (const e of index) { const k = cleVariante(e.n); if (!meilleure.has(k) || (e.q ?? 0) > (meilleure.get(k).q ?? 0)) meilleure.set(k, e); }
+  for (const e of index) {
+    if (e.x) continue;
+    const k = cleVariante(e.n);
+    // même nom qu'un autre jeu (ta liste, une Découverte, un autre jeu de l'index) ou jeu connu + sous-titre
+    const doublon = basesListe.has(k) || cleCatalogue.has(k) || meilleure.get(k) !== e;
+    if (doublon || prefixeConnu(k, connus)) { e.x = 1; delete e.w; }
+  }
   writeFileSync(F_INDEX, JSON.stringify({ genere: cache.le ?? null, prefixeImage: PREFIXE_IMAGE, jeux: index }) + '\n');
   log(`Index de recherche : ${index.length} autres jeux PS4/PS5.`);
   const reserve = index.filter((e) => !e.x && (e.q ?? 0) >= NOTE_MIN_DECOUVERTE && (e.y ?? 0) >= 2010);

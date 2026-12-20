@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error script Node sans types
-import { appliquerDesc, corrigerGenre, entreeIndex, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
+import { appliquerDesc, corrigerGenre, entreeIndex, prefixeConnu, utileIndex, convertir, drapeauxAuto, resume, garder, genreAuto, gid, modesAuto, niveauAuto, VOTES_MIN } from '../scripts/catalogue-rawg.mjs';
 import { gid as gidAppli } from '../src/logique';
 
 const tags = (...l: string[]) => l.map((slug) => ({ slug }));
@@ -116,5 +116,13 @@ describe('index : tous les jeux PS4/PS5 connus (20/12)', () => {
     expect(entreeIndex({ ...base, n: 'Pixel', rawg: { slug: 'p', genres: ['Indie'], tags: ['2d'], metacritic: 85 } }).x).toBe(1);
     expect(entreeIndex({ ...base, n: 'Casse-tête', rawg: { slug: 'c', genres: ['Puzzle'], tags: [], metacritic: 85 } }).w).toBe(1);
     expect(entreeIndex({ ...base, n: 'Bon jeu', rawg: { slug: 'b', genres: ['Shooter'], tags: [], metacritic: 85 } })).toMatchObject({ q: 85 });
+  });
+});
+
+describe('extensions repérées par le nom et la description (20/12 soir)', () => {
+  it('prefixeConnu', () => {
+    expect(prefixeConnu("metro exodus: sams story", new Set(['metro exodus']))).toBe(true);
+    expect(prefixeConnu('metro exodus 2: suite', new Set(['metro exodus']))).toBe(false);
+    expect(prefixeConnu('far cry: 4', new Set(['far cry']))).toBe(false);
   });
 });
