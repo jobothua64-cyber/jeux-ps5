@@ -219,7 +219,7 @@ export const detailsDe = (r) => ({
   v: VERSION_DETAILS,
 });
 /** Version des compléments : quand elle change, les fiches sont relues une fois (ici : ajout des tags pour le tri) */
-export const VERSION_DETAILS = 4;
+export const VERSION_DETAILS = 5; // 5 : étiquettes isométrique, zombies, vikings, vampires, fantasy (20/12/2026)
 
 // Réduit les images (640 px) si RAWG le permet.
 export function reduire(url) {

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## v6.8 — 20/12/2026
+- Découvertes : note minimum 75/100 (environ 170 restent, au lieu de 640).
+- Enlevés : réalité virtuelle, vue isométrique, arcade, jeux d'avant 2010, dragons, RPG fantasy, vampires.
+- Horreur, zombies, vikings : seuls les meilleurs restent.
+
 ## v6.7 — 19/12/2026 soir
 - Jeux en 2D tous enlevés ; horreur élargie (vampires, loups-garous, zombies, jeux de tir d'horreur).
 - Genres faux corrigés (NBA 2K21, Call of Duty: WWII, Black Ops 4… n'étaient pas de l'horreur ou du post-apo).

@@ -14,11 +14,13 @@
  */
 
 // 2 : ajout des étiquettes 2D ; 3 : roguelike et « walking simulator » (les Découvertes sont relues une fois sur RAWG)
-export const VERSION_TRI = 3;
+// 4 : isométrique, zombies, vikings, vampires, fantasy, dragons (20/12/2026)
+export const VERSION_TRI = 4;
 
 /** Toujours gardés (demandés par Joakim) : le meilleur Yakuza, le dernier F1, et les « meilleurs » cités le 19/12 */
-export const GARDES = ['Yakuza 0', 'F1 25', "Baldur's Gate III", 'Elden Ring', 'The Witcher 3: Wild Hunt'];
-const GARDES_RE = [/^baldur'?s gate (3|iii)$/i, /^elden ring$/i, /^the witcher 3\b/i];
+// 20/12 : Baldur's Gate III et The Witcher 3 retirés (tu les as mis en Non, et plus de RPG fantasy)
+export const GARDES = ['Yakuza 0', 'F1 25', 'Elden Ring'];
+const GARDES_RE = [/^elden ring$/i];
 
 /** « Les meilleurs » : note presse Metacritic ≥ 88, ou, si RAWG n'a pas de note presse,
  *  note des joueurs ≥ 4,4/5 (= 88/100) avec au moins 100 avis */
@@ -28,6 +30,8 @@ export const HORREUR_JOUEURS_MIN = 4.4;
 export const ANNEE_MIN = 2013;
 /** Plus de minimum d'avis (la règle « quasi inconnu » enlevait 432 Découvertes sans demande) */
 export const AVIS_MIN = 0;
+/** Découvertes : note minimum (la plus basse de presse et joueurs), décision du 20/12/2026 */
+export const NOTE_MIN_DECOUVERTE = 75;
 
 /* ---------- 1. Enlevés quel que soit le jeu ---------- */
 const SERIES = [
@@ -62,7 +66,11 @@ const ANIME = /naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king o
 
 /* ---------- Extensions vendues à part (RAWG ne les marque pas toujours comme DLC) ---------- */
 /** Horreur repérée au nom (décision du 19/12 au soir : « horreur, vampires, etc. ») */
-const HORREUR_NOM = /vampire|vampyr|dracula|werewolf|\bzombi|resident evil|silent hill|dead space|outlast|amnesia|layers of fear|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|the devil in me|evil within|five nights at freddy|poppy playtime|dead by daylight|friday the 13th|texas chain saw|the callisto|alien: isolation|blair witch|the medium\b|visage\b|scorn\b|the mortuary/i;
+/** Vampires, loups-garous : tous enlevés (20/12) */
+const VAMPIRES_NOM = /vampire|vampyr|dracula|werewolf|bloodhunt/i;
+const VIKINGS_NOM = /viking|valhalla|midgard|\bnorse|ragnar|valheim|jotun|northgard/i;
+const DRAGONS_NOM = /(?<!like a )dragon(?! ball)/i;
+const HORREUR_NOM = /\bzombi|resident evil|silent hill|dead space|outlast|amnesia|layers of fear|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|the devil in me|evil within|five nights at freddy|poppy playtime|dead by daylight|friday the 13th|texas chain saw|the callisto|alien: isolation|blair witch|the medium\b|visage\b|scorn\b|the mortuary/i;
 const DLC = /blood and wine|hearts of stone|left behind|taken king|iceborne|reaper of souls|afterbirth|burial at sea|the following\b|mooncrash|freedom cry|far harbor|nuka-world|automatron|wasteland workshop|shadowkeep|forsaken|beyond light|warmind|curse of osiris|rise of iron|house of wolves|the dark below|trespasser|phantom liberty|the consequence|the executioner|the assignment|not a hero|end of zoe|in the name of the tsar|they shall not pass|second assault|naval strike|lost on mars|legacy of the first blade|peril on gorgon|heist of the handsome|elsweyr|greymoor|summerset|baba yaga|cold darkness|bad blood|the foundation|the heist|turf wars|silver lining|city that never sleeps|delicious last course/i;
 
 /* ---------- Jeux pour enfants (genre Skylanders, Darksiders) : seuls les meilleurs (ex. Ratchet & Clank) ---------- */
@@ -86,10 +94,16 @@ const TAGS_ROGUE = ['roguelike', 'roguelite', 'rogue-lite', 'roguelike-deckbuild
 const TAGS_BALADE = ['walking-simulator'];
 const TAGS_ANIME = ['anime', 'jrpg', 'visual-novel', 'souls-like', 'soulslike'];
 const TAGS_VR = ['vr', 'virtual-reality', 'vr-only', 'vr-support-only'];
+const TAGS_ISO = ['isometric'];
+const TAGS_ZOMBIES = ['zombies', 'zombie'];
+const TAGS_VIKINGS = ['vikings', 'viking', 'norse-mythology'];
+const TAGS_VAMPIRES = ['vampire', 'vampires', 'werewolves', 'werewolf'];
+// « medieval » seul n'est pas de la fantasy (Kingdom Come) : pas compté
+const TAGS_FANTASY = ['fantasy', 'dark-fantasy', 'high-fantasy', 'dragons', 'dragon', 'sword-and-sorcery'];
 const GENRES_MOBILE = ['Casual', 'Educational', 'Card', 'Board Games'];
 
 /** Les tags RAWG utiles au tri (on ne garde que ceux-là dans les fichiers publiés) */
-export const TAGS_UTILES = [...new Set(['top-down', ...TAGS_ANIME, ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_2D, ...TAGS_TOUR, ...TAGS_VR, ...TAGS_ROGUE, ...TAGS_BALADE])];
+export const TAGS_UTILES = [...new Set(['top-down', ...TAGS_ANIME, ...TAGS_HORREUR, ...TAGS_RETRO, ...TAGS_2D, ...TAGS_TOUR, ...TAGS_VR, ...TAGS_ROGUE, ...TAGS_BALADE, ...TAGS_ISO, ...TAGS_ZOMBIES, ...TAGS_VIKINGS, ...TAGS_VAMPIRES, ...TAGS_FANTASY])];
 
 const sansAccents = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -124,7 +138,18 @@ export function raisonTri(jeu, info, opts = {}) {
     ? tags.has('horror') && (tags.has('survival-horror') || tags.has('psychological-horror')) && !/^metro\b/i.test(nom) // Metro : ta série (Metro Exodus dans tes Je veux)
     : jeu?.g === 'horreur';
   // Décisions du 19/12 au soir, d'après tes « Non » du swipe (tu as écarté même les meilleurs de ces genres)
-  if (horreur || HORREUR_NOM.test(nom)) return 'horreur';
+  if (VAMPIRES_NOM.test(nom) || TAGS_VAMPIRES.some((t) => tags.has(t))) return 'vampires / loups-garous';
+  // Horreur, zombies, vikings : seuls les meilleurs restent (20/12 : « à part le meilleur »)
+  if ((horreur || HORREUR_NOM.test(nom)) && !meilleur) return `horreur (${sauf})`;
+  const zombies = (/z/.test(jeu?.k ?? '') || TAGS_ZOMBIES.some((t) => tags.has(t))) && !/call of duty/i.test(nom); // CoD : mode zombies seulement
+  if (zombies && !meilleur) return `zombies (${sauf})`;
+  if ((VIKINGS_NOM.test(nom) || TAGS_VIKINGS.some((t) => tags.has(t))) && !meilleur) return `vikings (${sauf})`;
+  if (jeu?.y && jeu.y < 2010) return 'jeu d\'avant 2010 (graphismes datés)';
+  if (DRAGONS_NOM.test(nom)) return 'dragons';
+  if (genres.has('RPG') && (/f/.test(jeu?.k ?? '') || TAGS_FANTASY.some((t) => tags.has(t)))) return 'RPG fantasy';
+  // Réalité virtuelle : jeux VR (le nom, ou l'étiquette sur un jeu qui n'est ni une course ni un très bon jeu avec mode VR)
+  if (/\bvr\b/i.test(nom) || (TAGS_VR.some((t) => tags.has(t)) && !genres.has('Racing') && noteTri(info) < 80)) return 'réalité virtuelle';
+  if (TAGS_ISO.some((t) => tags.has(t))) return 'vue isométrique';
   if (ANIME.test(nom)) return 'animé / jeu japonais';
   if (DLC.test(nom)) return 'extension (DLC)';
   if (ENFANTS.test(nom) && !meilleur) return `jeu pour enfants, genre Skylanders (${sauf})`;
@@ -133,7 +158,7 @@ export function raisonTri(jeu, info, opts = {}) {
   if (REMASTERS.test(nom) && !meilleur) return `remaster d'un vieux jeu (${sauf})`;
   if (genres.has('Fighting')) return 'jeu de combat';
   // « Arcade » sur RAWG est mis partout (Little Nightmares III…) : seulement les vrais petits jeux d'arcade
-  if (genres.has('Arcade') && !['Racing', 'Adventure', 'RPG', 'Sports', 'Strategy', 'Simulation'].some((g) => genres.has(g)) && !meilleur) return `jeu d'arcade (${sauf})`;
+  if (genres.has('Arcade') && !['Racing', 'Adventure', 'RPG', 'Sports', 'Strategy', 'Simulation'].some((g) => genres.has(g))) return 'jeu d\'arcade';
   if (TAGS_RETRO.some((t) => tags.has(t))) return 'graphismes rétro';
   if (TAGS_ROGUE.some((t) => tags.has(t))) return 'roguelike (genre Hades, Dead Cells)';
   if (TAGS_BALADE.some((t) => tags.has(t))) return 'jeu de balade / narratif (genre Firewatch)';
@@ -149,6 +174,7 @@ export function raisonTri(jeu, info, opts = {}) {
   if (info?.mobile && GENRES_MOBILE.some((g) => genres.has(g))) return 'jeu mobile';
   if (jeu?.y && jeu.y < ANNEE_MIN && !meilleur) return `ancien jeu (avant ${ANNEE_MIN}, ${sauf})`;
   if (opts.decouverte && (info?.parents ?? 0) > 0) return 'extension (DLC)';
+  if (opts.decouverte && noteTri(info) < NOTE_MIN_DECOUVERTE) return `note sous ${NOTE_MIN_DECOUVERTE}/100`;
   return null;
 }
 

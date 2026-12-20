@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleEdition, garderMeilleurs, groupeDe, raisonTri } from '../scripts/tri.mjs';
 
-const j = (n: string, y = 2020, g = 'aventure') => ({ n, y, g });
+const j = (n: string, y = 2020, g = 'aventure', k?: string) => ({ n, y, g, k });
 
 describe('tri du 18/12/2026', () => {
   it('séries enlevées, sauf Yakuza 0 et F1 25', () => {
@@ -13,17 +13,17 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Doom'), {})).toBe('Doom');
     // Les meilleurs cités le 19/12 restent toujours
     expect(raisonTri(j('Elden Ring', 2022), { tags: ['souls-like'] })).toBeNull();
-    expect(raisonTri(j("Baldur's Gate III", 2023), { genres: ['RPG'], tags: ['turn-based'] })).toBeNull();
-    expect(raisonTri(j('The Witcher 3: Wild Hunt', 2015), {})).toBeNull();
+    expect(raisonTri(j("Baldur's Gate III", 2023), { genres: ['RPG'], tags: ['turn-based'] })).not.toBeNull(); // 20/12 : plus gardé d'office
+    expect(raisonTri(j('The Witcher 3: Wild Hunt', 2015, 'rpg', 'f'), { genres: ['RPG'] })).toBe('RPG fantasy');
     // Vieux jeux PS2 ressortis sur PS4 : enlevés ; la version refaite (Definitive Edition) reste
     // Vieux jeux (avant 2013) : seuls les meilleurs restent ; la version refaite remplace l'ancienne (doublon)
-    expect(raisonTri(j('Grand Theft Auto: Vice City', 2002), { metacritic: 94 })).toBeNull();
-    expect(raisonTri(j('Syphon Filter', 1999), { metacritic: 80 })).toMatch(/ancien/);
+    expect(raisonTri(j('Grand Theft Auto: Vice City', 2002), { metacritic: 94 })).toMatch(/avant 2010/); // 20/12 : avant 2010 tout enlevé (tes Je veux restent, via l'appli)
+    expect(raisonTri(j('Syphon Filter', 1999), { metacritic: 80 })).toMatch(/avant 2010/);
     expect([...garderMeilleurs([{ jeu: { n: 'Grand Theft Auto: San Andreas', y: 2004 }, info: { metacritic: 95 } }, { jeu: { n: 'Grand Theft Auto: San Andreas – The Definitive Edition', y: 2021 }, info: { metacritic: 60 } }]).keys()]).toEqual(['Grand Theft Auto: San Andreas']);
     expect(raisonTri(j('Grand Theft Auto: San Andreas – The Definitive Edition', 2021), { metacritic: 75 })).toBeNull();
   });
-  it('horreur : toute enlevée (tu as dit Non même à Resident Evil 4 et Silent Hill 2)', () => {
-    expect(raisonTri(j('Resident Evil 2', 2019, 'horreur'), { metacritic: 91 })).toBe('horreur');
+  it('horreur, zombies, vikings : seuls les meilleurs restent (20/12) ; vampires : tous enlevés', () => {
+    expect(raisonTri(j('Resident Evil 2', 2019, 'horreur'), { metacritic: 91 })).toBeNull();
     expect(raisonTri(j('Resident Evil 7', 2017, 'horreur'), { metacritic: 85 })).toMatch(/horreur/);
     expect(raisonTri(j('Dead Space', 2023, 'horreur'), { metacritic: null, note: 4.33, votes: 371 })).toMatch(/horreur/);
     // Découvertes : il faut horreur + survival/psychological horror, et pas un jeu de tir (étiquettes RAWG peu fiables)
@@ -31,10 +31,17 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Batman', 2015, 'horreur'), { tags: ['horror'], metacritic: 81 }, { decouverte: true })).toBeNull();
     expect(raisonTri(j('Metro 2033 Redux', 2014, 'tir'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 88 }, { decouverte: true })).toBeNull();
     // Depuis le 19/12 au soir : jeux de tir d'horreur aussi, et horreur repérée au nom (vampires, loups-garous, zombies…)
-    expect(raisonTri(j('Dead Island 2', 2023, 'tir'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 73 }, { decouverte: true })).toBe('horreur');
-    expect(raisonTri(j('Vampyr', 2018, 'aventure'), { metacritic: 72 }, { decouverte: true })).toBe('horreur');
-    expect(raisonTri(j('Vampire: The Masquerade – Swansong', 2022, 'rpg'), { metacritic: 60 })).toBe('horreur');
-    expect(raisonTri(j('Werewolf: The Apocalypse - Earthblood', 2021, 'aventure'), {}, { decouverte: true })).toBe('horreur');
+    expect(raisonTri(j('Dead Island 2', 2023, 'tir'), { tags: ['horror', 'survival-horror'], genres: ['Shooter'], metacritic: 73 }, { decouverte: true })).toMatch(/horreur/);
+    expect(raisonTri(j('Vampyr', 2018, 'aventure'), { metacritic: 72 }, { decouverte: true })).toBe('vampires / loups-garous');
+    expect(raisonTri(j('Vampire: The Masquerade – Swansong', 2022, 'rpg'), { metacritic: 60 })).toBe('vampires / loups-garous');
+    expect(raisonTri(j('Werewolf: The Apocalypse - Earthblood', 2021, 'aventure'), {}, { decouverte: true })).toBe('vampires / loups-garous');
+    expect(raisonTri(j('World War Z', 2019, 'tir', 'z'), { metacritic: 70 }, { decouverte: true })).toMatch(/zombies/);
+    expect(raisonTri(j('Call of Duty: Vanguard', 2021, 'tir', 'z'), { metacritic: 80 }, { decouverte: true })).toBeNull(); // mode zombies seulement
+    expect(raisonTri(j('Vikings - Wolves of Midgard', 2017), { metacritic: 66 }, { decouverte: true })).toMatch(/vikings/);
+    expect(raisonTri(j('Dragon’s Dogma 2', 2024), { metacritic: 86, genres: ['RPG'] }, { decouverte: true })).toBe('dragons');
+    expect(raisonTri(j('Like a Dragon: Infinite Wealth', 2024), { metacritic: 89 })).not.toBe('dragons');
+    expect(raisonTri(j('Pillars of Eternity II', 2018, 'rpg', 'f'), { metacritic: 88, genres: ['RPG'] }, { decouverte: true })).toBe('RPG fantasy');
+    expect(raisonTri(j('Jeu iso', 2020), { tags: ['isometric'], metacritic: 90 })).toBe('vue isométrique');
     // Tes jeux : seul ton genre « horreur » compte, pas l'étiquette RAWG
     expect(raisonTri(j('Days Gone', 2019, 'postapo'), { tags: ['horror', 'survival-horror'], metacritic: 74 })).toBeNull();
   });
@@ -49,7 +56,7 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Hades'), { tags: ['roguelike'], metacritic: 93 })).toMatch(/roguelike/);
     expect(raisonTri(j('Firewatch'), { tags: ['walking-simulator'], metacritic: 81 })).toMatch(/balade/);
     expect(raisonTri(j('The Witcher 3: Wild Hunt – Blood and Wine'), { metacritic: 92 })).toMatch(/DLC/);
-    expect(raisonTri(j('Valorant'), { genres: ['Shooter'] }, { decouverte: true })).toBeNull();
+    expect(raisonTri(j('Valorant'), { genres: ['Shooter'], metacritic: 80 }, { decouverte: true })).toBeNull();
     expect(raisonTri({ n: 'Jeu gratuit', y: 2020, g: 'tir', k: 'F' }, { genres: ['Shooter'] }, { decouverte: true })).toMatch(/gratuit/);
     expect(raisonTri(j('C'), { tags: ['top-down'] })).toBe('vue de dessus');
     expect(raisonTri(j('D'), { tags: ['pixel-graphics'], metacritic: 75 })).toMatch(/rétro/);
@@ -58,13 +65,18 @@ describe('tri du 18/12/2026', () => {
     expect(raisonTri(j('Unpacking'), { genres: ['Casual'] })).toBeNull(); // casual sur console seulement : reste
     expect(raisonTri(j('G'), { genres: ['Casual'], mobile: true })).toBe('jeu mobile');
     expect(raisonTri(j('Gros jeu aussi sur iPhone'), { genres: ['Action'], mobile: true })).toBeNull();
-    expect(raisonTri(j('Jeu VR'), { tags: ['vr'] })).toBeNull();
-    expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'], metacritic: 85 })).toMatch(/ancien/);
+    expect(raisonTri(j('Jeu VR'), { tags: ['vr'] })).toBe('réalité virtuelle');
+    expect(raisonTri(j('SUPERHOT VR'), { metacritic: 85 })).toBe('réalité virtuelle');
+    expect(raisonTri(j('Course avec casque en option'), { tags: ['vr'], genres: ['Racing'] })).toBeNull();
+    expect(raisonTri(j('Machinarium', 2009), { genres: ['Family', 'Indie', 'Adventure'], metacritic: 85 })).toMatch(/avant 2010/);
     expect(raisonTri(j('Child of Light', 2011), { metacritic: 80 })).toMatch(/ancien/);
     expect(raisonTri(j('Red Dead Redemption', 2010), { metacritic: 95 })).toBeNull(); // avant 2013 : les meilleurs restent
   });
-  it('Découvertes : DLC enlevés ; un jeu peu noté reste (plus de minimum d’avis)', () => {
-    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toBeNull();
+  it('Découvertes : DLC enlevés ; note minimum 75/100 (20/12)', () => {
+    expect(raisonTri(j('H'), { votes: 10 }, { decouverte: true })).toBe('note sous 75/100');
+    expect(raisonTri(j('H2'), { metacritic: 74 }, { decouverte: true })).toBe('note sous 75/100');
+    expect(raisonTri(j('H3'), { metacritic: 82, note: 3.6, votes: 400 }, { decouverte: true })).toBe('note sous 75/100'); // joueurs 72 : la plus basse compte
+    expect(raisonTri(j('H4'), { metacritic: 74 })).toBeNull(); // ta liste : pas de minimum
     expect(raisonTri(j('I'), { votes: 500, parents: 1 }, { decouverte: true })).toMatch(/DLC/);
     expect(raisonTri(j('Ghost of Yōtei', 2025, 'aventure'), { metacritic: 87, votes: 500, genres: ['Action'] }, { decouverte: true })).toBeNull();
   });
