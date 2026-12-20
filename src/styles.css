@@ -132,6 +132,8 @@ h3 { font-size: 1.02rem; }
 .pastille.rose { border-color: color-mix(in srgb, var(--oui) 60%, transparent); color: var(--oui); }
 .pastille.cyan { border-color: color-mix(in srgb, var(--accent2) 60%, transparent); }
 .pastille.jaune { border-color: var(--alerte); color: var(--alerte); }
+.selon-gouts { margin: .35rem 0; font-size: .85rem; color: var(--accent2); }
+.selon-gouts b { font-weight: 700; }
 .pastille.auto { border-style: dashed; color: var(--doux); }
 .niveau-3 { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
 .pastille.meta { font-family: var(--mono); }

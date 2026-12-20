@@ -74,6 +74,8 @@ export interface Contexte {
   donnees: Donnees;
   choix: MesChoix;
   maintenant: Date;
+  /** Jeux remis selon tes goûts (nom → « même série que … ») : en tête du swipe */
+  gouts?: Record<string, string>;
 }
 
 export function possede(d: Donnees, j: Jeu): boolean {
@@ -223,8 +225,11 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
       return l.sort((a, b) => b.y - a.y || b.t - a.t || compareNom(a.n, b.n));
     case 'hasard':
       return melanger(l.sort((a, b) => compareNom(a.n, b.n)), f.graine ?? 1);
-    default:
-      return l.sort(ordrePioche);
+    default: {
+      // Conseillé : les jeux remis selon tes goûts d'abord
+      const g = ctx.gouts ?? {};
+      return l.sort((x, y) => Number(!!g[y.n]) - Number(!!g[x.n]) || ordrePioche(x, y));
+    }
   }
 }
 

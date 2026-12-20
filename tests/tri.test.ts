@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleEdition, garderMeilleurs, groupeDe, raisonTri } from '../scripts/tri.mjs';
+import { cleEdition, cleSerie, garderMeilleurs, groupeDe, raisonMolle, raisonTri, selonGouts, studioDe } from '../scripts/tri.mjs';
 
 const j = (n: string, y = 2020, g = 'aventure', k?: string) => ({ n, y, g, k });
 
@@ -113,5 +113,41 @@ describe('tri du 18/12/2026', () => {
   });
   it('2D : tous enlevés, même les meilleurs (19/12 au soir)', () => {
     expect(raisonTri(j('Jeu 2D', 2021, 'inde'), { tags: ['2d'], metacritic: 92 }, { decouverte: true })).toBe('jeu en 2D');
+  });
+});
+
+describe('selon tes goûts (20/12)', () => {
+  const r = (n: string, aime: boolean, devs: string[] = []) => ({ jeu: { n }, info: { devs }, aime });
+  it('clé de série', () => {
+    expect(cleSerie("Marvel's Spider-Man 2")).toBe(cleSerie("Marvel's Spider-Man Remastered"));
+    expect(cleSerie('Far Cry 4')).toBe('far cry');
+    expect(cleSerie('Metro Redux')).toBe(cleSerie('Metro Exodus'));
+    expect(cleSerie('Dead Island 2')).not.toBe(cleSerie('Dead Space'));
+  });
+  it('studio sans les studios de portage', () => {
+    expect(studioDe({ devs: ['Nixxes software', 'Insomniac Games'] })).toBe('insomniac');
+  });
+  it('même série qu\'un jeu que tu as : remis', () => {
+    expect(selonGouts({ n: "Marvel's Spider-Man 2" }, {}, [r("Marvel's Spider-Man Remastered", true)])).toMatch(/même série que Marvel's Spider-Man Remastered/);
+  });
+  it('série que tu as écartée : pas remis', () => {
+    expect(selonGouts({ n: 'Wolfenstein II: The New Colossus' }, { devs: ['MachineGames'] }, [r('Wolfenstein: The New Order', false, ['MachineGames']), r('Indiana Jones and the Great Circle', true, ['MachineGames']), r('Indiana Jones et le Cercle ancien', true, ['MachineGames'])])).toBeNull();
+  });
+  it('même studio : 2 jeux aimés minimum, deux fois plus que de Non', () => {
+    const a = r('Ghost of Tsushima', true, ['Sucker Punch Productions']);
+    expect(selonGouts({ n: 'inFAMOUS Second Son' }, { devs: ['Sucker Punch Productions'] }, [a])).toBeNull();
+    expect(selonGouts({ n: 'inFAMOUS Second Son' }, { devs: ['Sucker Punch Productions'] }, [a, r('Ghost of Yotei', true, ['Sucker Punch Productions'])])).toMatch(/même studio/);
+    expect(selonGouts({ n: 'inFAMOUS Second Son' }, { devs: ['Sucker Punch Productions'] }, [a, r('Ghost of Yotei', true, ['Sucker Punch Productions']), r('Sly 2', false, ['Sucker Punch Productions']), r('Sly 3', false, ['Sucker Punch Productions'])])).toBeNull();
+  });
+  it('tes refus fermes ne reviennent jamais', () => {
+    for (const x of ['zombies (sauf les meilleurs)', 'horreur (sauf les meilleurs)', 'jeu en 2D', 'RPG fantasy', 'réalité virtuelle', 'note sous 75/100', 'Doom', "jeu d'avant 2010 (graphismes datés)", 'même jeu en plusieurs versions : seul le meilleur reste (X)']) expect(raisonMolle(x)).toBe(false);
+    for (const x of ["remaster d'un vieux jeu (sauf les meilleurs)", 'licence Marvel : seul le meilleur reste (X)', 'robots / monstres (sauf les meilleurs)']) expect(raisonMolle(x)).toBe(true);
+  });
+  it('un jeu en Non ne prend pas la place des autres', () => {
+    const r2 = garderMeilleurs([{ jeu: { n: 'Batman: Arkham Knight', y: 2015 }, info: { metacritic: 87 }, refuse: true }, { jeu: { n: 'Batman: Return to Arkham', y: 2016 }, info: { metacritic: 75 } }]);
+    expect(r2.size).toBe(0);
+  });
+  it('Rage 2 n\'est pas une course auto', () => {
+    expect(groupeDe({ n: 'Rage 2' }, { genres: ['Action', 'Shooter', 'Racing'] })).toBeNull();
   });
 });

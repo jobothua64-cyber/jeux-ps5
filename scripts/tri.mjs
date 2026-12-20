@@ -220,7 +220,8 @@ const LICENCES = new Set(['batman', 'marvel', 'dc', 'harrypotter', 'starwars', '
 export function groupeDe(jeu, info) {
   const nom = sansAccents(jeu?.n);
   for (const [cle, libelle, re] of GROUPES) if (re.test(nom)) return { cle, libelle };
-  if ((info?.genres ?? []).includes('Racing') && !/^f1\b|^f1[\s®™]|formula/i.test(nom)) return { cle: 'auto', libelle: 'course auto' };
+  // Course auto : genre Racing, sauf les jeux de tir avec des véhicules (Rage 2)
+  if ((info?.genres ?? []).includes('Racing') && !(info?.genres ?? []).includes('Shooter') && !/^f1\b|^f1[\s®™]|formula/i.test(nom)) return { cle: 'auto', libelle: 'course auto' };
   return null;
 }
 
@@ -236,10 +237,12 @@ export function cleEdition(nom) {
  * - sinon, si tu as mis « Je veux » sur un ou plusieurs, ce sont eux qui restent ;
  * - sinon le mieux noté parmi les sorties des 4 dernières années du groupe (pas un NBA 2K de 2014),
  *   à égalité le plus récent ; une version VR n'est prise que s'il n'y a rien d'autre.
- * liste : [{ jeu, info, protege, choisi, mien }] → Map(nom → raison) des jeux à enlever
+ * liste : [{ jeu, info, protege, choisi, mien, refuse }] → Map(nom → raison) des jeux à enlever
  */
 export function garderMeilleurs(liste) {
   const groupes = new Map();
+  // Un jeu que tu as mis en Non ne prend jamais la place des autres (20/12 : Batman Arkham Knight en Non)
+  liste = liste.filter((x) => !x.refuse);
   for (const x of liste) {
     const g = groupeDe(x.jeu, x.info);
     if (!g) continue;
@@ -284,4 +287,63 @@ export function garderMeilleurs(liste) {
     for (const x of jeux) if (!gardes.includes(x)) enleves.set(x.jeu.n, `${libelle} : seul le meilleur reste (${noms})`);
   }
   return enleves;
+}
+
+/* =========================================================
+   Selon tes goûts (20/12/2026 : « selon mes goûts tout simplement, tu vois bien tous les jeux que j'ai »)
+   Un jeu enlevé pour une raison « molle » (remaster, jeu pour enfants, un seul par catégorie…) revient
+   dans le swipe s'il est de la même série, ou du même studio, que des jeux que tu as ou que tu veux.
+   Tes refus fermes du 20/12 (horreur, zombies, vikings, vampires, VR, 2D, isométrique, vue de dessus,
+   arcade, avant 2010, dragons, RPG fantasy, animé, note sous 75) et les séries que tu as écartées
+   par leur nom ne reviennent jamais.
+   ========================================================= */
+
+const RAISONS_FERMES = /^(vampires|horreur|zombies|vikings|jeu d'avant 2010|dragons|RPG fantasy|réalité virtuelle|vue isométrique|vue de dessus|jeu en 2D|jeu d'arcade|animé|note sous|extension|démo|jeu mobile|même jeu en plusieurs versions|One Piece)/;
+const RAISONS_SERIES = new Set(SERIES.map(([, r]) => r));
+
+/** La raison peut-elle être levée par tes goûts ? (non pour tes refus fermes et les séries écartées par leur nom) */
+export function raisonMolle(raison) {
+  return !!raison && !RAISONS_FERMES.test(raison) && !RAISONS_SERIES.has(raison);
+}
+
+const MOTS_VIDES = new Set(['the', 'a', 'an', 'of', 'de', 'la', 'le', 'les', 'marvel', 'marvels', 'tom', 'clancy', 'clancys', 'sid', 'meiers', 'ea', 'sports', 'lego']);
+const MOTS_COMMUNS = new Set(['dead', 'super', 'little', 'shadow', 'shadows', 'final', 'world', 'star', 'call', 'grand', 'red', 'god', 'need', 'dark', 'black', 'new', 'last', 'lost', 'space', 'ghost', 'mass', 'just', 'battle', 'death', 'age', 'night', 'city', 'war', 'wars', 'rise', 'legend', 'tales', 'dragon', 'monster', 'kingdom', 'outer', 'sea', 'blood', 'iron', 'fire', 'king', 'the', 'one', 'deep', 'sleeping', 'beyond', 'days', 'heavy', 'gran', 'metal', 'crash', 'project']);
+
+/** Clé de série : « Marvel's Spider-Man 2 » → « spider man », « Far Cry 4 » → « far cry », « Metro Redux » → « metro » */
+export function cleSerie(nom) {
+  const mots = sansAccents(nom).toLowerCase().split(/:| - |[–—(]/)[0]
+    .replace(/'s\b/g, 's').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+    .filter((m) => m && !MOTS_VIDES.has(m) && !/^(\d+|[ivx]+|part|remastered|redux|remake|edition)$/.test(m));
+  if (!mots.length) return '';
+  return mots[0].length >= 5 && !MOTS_COMMUNS.has(mots[0]) ? mots[0] : mots.slice(0, 2).join(' ');
+}
+
+const PORTAGES = /nixxes|aspyr|virtuos|bluepoint|panic button|iron galaxy|abstraction|saber interactive|sumo digital|feral|lab42|d3t|engine software|shiny shoe/i;
+/** Studio principal (développeur RAWG, hors studios de portage) */
+export function studioDe(info) {
+  return ((info?.devs ?? []).find((d) => !PORTAGES.test(d)) ?? '').toLowerCase().replace(/\b(games|studios?|entertainment|inc\.?|ltd\.?|llc|sie|software)\b/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Raison de remettre le jeu selon tes goûts, ou null.
+ * refs : [{ jeu, info, aime }] tes jeux triés (aime = à toi ou Je veux ; sinon Non).
+ * - même série : au moins un jeu aimé de la série, et pas plus de Non que d'aimés ;
+ * - même studio : au moins 2 jeux aimés du studio, et au moins deux fois plus d'aimés que de Non ;
+ * une série que tu as écartée (plus de Non que d'aimés) bloque aussi le studio.
+ */
+export function selonGouts(jeu, info, refs) {
+  const serie = cleSerie(jeu?.n);
+  const studio = studioDe(info);
+  const id = norm(jeu?.n);
+  const s = { aimes: [], non: 0 };
+  const st = { aimes: [], non: 0 };
+  for (const r of refs) {
+    if (norm(r.jeu.n) === id) continue;
+    if (serie && cleSerie(r.jeu.n) === serie) r.aime ? s.aimes.push(r.jeu.n) : s.non++;
+    if (studio && studioDe(r.info) === studio) r.aime ? st.aimes.push(r.jeu.n) : st.non++;
+  }
+  if (s.non > s.aimes.length) return null;
+  if (s.aimes.length) return `même série que ${s.aimes.slice(0, 2).join(' et ')}`;
+  if (st.aimes.length >= 2 && st.aimes.length >= 2 * st.non) return `même studio que ${st.aimes.slice(0, 2).join(' et ')}`;
+  return null;
 }
