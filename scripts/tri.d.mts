@@ -19,3 +19,5 @@ export function selonGouts(jeu: { n: string }, info: (InfoTri & { devs?: string[
 export const NOTE_MIN_DECOUVERTE: number;
 export function classerGouts<J extends { n: string; y?: number; g?: string }>(cands: { jeu: J; info?: { genres?: string[] } | null; q?: number; molle?: boolean }[], refs: { jeu: { n: string; g?: string }; info?: { genres?: string[] } | null; aime: boolean }[], n: number, libellesGenres?: Record<string, string>): { jeu: J; raison: string; score: number }[];
 export function cleVariante(nom: string): string;
+export function raisonDesc(desc: string | null | undefined, info?: InfoTri | null): string | null;
+export function estVarianteDe(nom: string, bases: Set<string>): boolean;

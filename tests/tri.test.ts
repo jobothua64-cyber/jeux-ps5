@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classerGouts, cleEdition, cleSerie, garderMeilleurs, groupeDe, raisonMolle, raisonTri, selonGouts, studioDe } from '../scripts/tri.mjs';
+import { classerGouts, cleEdition, cleSerie, estVarianteDe, garderMeilleurs, groupeDe, raisonDesc, raisonMolle, raisonTri, selonGouts, studioDe } from '../scripts/tri.mjs';
 
 const j = (n: string, y = 2020, g = 'aventure', k?: string) => ({ n, y, g, k });
 
@@ -181,5 +181,21 @@ describe('extensions et éditions d’un jeu déjà trié (20/12)', () => {
   });
   it('deux éditions du même jeu à trier : une seule', () => {
     expect(classerGouts([c('Far Cry 4'), c('Far Cry 4 Gold Edition')], refs, 10)).toHaveLength(1);
+  });
+});
+
+describe('description RAWG : extensions et horreur (20/12 soir)', () => {
+  it('raisonDesc', () => {
+    expect(raisonDesc("Sam's Story is an upcoming story DLC for Metro Exodus.", {})).toBe('extension (DLC)');
+    expect(raisonDesc('In this co-op horror adventure game, you play as a brother & sister', { metacritic: 80 })).toMatch(/horreur/);
+    expect(raisonDesc('A co-op horror classic', { metacritic: 92 })).toBeNull(); // les meilleurs restent
+    expect(raisonDesc('Explore a vast open world with your friends.', {})).toBeNull();
+    expect(estVarianteDe('Ghost of Tsushima - Iki Island', new Set(['ghost of tsushima']))).toBe(true);
+  });
+  it('Yu-Gi-Oh, Trivial Pursuit, Amplitude, Game of Thrones (Telltale) enlevés', () => {
+    expect(raisonTri(j('Yu-Gi-Oh! Legacy of the Duelist', 2015), {})).toMatch(/animé/);
+    expect(raisonTri(j('Trivial Pursuit Live!', 2019), {})).toMatch(/soirée/);
+    expect(raisonTri(j('Amplitude', 2016), {})).toMatch(/rythme/);
+    expect(raisonTri(j('Game of Thrones - Episode 1', 2014), {})).toMatch(/thriller/);
   });
 });

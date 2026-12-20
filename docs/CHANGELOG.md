@@ -2,6 +2,7 @@
 
 ## v7.1 — 20/12/2026 soir
 - Note minimum 60/100 (au lieu de 75) : environ 670 jeux de plus possibles selon tes goûts.
+- Extensions, doublons d'éditions et horreur cachée retirés des Découvertes ; 11 descriptions traduites.
 
 ## v7.0 — 20/12/2026
 - Tous les jeux PS4/PS5 connus de RAWG sont lus (plus seulement les 2 600 premiers).

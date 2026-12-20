@@ -51,9 +51,9 @@ const SERIES = [
   [/metal gear/i, 'Metal Gear'],
   [/walking dead/i, 'The Walking Dead'],
   // Rythme, karaoké, danse
-  [/let'?s sing|singstar|we sing|just dance|dance central|rock band|guitar hero|beat saber|taiko|fuser|dj hero|rocksmith|sing party|karaoke|everybody dance|zumba|hatsune|thumper|avicii|metronomicon|synth riders|pistol whip|necrodancer|chime sharp|audica|parappa|no straight roads|soundfall|aaero|stray gods/i, 'karaoké / danse / rythme'],
+  [/let'?s sing|amplitude|singstar|we sing|just dance|dance central|rock band|guitar hero|beat saber|taiko|fuser|dj hero|rocksmith|sing party|karaoke|everybody dance|zumba|hatsune|thumper|avicii|metronomicon|synth riders|pistol whip|necrodancer|chime sharp|audica|parappa|no straight roads|soundfall|aaero|stray gods/i, 'karaoké / danse / rythme'],
   // Jeux de soirée et de société (genre Let's Sing : « c'est mort »)
-  [/jackbox|quiplash|drawful|use your words|that's you|\buno\b|monopoly|risk urban|ticket to ride|chess ultra|poker|hold'em|casino|papa's quiz|clicker heroes|adventure capitalist|hungry shark/i, 'jeu de soirée / société'],
+  [/jackbox|trivial pursuit|quiplash|drawful|use your words|that's you|\buno\b|monopoly|risk urban|ticket to ride|chess ultra|poker|hold'em|casino|papa's quiz|clicker heroes|adventure capitalist|hungry shark/i, 'jeu de soirée / société'],
   // Démos et bandes-annonces jouables
   [/\bdemo\b|teaser|playstation vr worlds/i, 'démo'],
   // Cités en exemple par Joakim
@@ -63,7 +63,7 @@ const SERIES = [
 ];
 
 /* ---------- Animés et jeux japonais : seuls les meilleurs (le meilleur One Piece est choisi à part) ---------- */
-const ANIME = /naruto|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i;
+const ANIME = /naruto|yu-?gi-?oh|boruto|dragon ball|attack on titan|shingeki|\bsnk\b|king of fighters|samurai shodown|metal slug|fatal fury|garou|neo ?geo|demon slayer|kimetsu|jujutsu|my hero|bleach|sword art online|jojo|saint seiya|fairy tail|black clover|one punch|hunter ?x ?hunter|kill la kill|jump force|gundam|persona|tales of|\bys\b|\bys [ivx\d]|atelier|neptunia|danganronpa|trails (of|in|through|beyond)|legend of heroes|kiseki|star ocean|dragon quest|disgaea|alliance alive|ni no kuni|shin megami|soul hackers|octopath|triangle strategy|bravely|kingdom hearts|digimon|\.hack|god eater|toukiden|utawarerumono|sakura wars|rune factory|story of seasons|harvest moon|granblue|genshin|honkai|wuthering waves|zenless|tower of fantasy|scarlet nexus|tokyo xanadu|valkyria|labyrinth of|nights of azure|omega quintet|akiba|senran kagura|dead or alive|guilty gear|under night|melty blood|arcana heart|nier|monster hunter stories|azur lane|blue reflection|mary skelter|death end re|fate\/|ar nosurge|exist archive|arc of alchemist|caligula|lost dimension|the caligula|mana\b|trials of mana|secret of mana|visions of mana|eiyuden|chained echoes|cris tales|edge of eternity|sea of stars|i am setsuna|lost sphear|oninaki|world of final|ff[ivx]+\b|chocobo|xenoblade|fire emblem|grandia|wild arms|suikoden|romancing saga|saga frontier|unicorn overlord|13 sentinels|odin sphere|dragon's crown|muramasa|code geass|tokyo ghoul|evangelion|hatsune|miku|idolm@ster|idolmaster|love live|steins;?gate|robotics;notes|chaos;child|zero escape|ace attorney|professor layton|yo-?kai|inazuma|captain tsubasa|haikyu|kuroko|one piece|clannad|\b428\b|date a live|spirit hunter|somnium|gnosia|world ends with you|catherine|fantasian|sakuna|gunvolt|puyo|momodora|ender lili|saga scarlet|aokana|lodoss|grand kingdom|samurai warriors|warriors orochi|dynasty warriors|warriors all-stars|arslan|berserk|fist of the north star|yumeutsutsu|zanki zero|re:zero|shining resonance|demon gaze|dragon star varnir|brigandine|nobunaga|conception|crystar|onechanbara|psycho-pass|hatoful|nekopara|root letter|silver case|death come true|fatal frame|hundred knight|damascus gear|mitsurugi|touhou|cladun|disaster report|zone of the enders|no more heroes|travis strikes|let it die|gungrave|katana kami|shenmue|okami|ninja gaiden|bayonetta|liar princess|birthdays the beginning|doki doki|rwby|metaphor|umihara|panzer dragoon|ninja senki|raiden|r-type|fighting ex|mighty no|gravity rush|pier solar|cosmic star heroine/i;
 
 /* ---------- Extensions vendues à part (RAWG ne les marque pas toujours comme DLC) ---------- */
 /** Horreur repérée au nom (décision du 19/12 au soir : « horreur, vampires, etc. ») */
@@ -78,7 +78,7 @@ const DLC = /blood and wine|hearts of stone|left behind|taken king|iceborne|reap
 const ENFANTS = /skylanders|darksiders|disney|paw patrol|pj masks|spongebob|bob l'eponge|nickelodeon|minions|toy story|kung fu panda|peppa|bluey|my little pony|hot wheels|\blego\b|sackboy|ratchet|knack|crash bandicoot|crash team|spyro|sonic|rayman|yooka|kao the kangaroo|smurfs|schtroumpfs|astérix|asterix|gigantosaurus|ben 10|teenage mutant|tmnt|looney|scooby|trolls|shrek|madagascar|how to train your dragon|jumanji|ninjago|playmobil|barbie|monster high|transformers|minecraft|plants vs\.? zombies|peanuts|ice age|dreamworks|adventure time|steven universe|rabbids|toejam|lucky's tale|skylar & plux|ape escape|jak and daxter|\bsly\b|tearaway|costume quest|power rangers|g\.i\. joe|the last tinker|knights and bikes|portal knights/i;
 
 /* ---------- 2. Thrillers à choix (films interactifs) : seuls les meilleurs ---------- */
-const THRILLERS = /telltale|wolf among us|tales from the borderlands|heavy rain|beyond: two souls|beyond two souls|detroit: become human|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|devil in me|directive 8020|life is strange|tell me why|twin mirror|as dusk falls|erica\b|hidden agenda|casting of frank stone|late shift|the complex|immortality|road 96|the council|murdered: soul suspect|fahrenheit|indigo prophecy|five dates/i;
+const THRILLERS = /telltale|game of thrones|wolf among us|tales from the borderlands|heavy rain|beyond: two souls|beyond two souls|detroit: become human|until dawn|the quarry|dark pictures|man of medan|little hope|house of ashes|devil in me|directive 8020|life is strange|tell me why|twin mirror|as dusk falls|erica\b|hidden agenda|casting of frank stone|late shift|the complex|immortality|road 96|the council|murdered: soul suspect|fahrenheit|indigo prophecy|five dates/i;
 
 /* ---------- 3. Robots et monstres : seuls les meilleurs ---------- */
 const ROBOTS_MONSTRES = /armored core|daemon x machina|titanfall|override|pacific rim|mechwarrior|war robots|\bmechs?\b|\bmecha\b|robot|monster hunter|wild hearts|dauntless|kaiju|earth defense force|zoids|megaton musashi|horizon (zero|forbidden|call of the mountain)|monster sanctuary|godzilla|ultraman|colossus|the riftbreaker|brigador|hawken|lost planet|vanquish|exoprimal|monster jam|monster truck/i;
@@ -353,7 +353,7 @@ const ROMAINS = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '
 /** Clé d'un jeu sans son édition, chiffres romains en chiffres : « Helldivers II » = « Helldivers 2 » */
 export function cleVariante(nom) {
   const n = sansAccents(nom).toLowerCase().replace(/\b(ii|iii|iv|vi|vii|viii)\b/g, (m) => ROMAINS[m]).replace(/[’']/g, '');
-  const avecSep = n.replace(EDITIONS, '').replace(/\(\d{4}\)/g, '').replace(/[^a-z0-9:\- ]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:-]+$/, '').trim();
+  const avecSep = n.replace(EDITIONS, '').replace(/\(\d{4}\)/g, '').replace(/[^a-z0-9:\- ]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:-]+$/, '').replace(/ the$/, '').trim();
   return avecSep;
 }
 
@@ -380,12 +380,7 @@ export function classerGouts(cands, refs, n, libellesGenres = {}) {
   const taux = (c) => ((c?.oui ?? 0) + 1) / ((c?.tot ?? 0) + 2);
   // Extensions et autres éditions d'un jeu déjà trié : « Metro Exodus: Sam's Story », « Helldivers II »… exclues
   const bases = new Set(refs.map((r) => cleVariante(r.jeu.n)));
-  const variante = (n) => {
-    const k = cleVariante(n);
-    if (bases.has(k)) return true;
-    const i = k.search(/ ?: | - /);
-    return i > 0 && bases.has(k.slice(0, i).trim()) && !/^[\s:-]*(\d|[ivx]+\b)/.test(k.slice(i));
-  };
+  const variante = (n) => estVarianteDe(n, bases);
   const vues = new Set();
   const res = [];
   for (const { jeu, info, q, molle } of [...cands].sort((a, b) => (b.q ?? 0) - (a.q ?? 0))) {
@@ -406,4 +401,23 @@ export function classerGouts(cands, refs, n, libellesGenres = {}) {
     res.push({ jeu, raison, score });
   }
   return res.sort((a, b) => b.score - a.score || String(a.jeu.n).localeCompare(String(b.jeu.n))).slice(0, n);
+}
+
+/* Description RAWG (anglais) : extensions et horreur que les étiquettes ne disent pas (20/12 soir :
+   « Metro Exodus: Sam's Story is a story DLC », Reanimal « co-op horror »). */
+const DESC_DLC = /\b(dlc|expansion pass|season pass|downloadable content|story expansion|expansion \d|first expansion|second expansion)\b/i;
+const DESC_HORREUR = /\b(survival|psychological|co-?op|cosmic|folk) horror\b|\bhorror (game|adventure|experience)\b/i;
+export function raisonDesc(desc, info) {
+  if (!desc) return null;
+  if (DESC_DLC.test(desc)) return 'extension (DLC)';
+  if (DESC_HORREUR.test(desc) && !estMeilleur(info)) return 'horreur (sauf les meilleurs)';
+  return null;
+}
+
+/** Extension ou autre édition d'un jeu connu : « Metro Exodus: Sam's Story », « Helldivers II » (nom = un jeu connu, ou jeu connu + « : » / « - » + sous-titre non numéroté) */
+export function estVarianteDe(nom, bases) {
+  const k = cleVariante(nom);
+  if (bases.has(k)) return true;
+  const i = k.search(/ ?: | - /);
+  return i > 0 && bases.has(k.slice(0, i).trim()) && !/^[\s:-]*(\d|[ivx]+\b)/.test(k.slice(i));
 }
