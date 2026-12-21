@@ -151,12 +151,16 @@ describe('Repêchés (20/12 soir)', () => {
   const jeu = (n: string, mc: number) => ({ n, y: 2016, rawg: { metacritic: mc, note: null, votes: 100 } });
   it('les mieux notés de chaque catégorie, pas les extensions ni la VR, au plus parCat par raison', () => {
     const r = repecher([
-      { j: jeu('Horreur A', 90), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Horreur B', 85), raison: 'horreur (sauf les meilleurs)' },
-      { j: jeu('Horreur C', 80), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Fantasy A', 70), raison: 'RPG fantasy' },
+      { j: jeu('Alpha Peur', 90), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Brume Noire', 85), raison: 'horreur (sauf les meilleurs)' },
+      { j: jeu('Cave Sombre', 80), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Fantasy A', 70), raison: 'RPG fantasy' },
       { j: jeu('DLC A', 95), raison: 'extension (DLC)' }, { j: jeu('VR A', 95), raison: 'réalité virtuelle' },
     ], () => true, 2);
-    expect(r.map((x: { n: string }) => x.n)).toEqual(['Horreur A', 'Horreur B', 'Fantasy A']);
+    expect(r.map((x: { n: string }) => x.n)).toEqual(['Alpha Peur', 'Brume Noire', 'Fantasy A']);
     expect(r[0].rep).toBe('horreur (sauf les meilleurs)');
+  });
+  it('un seul jeu par série', () => {
+    const r = repecher([{ j: jeu('Persona 5', 90), raison: 'animé / jeu japonais' }, { j: jeu('Persona 4 Golden', 89), raison: 'animé / jeu japonais' }]);
+    expect(r.map((x: { n: string }) => x.n)).toEqual(['Persona 5']);
   });
   it('respecte le filtre (tes jeux) et ne prend pas les jeux sans note', () => {
     const r = repecher([{ j: jeu('Mien', 90), raison: 'puzzle' }, { j: { n: 'Sans note', y: 2020, rawg: {} }, raison: 'puzzle' }], (j: { n: string }) => j.n !== 'Mien');

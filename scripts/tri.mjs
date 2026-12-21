@@ -405,7 +405,7 @@ export function classerGouts(cands, refs, n, libellesGenres = {}) {
 
 /* Description RAWG (anglais) : extensions et horreur que les étiquettes ne disent pas (20/12 soir :
    « Metro Exodus: Sam's Story is a story DLC », Reanimal « co-op horror »). */
-const DESC_DLC = /\b(dlc|expansion pass|season pass|downloadable content|story expansion|expansion \d|first expansion|second expansion)\b/i;
+const DESC_DLC = /\b(dlc|expansion pass|season pass|downloadable content|story expansion|expansion \d|first expansion|second expansion|an expansion|latest expansion|new expansion)\b/i;
 const DESC_HORREUR = /\b(survival|psychological|co-?op|cosmic|folk) horror\b|\bhorror (game|adventure|experience)\b/i;
 export function raisonDesc(desc, info) {
   if (!desc) return null;

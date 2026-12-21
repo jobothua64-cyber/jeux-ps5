@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante, cleSerie } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -208,12 +208,14 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
       ].filter((c) => c.raison && !PAS_REPECHABLE.test(c.raison) && libre(c.jeu) && !selGid.has(gid(c.jeu.n)) && noteTri(c.info) > 0)
         .sort((a, b) => noteTri(b.info) - noteTri(a.info));
       const parRaison: Record<string, number> = {};
-      const pris = new Set<string>();
+      // déjà trié sous un autre nom (« Dishonored » = « Dishonored Definitive Edition » que tu as écarté) : pas repêché
+      const pris = new Set<string>([...tousItems.map((x) => x.jeu), ...perso.map((x) => x.jeu), ...dejaTries].filter((j) => !libre(j)).map((j) => cleVariante(j.n)));
       for (const c of cands) {
         if (Object.keys(repris).length >= 50) break;
         const r = c.raison.replace(/ \(sauf les meilleurs\)/, '');
-        if ((parRaison[r] ?? 0) >= 5 || pris.has(cleVariante(c.jeu.n))) continue;
-        parRaison[r] = (parRaison[r] ?? 0) + 1; pris.add(cleVariante(c.jeu.n));
+        const serie = 'serie:' + cleSerie(c.jeu.n); // un seul par série
+        if ((parRaison[r] ?? 0) >= 5 || pris.has(cleVariante(c.jeu.n)) || pris.has(serie)) continue;
+        parRaison[r] = (parRaison[r] ?? 0) + 1; pris.add(cleVariante(c.jeu.n)); pris.add(serie);
         repris[c.jeu.n] = r;
         rangGouts[c.jeu.n] = -50000 + Object.keys(repris).length;
         visibles.add({ jeu: c.jeu, info: c.info, protege: true, choisi: false, mien: !c.dehors, libre: false, refuse: false });
