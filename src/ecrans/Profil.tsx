@@ -13,7 +13,7 @@ import { Diagnostic } from './Diagnostic';
 import { Ico } from '../icones';
 
 export function ProfilEcran() {
-  const { ctx, choix, profil: p, trophees, xp, remplacerChoix, remplacerAjouts, notifier, catalogue, infoRawg, journalVersion } = useEtat();
+  const { ctx, choix, profil: p, trophees, xp, remplacerChoix, remplacerAjouts, notifier, catalogue, infoRawg, journalVersion, enleves } = useEtat();
   const [annee, setAnnee] = useState(() => new Date().getFullYear());
   const [horsLigne, setHorsLigne] = useState<string>('');
   const { r, maj } = useReglages();
@@ -250,7 +250,7 @@ export function ProfilEcran() {
       <Section titre="Copier et exporter">
         <div className="pile">
           <button className="btn second" onClick={() => copier(texteJeVeux(ctx), 'Ton panier est copié.')}>Copier mes Je veux</button>
-          <button className="btn rose" onClick={() => copier(texteClaude(ctx), 'Tout est copié pour Claude.')}>Copier tout pour Claude</button>
+          <button className="btn rose" onClick={() => copier(texteClaude(ctx, enleves.map((e) => e.jeu)), 'Tout est copié pour Claude.')}>Copier tout pour Claude</button>
           <button className="btn" onClick={() => telecharger(`ta-liste-ps5-${new Date().toISOString().slice(0, 10)}.csv`, texteCSV(ctx), 'text/csv;charset=utf-8')}>Exporter en tableur (Excel)</button>
         </div>
       </Section>

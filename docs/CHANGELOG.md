@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v7.5 — 21/12/2026
+- L'export pour Claude contient aussi tes choix sur les jeux cachés.
+- Sélection Claude : 19 jeux déjà refusés retirés, 4e vague de 20.
+
 ## v7.4 — 21/12/2026
 - Sélection Claude : 3e vague de 35 pépites ; Batman, Saints Row et Space Marine retirés (séries que tu refuses).
 - Toutes les descriptions des repêchés en français.
