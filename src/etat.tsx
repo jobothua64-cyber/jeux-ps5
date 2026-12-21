@@ -91,14 +91,14 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [indexJeux, setIndexJeux] = useState<Jeu[] | null>(null);
   const indexDemande = useRef(false);
-  const [indexMeta, setIndexMeta] = useState<Map<string, { q: number; x: boolean; w: boolean }>>(() => new Map());
+  const [indexMeta, setIndexMeta] = useState<Map<string, { q: number; x: number; w: boolean }>>(() => new Map());
   const chargerIndex = useCallback(() => {
     if (indexDemande.current) return;
     indexDemande.current = true;
     fetch(`${import.meta.env.BASE_URL}index-jeux.json`).then((r) => (r.ok ? r.json() : null))
       .then((x: IndexJeux | null) => {
         const l = (x?.jeux ?? []).filter((e) => e?.n);
-        setIndexMeta(new Map(l.map((e) => [e.n, { q: e.q ?? 0, x: !!e.x, w: !!e.w }])));
+        setIndexMeta(new Map(l.map((e) => [e.n, { q: e.q ?? 0, x: e.x ?? 0, w: !!e.w }])));
         setIndexJeux(l.map((e) => depuisIndex(e, x!.prefixeImage)));
       })
       .catch(() => { setIndexJeux([]); });
@@ -229,11 +229,21 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
       .map((j) => ({ jeu: j, info: j.rawg, q: indexMeta.get(j.n)?.q ?? 0, molle: !!indexMeta.get(j.n)?.w }));
     const classes = classerGouts([...candsListe, ...candsRawg], refsTout, 300, donneesBase.genres);
     const pris = new Set(classes.map((c) => c.jeu.n));
-    reserveGouts = candsRawg.filter((c) => !pris.has(c.jeu.n)).length;
     const debut = Object.keys(rangGouts).length;
     classes.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debut + k; });
+    // Top 200 (21/12) : les 200 meilleurs selon tes goûts de TOUT ce qui reste dans la base (vieux, mal notés, sans note,
+    // et les catégories d'habitude cachées, qui passent après) ; jamais les extensions, doublons, VR (x = 2)
+    const dejaPris = new Set([...pris, ...Object.keys(selection), ...Object.keys(repris)]);
+    const candsTout = libres.filter((j) => { const m = indexMeta.get(j.n); return libre(j) && m && m.x !== 2 && !dejaPris.has(j.n); })
+      .map((j) => { const m = indexMeta.get(j.n)!; return { jeu: j, info: j.rawg, q: m.q, molle: m.w || m.x === 1 }; });
+    const top = classerGouts(candsTout, refsTout, 200, donneesBase.genres);
+    const debutTop = debut + classes.length;
+    const cache1 = new Set(candsTout.filter((c) => indexMeta.get(c.jeu.n)?.x === 1).map((c) => c.jeu.n));
+    top.forEach((c, k) => { gouts[c.jeu.n] = c.raison + (cache1.has(c.jeu.n) ? ' (d’habitude caché)' : ''); rangGouts[c.jeu.n] = debutTop + k; });
+    const prisTop = new Set(top.map((c) => c.jeu.n));
+    reserveGouts = candsRawg.filter((c) => !pris.has(c.jeu.n) && !prisTop.has(c.jeu.n)).length;
     const listeIds = new Set(jeux.map((j) => j.n));
-    jeux.push(...dejaTries, ...classes.filter((c) => !listeIds.has(c.jeu.n)).map((c) => c.jeu));
+    jeux.push(...dejaTries, ...[...classes, ...top].filter((c) => !listeIds.has(c.jeu.n)).map((c) => c.jeu));
     return { donnees: { ...donneesBase, jeux } as Donnees, enleves, gouts, rangGouts, reserveGouts, selection, repris };
   }, [catalogue, ajouts, rawg, repeches, clePossedes, cleChoisis, cleRefuses, cleTries, indexJeux, indexMeta]);
 

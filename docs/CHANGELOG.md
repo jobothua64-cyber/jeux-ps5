@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v7.6 — 21/12/2026
+- Top 200 : les 200 meilleurs selon tes goûts de tout ce qui reste dans la base, même d'habitude cachés (mention sur la carte).
+
 ## v7.5 — 21/12/2026
 - L'export pour Claude contient aussi tes choix sur les jeux cachés.
 - Sélection Claude : 19 jeux déjà refusés retirés, 4e vague de 20.

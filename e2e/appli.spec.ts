@@ -469,7 +469,7 @@ test('Collection : rangées par genre, « Parce que tu aimes », Similaires', as
 });
 
 test('recherche : jeux hors de ta liste (index RAWG), ajout à la liste', async ({ page }) => {
-  await page.route(/index-jeux\.json/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ genere: null, prefixeImage: 'https://media.rawg.io/media/', jeux: [{ n: 'Zorblax Quest Test', y: 2022, p: 'PS5', g: 'rpg', m: 's', t: 1, s: 'zorblax', c: 77, e: ['RPG'] }] }) }));
+  await page.route(/index-jeux\.json/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ genere: null, prefixeImage: 'https://media.rawg.io/media/', jeux: [{ n: 'Zorblax Quest Test', y: 2022, p: 'PS5', g: 'rpg', m: 's', t: 1, s: 'zorblax', c: 77, e: ['RPG'], x: 2 }] }) }));
   await page.reload(); // l'index est chargé dès l'ouverture (swipe selon tes goûts)
   await page.getByRole('button', { name: 'Rechercher' }).click();
   await page.getByLabel('Rechercher partout').fill('zorblax');
@@ -494,19 +494,19 @@ test('swipe : les jeux remis selon tes goûts passent en premier', async ({ page
 });
 
 
-test('swipe : les meilleurs jeux de l’index selon tes goûts, sans tes refus fermes', async ({ page }) => {
+test('swipe : les meilleurs jeux de l’index selon tes goûts, puis le top 200 de tout le reste (21/12)', async ({ page }) => {
   const e = (n: string, extra: object) => ({ n, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: n.toLowerCase().replace(/ /g, '-'), e: ['Shooter'], c: 86, q: 86, ...extra });
-  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 55 })] } }));
+  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 55 }), e('Extension Jamais', { x: 2 })] } }));
   await page.reload();
-  // Dans ta liste (swipe) : le bon jeu ; hors de ta liste : le refus ferme et la note trop basse
+  // Dans ta liste (swipe) : le bon jeu, puis dans le top 200 le refus ferme et la note basse ; jamais l'extension (x = 2)
   await page.getByRole('button', { name: 'Rechercher' }).click();
   const champ = page.getByLabel('Rechercher partout');
-  await champ.fill('zorg tir');
-  await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
-  for (const n of ['pixel refus', 'petite note']) {
+  for (const n of ['zorg tir', 'pixel refus', 'petite note']) {
     await champ.fill(n);
-    await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(1);
+    await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
   }
+  await champ.fill('extension jamais');
+  await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await nav(page, 'Swipe');
   const tuto = page.getByRole('button', { name: 'C’est parti' });

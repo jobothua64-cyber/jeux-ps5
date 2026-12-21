@@ -188,7 +188,9 @@ export function entreeIndex(j) {
   const q = Math.round(noteTri(r));
   if (q) e.q = q;
   const raison = raisonTri(j, r, { decouverte: true });
-  if (raison && !raisonMolle(raison) && !raison.startsWith('note sous')) e.x = 1;
+  // x = 2 : jamais proposé (extension, doublon, VR, démo, jeu mobile) ; x = 1 : refus ferme tiré de tes Non (horreur, 2D…), seulement dans le « top 200 »
+  if ((raison && PAS_REPECHABLE.test(raison)) || estVR(j.n, r)) e.x = 2;
+  else if (raison && !raisonMolle(raison) && !raison.startsWith('note sous')) e.x = 1;
   else if (raisonMolle(raison)) e.w = 1; // raison « molle » (puzzle, stratégie…) : passe après dans le swipe
   return e;
 }
@@ -446,11 +448,11 @@ async function principal() {
   const meilleure = new Map(); // même jeu plusieurs fois dans l'index : on garde la mieux notée
   for (const e of index) { const k = cleVariante(e.n); if (!meilleure.has(k) || (e.q ?? 0) > (meilleure.get(k).q ?? 0)) meilleure.set(k, e); }
   for (const e of index) {
-    if (e.x) continue;
+    if (e.x === 2) continue;
     const k = cleVariante(e.n);
     // même nom qu'un autre jeu (ta liste, une Découverte, un autre jeu de l'index) ou jeu connu + sous-titre
     const doublon = basesListe.has(k) || cleCatalogue.has(k) || meilleure.get(k) !== e;
-    if (doublon || prefixeConnu(k, connus)) { e.x = 1; delete e.w; }
+    if (doublon || prefixeConnu(k, connus)) { e.x = 2; delete e.w; }
   }
   writeFileSync(F_INDEX, JSON.stringify({ genere: cache.le ?? null, prefixeImage: PREFIXE_IMAGE, jeux: index }) + '\n');
   log(`Index de recherche : ${index.length} autres jeux PS4/PS5.`);
