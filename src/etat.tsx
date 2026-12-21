@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
 import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
-import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante, cleSerie } from '../scripts/tri.mjs';
+import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante, cleSerie, estVR } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
@@ -205,7 +205,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
       const cands = [
         ...enleves.map((e) => ({ jeu: e.jeu, info: e.jeu.rawg ?? rawg?.jeux[gid(e.jeu.n)], raison: e.raison, dehors: false })),
         ...(catalogue?.repeche ?? []).filter((j) => j?.n && !jeux.some((x) => gid(x.n) === gid(j.n))).map((j) => ({ jeu: j, info: j.rawg, raison: j.rep ?? '', dehors: true })),
-      ].filter((c) => c.raison && !PAS_REPECHABLE.test(c.raison) && libre(c.jeu) && !selGid.has(gid(c.jeu.n)) && noteTri(c.info) > 0)
+      ].filter((c) => c.raison && !PAS_REPECHABLE.test(c.raison) && !estVR(c.jeu.n, c.info) && libre(c.jeu) && !selGid.has(gid(c.jeu.n)) && noteTri(c.info) > 0)
         .sort((a, b) => noteTri(b.info) - noteTri(a.info));
       const parRaison: Record<string, number> = {};
       // déjà trié sous un autre nom (« Dishonored » = « Dishonored Definitive Edition » que tu as écarté) : pas repêché

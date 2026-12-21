@@ -153,7 +153,7 @@ describe('Repêchés (20/12 soir)', () => {
     const r = repecher([
       { j: jeu('Alpha Peur', 90), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Brume Noire', 85), raison: 'horreur (sauf les meilleurs)' },
       { j: jeu('Cave Sombre', 80), raison: 'horreur (sauf les meilleurs)' }, { j: jeu('Fantasy A', 70), raison: 'RPG fantasy' },
-      { j: jeu('DLC A', 95), raison: 'extension (DLC)' }, { j: jeu('VR A', 95), raison: 'réalité virtuelle' },
+      { j: jeu('DLC A', 95), raison: 'extension (DLC)' }, { j: jeu('VR A', 95), raison: 'réalité virtuelle' }, { j: { n: 'Sabre Rythme', y: 2019, rawg: { metacritic: 96, votes: 100, tags: ['vr'] } }, raison: 'karaoké / danse / rythme' },
     ], () => true, 2);
     expect(r.map((x: { n: string }) => x.n)).toEqual(['Alpha Peur', 'Brume Noire', 'Fantasy A']);
     expect(r[0].rep).toBe('horreur (sauf les meilleurs)');

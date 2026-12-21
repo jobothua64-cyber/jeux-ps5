@@ -424,3 +424,9 @@ export function estVarianteDe(nom, bases) {
 
 /** Raisons du tri qui ne font jamais un jeu à repêcher : ce ne sont pas d'autres jeux, ou ils ne se jouent pas sans casque ou téléphone */
 export const PAS_REPECHABLE = /plusieurs versions|extension|démo|réalité virtuelle|jeu mobile/i;
+
+/** Jeu en réalité virtuelle (casque obligatoire) : jamais repêché, même très bien noté (Beat Saber) */
+export function estVR(nom, info) {
+  const tags = new Set(info?.tags ?? []);
+  return /\bvr\b/i.test(nom ?? '') || TAGS_VR.some((t) => tags.has(t));
+}
