@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleSerie, cleVariante, estVarianteDe, PAS_REPECHABLE, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
+import { cleSerie, cleVariante, estVR, estVarianteDe, PAS_REPECHABLE, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -225,7 +225,7 @@ export function trouverSelection(nom, resultats) {
  */
 export function repecher(retires, ok = () => true, parCat = 8, max = 200) {
   const vus = new Set(), parRaison = {}, out = [];
-  const tries = [...retires].filter((r) => r?.j?.n && !PAS_REPECHABLE.test(r.raison) && ok(r.j))
+  const tries = [...retires].filter((r) => r?.j?.n && !PAS_REPECHABLE.test(r.raison) && !estVR(r.j.n, r.j.rawg) && ok(r.j))
     .sort((a, b) => noteTri(b.j.rawg) - noteTri(a.j.rawg) || (b.j.rawg?.votes ?? 0) - (a.j.rawg?.votes ?? 0));
   for (const { j, raison } of tries) {
     const k = cleSelection(j.n), serie = 'serie:' + cleSerie(j.n); // un seul jeu par série (pas deux Persona)
