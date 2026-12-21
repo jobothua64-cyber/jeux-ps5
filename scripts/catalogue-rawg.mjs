@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleVariante, estVarianteDe, PAS_REPECHABLE, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
+import { cleSerie, cleVariante, estVarianteDe, PAS_REPECHABLE, NOTE_MIN_DECOUVERTE, noteTri, raisonDesc, raisonMolle, raisonTri, TAGS_UTILES, VERSION_TRI } from './tri.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const F_DONNEES = join(RACINE, 'data/jeux-ps5-donnees.json');
@@ -228,9 +228,9 @@ export function repecher(retires, ok = () => true, parCat = 8, max = 200) {
   const tries = [...retires].filter((r) => r?.j?.n && !PAS_REPECHABLE.test(r.raison) && ok(r.j))
     .sort((a, b) => noteTri(b.j.rawg) - noteTri(a.j.rawg) || (b.j.rawg?.votes ?? 0) - (a.j.rawg?.votes ?? 0));
   for (const { j, raison } of tries) {
-    const k = cleSelection(j.n);
-    if (vus.has(k) || (parRaison[raison] ?? 0) >= parCat || !noteTri(j.rawg)) continue;
-    vus.add(k); parRaison[raison] = (parRaison[raison] ?? 0) + 1;
+    const k = cleSelection(j.n), serie = 'serie:' + cleSerie(j.n); // un seul jeu par série (pas deux Persona)
+    if (vus.has(k) || vus.has(serie) || (parRaison[raison] ?? 0) >= parCat || !noteTri(j.rawg)) continue;
+    vus.add(k); vus.add(serie); parRaison[raison] = (parRaison[raison] ?? 0) + 1;
     out.push({ ...j, rawg: { ...j.rawg }, rep: raison });
     if (out.length >= max) break;
   }
@@ -418,7 +418,10 @@ async function principal() {
   jeux.push(...gardes.filter((j) => !idsSel.has(gid(j.n)) && !clesSel.has(cleSelection(j.n))));
   // Repêchés (20/12 soir) : les mieux notés de chaque catégorie enlevée, pour vérifier que tu ne rates rien ;
   // l'appli en montre 50 que tu n'as pas encore triés. Pas les extensions, doublons, démos, VR ni jeux mobiles.
-  const repeche = repecher(retires, (j) => !clesSel.has(cleSelection(j.n)) && !miens.has(gid(j.n)) && !slugsMiens.has(j.rawg?.slug));
+  // pas les extensions d'un jeu connu (« Elden Ring: Shadow of the Erdtree », « Bloodborne: The Old Hunters ») ni celles que dit la description
+  const connusRep = new Set([...basesListe, ...nomsCatalogue]);
+  const extension = (j) => { const k = cleVariante(j.n); return estVarianteDe(j.n, new Set([...connusRep].filter((x) => x !== k))) || raisonDesc(cache.descriptions[j.rawg?.slug], { metacritic: 100 }) === 'extension (DLC)'; };
+  const repeche = repecher(retires, (j) => !clesSel.has(cleSelection(j.n)) && !miens.has(gid(j.n)) && !slugsMiens.has(j.rawg?.slug) && !extension(j));
   log(`Repêchés : ${repeche.length} jeux proposés (les mieux notés de ${new Set(repeche.map((j) => j.rep)).size} catégories enlevées).`);
   const fr = lire(F_FR, {});
   for (const j of [...jeux, ...selection.filter((x) => x.src === 'rawg'), ...repeche]) appliquerDesc(j.rawg, cache.descriptions[j.rawg?.slug], fr);
