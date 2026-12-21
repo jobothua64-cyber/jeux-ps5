@@ -16,7 +16,7 @@
 // 2 : ajout des étiquettes 2D ; 3 : roguelike et « walking simulator » (les Découvertes sont relues une fois sur RAWG)
 // 4 : isométrique, zombies, vikings, vampires, fantasy, dragons (20/12/2026)
 // 5 : tous les jeux PS4/PS5 de RAWG, réserve « selon tes goûts » (20/12/2026)
-export const VERSION_TRI = 5;
+export const VERSION_TRI = 6; // 6 (21/12) : x = 2 pour les jeux à ne jamais proposer (extensions, doublons, VR…)
 
 /** Toujours gardés (demandés par Joakim) : le meilleur Yakuza, le dernier F1, et les « meilleurs » cités le 19/12 */
 // 20/12 : Baldur's Gate III et The Witcher 3 retirés (tu les as mis en Non, et plus de RPG fantasy)
