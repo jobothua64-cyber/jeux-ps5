@@ -83,10 +83,6 @@
    "pourquoi": "le premier, tu as Hellblade II"
   },
   {
-   "n": "Warhammer 40,000: Space Marine 2",
-   "pourquoi": "tir en coop contre des hordes, comme Helldivers 2"
-  },
-  {
    "n": "Starship Troopers: Extermination",
    "pourquoi": "coop contre des insectes géants, très proche de Helldivers 2"
   },
@@ -243,10 +239,6 @@
    "pourquoi": "FPS d'escouade de 2005, pour qui veut LEGO Star Wars"
   },
   {
-   "n": "Batman: Arkham Collection",
-   "pourquoi": "monde ouvert d'action et de combat, comme tes Spider-Man"
-  },
-  {
    "n": "The Last Guardian",
    "pourquoi": "même équipe que Shadow of the Colossus, très beau, comme Journey"
   },
@@ -269,10 +261,6 @@
   {
    "n": "The Long Dark",
    "pourquoi": "survie dans le grand froid, comme The Forest"
-  },
-  {
-   "n": "Saints Row: The Third Remastered",
-   "pourquoi": "monde ouvert déjanté, entre GTA et Just Cause"
   },
   {
    "n": "Shadow Warrior 3",
@@ -345,6 +333,146 @@
   {
    "n": "Escape from Tarkov",
    "pourquoi": "tir militaire réaliste, comme Hell Let Loose et Ready or Not"
+  },
+  {
+   "n": "Wo Long: Fallen Dynasty",
+   "pourquoi": "Team Ninja, comme Rise of the Ronin que tu veux et Nioh 2"
+  },
+  {
+   "n": "Sifu",
+   "pourquoi": "combat exigeant à mains nues, pour qui veut Sekiro"
+  },
+  {
+   "n": "Ninja Gaiden 4",
+   "pourquoi": "action rapide et spectaculaire, comme Stellar Blade"
+  },
+  {
+   "n": "The First Berserker: Khazan",
+   "pourquoi": "action exigeante, comme Black Myth: Wukong"
+  },
+  {
+   "n": "Nine Sols",
+   "pourquoi": "2D exigeant entre Hollow Knight et Sekiro, que tu veux tous les deux"
+  },
+  {
+   "n": "Hades",
+   "pourquoi": "le meilleur jeu d'action de sa catégorie, pour qui veut Hollow Knight"
+  },
+  {
+   "n": "Hades II",
+   "pourquoi": "la suite de Hades, encore mieux notée"
+  },
+  {
+   "n": "Death's Door",
+   "pourquoi": "petit bijou proche de Tunic, que tu veux"
+  },
+  {
+   "n": "Celeste",
+   "pourquoi": "plateforme 2D culte, pour qui veut Cuphead et Hollow Knight"
+  },
+  {
+   "n": "Dead Cells",
+   "pourquoi": "action 2D nerveuse, pour qui veut Hollow Knight"
+  },
+  {
+   "n": "Crash Bandicoot 4: It's About Time",
+   "pourquoi": "plateforme exigeante, comme Rayman Legends et Cuphead"
+  },
+  {
+   "n": "Rayman Origins",
+   "pourquoi": "le précédent de Rayman Legends, que tu veux"
+  },
+  {
+   "n": "Sky: Children of the Light",
+   "pourquoi": "même studio que Journey, en coop"
+  },
+  {
+   "n": "RiME",
+   "pourquoi": "aventure très belle, comme Journey et The Pathless"
+  },
+  {
+   "n": "Omno",
+   "pourquoi": "balade très belle, comme Journey"
+  },
+  {
+   "n": "Season: A Letter to the Future",
+   "pourquoi": "balade à vélo très belle, comme Jusant"
+  },
+  {
+   "n": "Little Kitty, Big City",
+   "pourquoi": "un chat en ville, pour qui veut Stray"
+  },
+  {
+   "n": "Biped",
+   "pourquoi": "coop à deux, pour qui veut Split Fiction"
+  },
+  {
+   "n": "PlateUp!",
+   "pourquoi": "coop en cuisine, comme Overcooked que tu veux"
+  },
+  {
+   "n": "Unrailed!",
+   "pourquoi": "coop chaotique, comme Overcooked et Moving Out"
+  },
+  {
+   "n": "LEGO Marvel's Avengers",
+   "pourquoi": "tu veux LEGO Star Wars et LEGO DC Super-Villains"
+  },
+  {
+   "n": "LEGO Horizon Adventures",
+   "pourquoi": "un LEGO dans l'univers d'Horizon, que tu veux"
+  },
+  {
+   "n": "Test Drive Unlimited Solar Crown",
+   "pourquoi": "monde ouvert en voiture, pour qui veut Forza Horizon 5"
+  },
+  {
+   "n": "Smalland: Survive the Wilds",
+   "pourquoi": "survie minuscule en coop, comme Grounded"
+  },
+  {
+   "n": "Nightingale",
+   "pourquoi": "survie en coop, pour qui veut Enshrouded"
+  },
+  {
+   "n": "The Planet Crafter",
+   "pourquoi": "survie SF, pour qui veut Astroneer et Surviving Mars"
+  },
+  {
+   "n": "Light No Fire",
+   "pourquoi": "par le studio de No Man's Sky, que tu veux"
+  },
+  {
+   "n": "Exodus",
+   "pourquoi": "RPG de SF, pour qui veut Starfield et The Outer Worlds 2"
+  },
+  {
+   "n": "Six Days in Fallujah",
+   "pourquoi": "tir tactique, comme Ready or Not et Insurgency"
+  },
+  {
+   "n": "Earth Defense Force 5",
+   "pourquoi": "coop contre des insectes géants, comme Helldivers 2"
+  },
+  {
+   "n": "Homefront: The Revolution",
+   "pourquoi": "FPS de résistance en monde ouvert, entre Far Cry et Metro"
+  },
+  {
+   "n": "Dying Light 2 Stay Human",
+   "pourquoi": "parkour à la première personne comme Ghostrunner (il y a des zombies)"
+  },
+  {
+   "n": "Like a Dragon Gaiden: The Man Who Erased His Name",
+   "pourquoi": "tu veux Like a Dragon: Infinite Wealth et Ishin!"
+  },
+  {
+   "n": "Lost Judgment",
+   "pourquoi": "l'enquête des créateurs de Like a Dragon"
+  },
+  {
+   "n": "Marvel's Avengers",
+   "pourquoi": "action Marvel, pour qui a tous les Spider-Man"
   }
  ]
 }

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v7.4 — 21/12/2026
+- Sélection Claude : 3e vague de 35 pépites ; Batman, Saints Row et Space Marine retirés (séries que tu refuses).
+- Toutes les descriptions des repêchés en français.
+
 ## v7.3 — 20/12/2026 soir
 - « Repêchés » : les 50 mieux notés des catégories cachées (horreur, 2D, fantasy, avant 2010…), pour vérifier que tu ne rates rien.
 - Sélection Claude : 26 jeux de plus choisis à la main.
