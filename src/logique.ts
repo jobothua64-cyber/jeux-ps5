@@ -808,11 +808,14 @@ export function texteJeVeux(ctx: Contexte): string {
   return out.join('\n');
 }
 
-export function texteClaude(ctx: Contexte): string {
+/** caches : les jeux cachés par le tri (21/12) ; tes choix sur eux sont aussi dans l'export, sinon Claude croit qu'ils sont libres */
+export function texteClaude(ctx: Contexte, caches: Jeu[] = []): string {
   const p = profil(ctx);
   const d = ctx.donnees;
+  const vus = new Set(d.jeux.map((j) => gid(j.n)));
+  const tous = [...d.jeux, ...caches.filter((j) => j?.n && !vus.has(gid(j.n)) && (vus.add(gid(j.n)), true))];
   const noms = (f: (s: Statut) => boolean) =>
-    d.jeux.filter((j) => f(statutDe(ctx, j))).map((j) => `${j.n} (${j.y || '?'}, ${d.genres[j.g] ?? j.g})`);
+    tous.filter((j) => f(statutDe(ctx, j))).map((j) => `${j.n} (${j.y || '?'}, ${d.genres[j.g] ?? j.g})`);
   const out: string[] = [];
   out.push('Mon profil de joueur PS5');
   out.push(`- Taux de oui : ${pourcent(p.taux)} (${p.veux} gardés, ${p.non} écartés)`);

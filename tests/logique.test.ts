@@ -235,6 +235,13 @@ describe('profil', () => {
     expect(L.texteClaude(ctx()).trim().endsWith('sans reprendre ceux de ces trois listes.')).toBe(true);
     expect(L.texteJeVeux(ctx())).toContain('Total des prix connus');
   });
+  it('export pour Claude : aussi tes choix sur les jeux cachés par le tri (21/12)', () => {
+    const cache = { n: 'Jeu Caché Test', y: 2020, p: 'PS5' as const, g: 'inde', m: 's', t: 2, d: '' };
+    const c = ctx({ ...d.mesChoix, [L.gid(cache.n)]: { statut: 'non', prix: null } });
+    expect(L.texteClaude(c)).not.toContain('Jeu Caché Test');
+    const t = L.texteClaude(c, [cache]);
+    expect(t.slice(t.indexOf('Ce que je ne veux pas'))).toContain('Jeu Caché Test (2020');
+  });
   it('prochain achat : 3 Je veux avec un prix', () => {
     const r = L.prochainAchat(ctx());
     expect(r).toHaveLength(3);

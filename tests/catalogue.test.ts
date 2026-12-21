@@ -139,6 +139,11 @@ describe('Sélection Claude (20/12)', () => {
     expect(trouverSelection('Titanfall 2', r)).toBeNull();
     expect(trouverSelection('Titanfall 2', undefined)).toBeNull();
   });
+  it('aucun jeu de la liste de Claude déjà refusé dans ton fichier de départ (erreur du 21/12)', () => {
+    const l = JSON.parse(readFileSync('data/selection-claude.json', 'utf8')).jeux as { n: string }[];
+    const d = JSON.parse(readFileSync('data/jeux-ps5-donnees.json', 'utf8'));
+    expect(l.filter((x) => d.mesChoix[gid(x.n)]?.statut).map((x) => x.n)).toEqual([]);
+  });
   it('la liste de Claude a un pourquoi pour chaque jeu, sans doublon', () => {
     const l = JSON.parse(readFileSync('data/selection-claude.json', 'utf8')).jeux as { n: string; pourquoi: string }[];
     expect(l.length).toBeGreaterThan(30);
