@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v7.8 — 30/12/2026
+- Swipe : « À trier », « Mes Je veux », « Mes Plus tard » en tête avec leur nombre ; boutons pour passer de l’un à l’autre en fin de swipe.
+- Test de l’accueil : ne dépend plus des dates de soldes.
+
 ## v7.7 — 30/12/2026
 - Sélection Claude : 12 jeux récents ou à venir (Tomb Raider, God of War Laufey, Metro 2039, Cairn…).
 

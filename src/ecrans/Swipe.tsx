@@ -31,6 +31,8 @@ export function Swipe() {
   const choixRef = useRef(choix);
   choixRef.current = choix;
   const nbJeux = ctx.donnees.jeux.length;
+  // Nombre de jeux de chaque swipe, affiché sur sa puce
+  const nbParMode = useMemo(() => Object.fromEntries(MODES_PIOCHE.map((m) => [m.id, pioche(ctx, m.id, {}).length])) as Record<ModePioche, number>, [ctx]);
 
   const changer = (m: ModePioche, nf: FiltresPioche) => {
     setReglage({ mode: m, f: nf });
@@ -148,7 +150,7 @@ export function Swipe() {
 
       <div className="puces" style={{ marginTop: 8 }} role="group" aria-label="Catégories du swipe">
         {MODES_PIOCHE.map((m) => (
-          <button key={m.id} className={`btn mini ${mode === m.id ? 'actif' : 'gris'}`} aria-pressed={mode === m.id} onClick={() => changer(m.id, f)}>{m.label}</button>
+          <button key={m.id} className={`btn mini ${mode === m.id ? 'actif' : 'gris'}`} aria-pressed={mode === m.id} onClick={() => changer(m.id, f)}>{m.label} <span className="mono">{nbParMode[m.id]}</span></button>
         ))}
         <button className={`btn mini ${Object.values(f).some(Boolean) ? 'actif-cyan' : 'gris'}`} onClick={() => setReglerOuvert((v) => !v)} aria-expanded={reglerOuvert}>Filtres</button>
       </div>
@@ -176,6 +178,7 @@ export function Swipe() {
         </div>
       )}
 
+      {(mode === 'panier' || mode === 'plustard') && <p className="petit" data-testid="aide-revoir" style={{ textAlign: 'center', margin: '6px 0 0' }}>Droite → je le veux toujours · Gauche ← non finalement · Haut ↑ plus tard</p>}
       <div className="barre cyan progression-pioche" role="progressbar" aria-label="Avancement" aria-valuenow={i} aria-valuemin={0} aria-valuemax={deck.length}>
         <i style={{ width: `${deck.length ? (Math.min(i, deck.length) / deck.length) * 100 : 100}%` }} />
       </div>
@@ -203,7 +206,10 @@ export function Swipe() {
             <span className="gros-ico" aria-hidden><Ico n="coche" taille={40} /></span>
             <p style={{ margin: '0 0 10px' }}>{deck.length ? 'Tout est trié ici. Bravo !' : 'Rien à trier dans cette catégorie.'}</p>
             {reserveGouts > 0 && <p className="petit" data-testid="reserve-gouts" style={{ margin: '0 0 10px' }}>Encore <b>{reserveGouts}</b> jeux PS4/PS5 possibles selon tes goûts, après les 300 du swipe.</p>}
-            <button className="btn rose" onClick={() => changer('tout', {})}>{reserveGouts > 0 ? '300 de plus selon tes goûts' : 'Tout le reste'}</button>
+            {mode !== 'panier' && nbParMode.panier > 0 && <button className="btn rose" style={{ margin: '0 4px 8px' }} onClick={() => changer('panier', {})}>Trier mes Je veux ({nbParMode.panier})</button>}
+            {mode !== 'plustard' && nbParMode.plustard > 0 && <button className="btn" style={{ margin: '0 4px 8px' }} onClick={() => changer('plustard', {})}>Trier mes Plus tard ({nbParMode.plustard})</button>}
+            {mode === 'tout' && reserveGouts > 0 && <button className="btn gris" style={{ margin: '0 4px 8px' }} onClick={() => changer('tout', {})}>300 de plus selon tes goûts</button>}
+            {mode !== 'tout' && nbParMode.tout > 0 && <button className="btn gris" style={{ margin: '0 4px 8px' }} onClick={() => changer('tout', {})}>À trier ({nbParMode.tout})</button>}
           </div>
         ) : (
           <>
