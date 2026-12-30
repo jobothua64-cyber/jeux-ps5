@@ -105,12 +105,13 @@ export function statutDe(ctx: Contexte, j: Jeu): Statut {
 export type ModePioche = 'tout' | 'amazon' | 'miens' | 'decouvertes' | 'panier' | 'plustard' | 'non';
 
 export const MODES_PIOCHE: { id: ModePioche; label: string }[] = [
-  { id: 'tout', label: 'Tout' },
-  { id: 'amazon', label: 'Ex-panier Amazon' },
-  { id: 'miens', label: 'Ma liste' },
+  // Les trois swipes principaux d'abord : ce qui reste à trier, tes Je veux, tes Plus tard
+  { id: 'tout', label: 'À trier' },
+  { id: 'panier', label: 'Mes Je veux' },
+  { id: 'plustard', label: 'Mes Plus tard' },
   { id: 'decouvertes', label: 'Découvertes' },
-  { id: 'panier', label: 'Revoir mon panier' },
-  { id: 'plustard', label: 'Mis de côté' },
+  { id: 'miens', label: 'Ma liste' },
+  { id: 'amazon', label: 'Ex-panier Amazon' },
   { id: 'non', label: 'Revoir mes Non' },
 ];
 
@@ -196,7 +197,7 @@ export function aTrier(ctx: Contexte, j: Jeu) {
  * Pioche (décision du 16/12/2026) : tout est dans le swipe, à la suite :
  * 1. les jeux de l'ex-panier Amazon, 2. tes autres jeux pas triés (sans zombies ni fantasy, puis avec),
  * 3. les découvertes RAWG. Dans chaque groupe : niveau, note, année, nom.
- * « Revoir mon panier » et « Mis de côté » reprennent tes Je veux ou tes jeux mis de côté.
+ * « Mes Je veux » et « Mes Plus tard » reprennent tes Je veux ou tes jeux mis de côté.
  */
 export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioche = {}): Jeu[] {
   const j = ctx.donnees.jeux;

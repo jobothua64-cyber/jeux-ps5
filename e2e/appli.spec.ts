@@ -135,13 +135,13 @@ test('changer de style et garder le choix', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'clair');
 });
 
-test('catégories du swipe : revoir mon panier', async ({ page }) => {
+test('catégories du swipe : mes Je veux', async ({ page }) => {
   await nav(page, 'Swipe');
   const tuto = page.getByRole('button', { name: 'C’est parti' });
   if (await tuto.isVisible()) await tuto.click();
-  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mon panier' }).click();
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: /^Mes Je veux/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', '56');
-  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Ex-panier Amazon' }).click();
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: /^Ex-panier Amazon/ }).click();
   await expect(page.getByTestId('carte-swipe')).toBeVisible();
 });
 
@@ -174,7 +174,7 @@ test('découvertes : bloc d’accueil, swipe et correction du niveau', async ({ 
   await expect(carte.getByTestId('selon-gouts')).toBeVisible();
   for (let k = 0; k < 80 && await carte.getAttribute('aria-label') !== 'Zeta Test Quest'; k++) {
     const avant = await carte.getAttribute('aria-label');
-    await page.getByRole('button', { name: 'Plus tard' }).click();
+    await page.getByRole('button', { name: 'Plus tard', exact: true }).click();
     await expect(carte).not.toHaveAttribute('aria-label', avant!);
   }
   await expect(carte).toHaveAttribute('aria-label', 'Zeta Test Quest');
@@ -200,7 +200,7 @@ test('Sélection Claude : en tête du swipe, même vieux et sans note', async ({
   await expect(carte).toHaveAttribute('aria-label', 'Omega Pick Test');
   await expect(carte.getByTestId('selection-claude')).toContainText('Sélection Claude · tu as les deux premiers');
   // puis les repêchés : les mieux notés des catégories cachées
-  await page.getByRole('button', { name: 'Plus tard' }).click();
+  await page.getByRole('button', { name: 'Plus tard', exact: true }).click();
   await expect(carte).toHaveAttribute('aria-label', 'Repeche Test Horreur');
   await expect(carte.getByTestId('repris')).toContainText('Repêché · caché pour « horreur »');
 });
@@ -296,7 +296,7 @@ test('swipe : ordre « Meilleurs d’abord » et revoir mes Non', async ({ page 
   await page.getByRole('button', { name: 'Filtres' }).click();
   await page.getByRole('group', { name: 'Ordre du swipe' }).getByRole('button', { name: 'Meilleurs d’abord' }).click();
   await expect(page.getByTestId('carte-swipe')).toContainText('Incontournable');
-  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: 'Revoir mes Non' }).click();
+  await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: /^Revoir mes Non/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Avancement' })).toHaveAttribute('aria-valuemax', /\d+/);
 });
 
@@ -307,7 +307,10 @@ test('ancien accueil : « À la une » puis les raccourcis en haut, nouveaux blo
   const raccourcis = page.getByRole('navigation', { name: 'Raccourcis' });
   await expect(raccourcis).toBeVisible();
   const ordre = await page.locator('h2').allTextContents();
-  expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeLessThan(ordre.findIndex((t) => /soldes/i.test(t)));
+  // Le bloc Soldes n'existe que pendant des soldes : on ne compare l'ordre que s'il est affiché
+  const iSoldes = ordre.findIndex((t) => /soldes/i.test(t));
+  expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeGreaterThan(-1);
+  if (iSoldes >= 0) expect(ordre.findIndex((t) => /objectif/i.test(t))).toBeLessThan(iSoldes);
   await raccourcis.getByRole('button', { name: 'Chercher' }).click();
   await expect(page.getByLabel('Rechercher partout')).toBeVisible();
 });
@@ -515,7 +518,7 @@ test('swipe : les meilleurs jeux de l’index selon tes goûts, puis le top 200 
   await expect(carte.getByTestId('selon-gouts')).toBeVisible();
   for (let k = 0; k < 80 && await carte.getAttribute('aria-label') !== 'Zorg Tir Ultime'; k++) {
     const n = (await carte.getAttribute('aria-label'))!;
-    await page.getByRole('button', { name: 'Plus tard' }).click();
+    await page.getByRole('button', { name: 'Plus tard', exact: true }).click();
     await expect(carte).not.toHaveAttribute('aria-label', n);
   }
   await expect(carte).toHaveAttribute('aria-label', 'Zorg Tir Ultime');
