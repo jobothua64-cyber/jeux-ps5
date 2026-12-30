@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v7.7 — 30/12/2026
+- Sélection Claude : 12 jeux récents ou à venir (Tomb Raider, God of War Laufey, Metro 2039, Cairn…).
+
 ## v7.6 — 21/12/2026
 - Top 200 : les 200 meilleurs selon tes goûts de tout ce qui reste dans la base, même d'habitude cachés (mention sur la carte).
 
