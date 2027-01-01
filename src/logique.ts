@@ -82,6 +82,8 @@ export interface Contexte {
   selection?: Record<string, string>;
   /** Repêchés (les mieux notés des catégories enlevées) : nom du jeu → raison du tri */
   repris?: Record<string, string>;
+  /** Découvertes hors des 50 meilleures selon tes goûts (31/12), figées une fois : gid → caché du swipe */
+  masques?: Set<string>;
 }
 
 export function possede(d: Donnees, j: Jeu): boolean {
@@ -225,6 +227,8 @@ export function pioche(ctx: Contexte, mode: ModePioche = 'tout', f: FiltresPioch
     default:
       l = j.filter((x) => aTrier(ctx, x));
   }
+  // 31/12 : dans « À trier » et « Découvertes », seulement les 50 meilleures découvertes selon tes goûts (les autres sont figées à part)
+  if ((mode === 'tout' || mode === 'decouvertes') && ctx.masques?.size) l = l.filter((x) => !ctx.masques!.has(gid(x.n)));
   l = l.filter((x) => filtreOk(x, f));
   switch (f.ordre) {
     case 'note':

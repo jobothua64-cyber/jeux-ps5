@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useEtat } from '../etat';
 import { AffichePrix, CreditRawg, Fiche, Jaquette, Metacritic, NiveauPastille, Pastilles, fondSecours, lienGameplay, nomStatut, vibrer } from '../composants';
-import { gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, ORDRES_PIOCHE, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
+import { aTrier, gid, libelleModes, libellePlateforme, MODES_PIOCHE, niveau, ORDRES_PIOCHE, pioche, pourcent, statGenreTexte, type FiltresPioche, type ModePioche } from '../logique';
 import type { Choix, Jeu, Statut } from '../types';
 import { Ico } from '../icones';
 
@@ -14,7 +14,7 @@ function lireMode(): { mode: ModePioche; f: FiltresPioche } {
 }
 
 export function Swipe() {
-  const { ctx, choix, definirStatut, remplacerChoix, profil, xp, infoRawg, reserveGouts } = useEtat();
+  const { ctx, choix, definirStatut, remplacerChoix, profil, xp, infoRawg, reserveGouts, remettreMasques } = useEtat();
   const [{ mode, f }, setReglage] = useState(lireMode);
   // La pioche est figée à l'ouverture ; elle se refait seulement si tu changes de catégorie.
   const [deck, setDeck] = useState<Jeu[]>(() => pioche(ctx, mode, f));
@@ -31,6 +31,8 @@ export function Swipe() {
   const choixRef = useRef(choix);
   choixRef.current = choix;
   const nbJeux = ctx.donnees.jeux.length;
+  // Découvertes moins bien classées, mises à part le 31/12 (encore à trier)
+  const nbMasquesRestants = useMemo(() => (ctx.masques ? ctx.donnees.jeux.filter((j) => ctx.masques!.has(gid(j.n)) && aTrier(ctx, j)).length : 0), [ctx]);
   // Nombre de jeux de chaque swipe, affiché sur sa puce
   const nbParMode = useMemo(() => Object.fromEntries(MODES_PIOCHE.map((m) => [m.id, pioche(ctx, m.id, {}).length])) as Record<ModePioche, number>, [ctx]);
 
@@ -208,6 +210,7 @@ export function Swipe() {
             {reserveGouts > 0 && <p className="petit" data-testid="reserve-gouts" style={{ margin: '0 0 10px' }}>Encore <b>{reserveGouts}</b> jeux PS4/PS5 possibles selon tes goûts, après les 300 du swipe.</p>}
             {mode !== 'panier' && nbParMode.panier > 0 && <button className="btn rose" style={{ margin: '0 4px 8px' }} onClick={() => changer('panier', {})}>Trier mes Je veux ({nbParMode.panier})</button>}
             {mode !== 'plustard' && nbParMode.plustard > 0 && <button className="btn" style={{ margin: '0 4px 8px' }} onClick={() => changer('plustard', {})}>Trier mes Plus tard ({nbParMode.plustard})</button>}
+            {(mode === 'tout' || mode === 'decouvertes') && nbMasquesRestants > 0 && <p className="petit" data-testid="masques" style={{ margin: '0 0 10px' }}>Il ne restait que les 50 meilleures découvertes selon tes goûts. <b>{nbMasquesRestants}</b> autres, moins bien classées, sont mises de côté. <button className="btn mini gris" onClick={() => { remettreMasques(); changer(mode, f); }}>Les remettre</button></p>}
             {mode === 'tout' && reserveGouts > 0 && <button className="btn gris" style={{ margin: '0 4px 8px' }} onClick={() => changer('tout', {})}>300 de plus selon tes goûts</button>}
             {mode !== 'tout' && nbParMode.tout > 0 && <button className="btn gris" style={{ margin: '0 4px 8px' }} onClick={() => changer('tout', {})}>À trier ({nbParMode.tout})</button>}
           </div>

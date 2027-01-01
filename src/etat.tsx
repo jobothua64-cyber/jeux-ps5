@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import brut from '../data/jeux-ps5-donnees.json';
 import type { Actus, Catalogue, Choix, Donnees, DonneesRawg, IndexJeux, InfoRawg, Jeu, MesChoix, Statut } from './types';
-import { appliquerCorrections, depuisIndex, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
+import { appliquerCorrections, depuisIndex, pioche, estPossede, gid, prixNombre, profil, STATUTS, trophees, xp, type Contexte, type Profil, type Trophee } from './logique';
 import { raisonTri, garderMeilleurs, raisonMolle, selonGouts, classerGouts, noteTri, NOTE_MIN_DECOUVERTE, PAS_REPECHABLE, cleVariante, cleSerie, estVR } from '../scripts/tri.mjs';
 import { ajouterJournal, chargerChoix, enregistrerAjouts, enregistrerChoix, lireAjouts, noterTri, noterTrophees, prendreCopie, trophesVus } from './sauvegarde';
 
 /** Tes données, telles que dans le fichier (373 jeux). */
 export const donneesBase = brut as unknown as Donnees;
 const CLE_REPECHES = 'ta-liste-ps5:repeches';
+const CLE_MASQUES = 'ta-liste-ps5:decouvertes-masquees';
 
 export interface ActionToast { label: string; faire: () => void }
 interface Toast { id: number; titre: string; texte: string; action?: ActionToast }
@@ -44,6 +45,9 @@ interface Etat {
   gouts: Record<string, string>;
   /** Jeux possibles selon tes goûts pas encore triés, au-delà des 300 du swipe */
   reserveGouts: number;
+  /** Découvertes cachées hors des 50 meilleures (31/12) ; remettre = les remettre toutes */
+  nbMasques: number;
+  remettreMasques: () => void;
   repeches: string[];
   repecher: (nom: string, remettre: boolean) => void;
   toasts: Toast[];
@@ -337,7 +341,20 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   // Tes corrections de genre / niveau : recalculées seulement quand elles changent.
   const cleCorr = useMemo(() => JSON.stringify(Object.entries(choix).filter(([, c]) => c.corr).map(([id, c]) => [id, c.corr])), [choix]);
   const donneesCorrigees = useMemo(() => appliquerCorrections(donnees, choix), [donnees, cleCorr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris }), [donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris]);
+  // 31/12 : « laisse vraiment les 50 meilleurs selon mes goûts dans Découverte ». Calculé une seule fois, quand
+  // toutes les données sont là, puis figé : ce qu'il reste ne se remplit plus. Les nouveautés arrivées après passent.
+  const [masques, setMasques] = useState<Set<string> | null>(() => {
+    try { const v = JSON.parse(localStorage.getItem(CLE_MASQUES) ?? 'null'); return v?.gids ? new Set<string>(v.gids) : null; } catch { return null; }
+  });
+  const ctxBase = useMemo<Contexte>(() => ({ donnees: donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris }), [donneesCorrigees, choix, maintenant, gouts, rangGouts, selection, repris]);
+  useEffect(() => {
+    if (masques || !catalogue || !rawg || !indexJeux?.length) return;
+    const reste = pioche(ctxBase, 'decouvertes').filter((j) => !selection[j.n]).slice(50).map((j) => gid(j.n));
+    localStorage.setItem(CLE_MASQUES, JSON.stringify({ le: new Date().toISOString(), gids: reste }));
+    setMasques(new Set(reste));
+  }, [masques, catalogue, rawg, indexJeux, ctxBase, selection]);
+  const remettreMasques = useCallback(() => { localStorage.setItem(CLE_MASQUES, JSON.stringify({ le: new Date().toISOString(), gids: [] })); setMasques(new Set()); }, []);
+  const ctx = useMemo<Contexte>(() => (masques?.size ? { ...ctxBase, masques } : ctxBase), [ctxBase, masques]);
   ctxRef.current = ctx;
   const p = useMemo(() => profil(ctx), [ctx]);
   const tr = useMemo(() => trophees(ctx), [ctx]);
@@ -357,7 +374,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 
   const infoRawg = useCallback((j: Jeu) => j.rawg ?? rawg?.jeux[gid(j.n)], [rawg]);
 
-  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, gouts, reserveGouts, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
+  const v: Etat = { indexJeux, chargerIndex, ctx, choix, definirStatut, definirPrix, modifierChoix, modifierPlusieurs, annuler, nbAnnulables, ajouts, ajouterJeu, retirerAjout, remplacerAjouts, actus, remplacerChoix, profil: p, trophees: tr, xp: x, rawg, catalogue, infoRawg, enleves, gouts, reserveGouts, nbMasques: masques?.size ?? 0, remettreMasques, repeches, repecher, toasts, notifier, fermerToast, journalVersion };
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

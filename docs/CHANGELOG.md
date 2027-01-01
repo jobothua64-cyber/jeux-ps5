@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v8.0 — 31/12/2026
+- Découvertes : seulement les 50 meilleures selon tes goûts, calculées une fois puis figées ; bouton « Les remettre ».
+
 ## v7.9 — 31/12/2026
 - Top 200 : les jeux des catégories que tu caches en sont retirés.
 
