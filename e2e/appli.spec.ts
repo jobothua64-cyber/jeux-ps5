@@ -501,15 +501,17 @@ test('swipe : les meilleurs jeux de l’index selon tes goûts, puis le top 200 
   const e = (n: string, extra: object) => ({ n, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: n.toLowerCase().replace(/ /g, '-'), e: ['Shooter'], c: 86, q: 86, ...extra });
   await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-20T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: [e('Zorg Tir Ultime', {}), e('Pixel Refus', { x: 1 }), e('Petite Note', { q: 55 }), e('Extension Jamais', { x: 2 })] } }));
   await page.reload();
-  // Dans ta liste (swipe) : le bon jeu, puis dans le top 200 le refus ferme et la note basse ; jamais l'extension (x = 2)
+  // Dans ta liste (swipe) : le bon jeu, puis dans le top 200 la note basse ; jamais les catégories cachées (x = 1, depuis le 31/12) ni l'extension (x = 2)
   await page.getByRole('button', { name: 'Rechercher' }).click();
   const champ = page.getByLabel('Rechercher partout');
-  for (const n of ['zorg tir', 'pixel refus', 'petite note']) {
+  for (const n of ['zorg tir', 'petite note']) {
     await champ.fill(n);
     await expect(page.getByTestId('resultat-recherche')).toHaveCount(1);
   }
-  await champ.fill('extension jamais');
-  await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(1);
+  for (const n of ['extension jamais', 'pixel refus']) {
+    await champ.fill(n);
+    await expect(page.getByTestId('resultat-hors-liste')).toHaveCount(1);
+  }
   await page.keyboard.press('Escape');
   await nav(page, 'Swipe');
   const tuto = page.getByRole('button', { name: 'C’est parti' });

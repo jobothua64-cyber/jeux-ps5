@@ -1,5 +1,8 @@
 # Journal des versions
 
+## v7.9 — 31/12/2026
+- Top 200 : les jeux des catégories que tu caches en sont retirés.
+
 ## v7.8 — 30/12/2026
 - Swipe : « À trier », « Mes Je veux », « Mes Plus tard » en tête avec leur nombre ; boutons pour passer de l’un à l’autre en fin de swipe.
 - Test de l’accueil : ne dépend plus des dates de soldes.
