@@ -236,10 +236,10 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
     const dejaPris = new Set([...pris, ...Object.keys(selection), ...Object.keys(repris)]);
     const candsTout = libres.filter((j) => { const m = indexMeta.get(j.n); return libre(j) && m && m.x !== 2 && !dejaPris.has(j.n); })
       .map((j) => { const m = indexMeta.get(j.n)!; return { jeu: j, info: j.rawg, q: m.q, molle: m.w || m.x === 1 }; });
-    const top = classerGouts(candsTout, refsTout, 200, donneesBase.genres);
+    // 31/12 : tu les trouvais nuls ; on ne garde du top 200 que les jeux hors des catégories que tu caches (x = 1 retirés)
+    const top = classerGouts(candsTout, refsTout, 200, donneesBase.genres).filter((c) => indexMeta.get(c.jeu.n)?.x !== 1);
     const debutTop = debut + classes.length;
-    const cache1 = new Set(candsTout.filter((c) => indexMeta.get(c.jeu.n)?.x === 1).map((c) => c.jeu.n));
-    top.forEach((c, k) => { gouts[c.jeu.n] = c.raison + (cache1.has(c.jeu.n) ? ' (d’habitude caché)' : ''); rangGouts[c.jeu.n] = debutTop + k; });
+    top.forEach((c, k) => { gouts[c.jeu.n] = c.raison; rangGouts[c.jeu.n] = debutTop + k; });
     const prisTop = new Set(top.map((c) => c.jeu.n));
     reserveGouts = candsRawg.filter((c) => !pris.has(c.jeu.n) && !prisTop.has(c.jeu.n)).length;
     const listeIds = new Set(jeux.map((j) => j.n));
