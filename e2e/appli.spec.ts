@@ -525,3 +525,17 @@ test('swipe : les meilleurs jeux de l’index selon tes goûts, puis le top 200 
   }
   await expect(carte).toHaveAttribute('aria-label', 'Zorg Tir Ultime');
 });
+
+test('Découvertes : seulement les 50 meilleures selon tes goûts, le reste mis de côté une fois pour toutes (31/12)', async ({ page }) => {
+  const e = (k: number) => ({ n: `Zorb Tir ${k}`, y: 2021, p: 'PS5', g: 'tir', m: 's', t: 2, s: `zorb-tir-${k}`, e: ['Shooter'], c: 86, q: 86 });
+  await page.route('**/index-jeux.json', (r) => r.fulfill({ json: { genere: '2026-12-31T10:00:00Z', prefixeImage: 'https://media.rawg.io/media/', jeux: Array.from({ length: 120 }, (_, k) => e(k)) } }));
+  await page.evaluate(() => localStorage.removeItem('ta-liste-ps5:decouvertes-masquees'));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ta-liste-ps5:decouvertes-masquees') ?? 'null')?.gids?.length ?? -1)).toBeGreaterThan(0);
+  await nav(page, 'Swipe');
+  const tuto = page.getByRole('button', { name: 'C’est parti' });
+  if (await tuto.isVisible()) await tuto.click();
+  const nbSel = await page.evaluate(() => fetch('catalogue.json').then((r) => r.json()).then((c) => (c.selection ?? []).length));
+  const puce = await page.getByRole('group', { name: 'Catégories du swipe' }).getByRole('button', { name: /^Découvertes/ }).innerText();
+  expect(Number(puce.replace(/\D/g, ''))).toBeLessThanOrEqual(50 + nbSel);
+});
